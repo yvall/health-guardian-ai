@@ -11,6 +11,7 @@ import {
   Activity,
   QrCode
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DrugInteractionAlert } from "@/components/medications/DrugInteractionAlert";
@@ -26,6 +27,7 @@ import { useUpcomingAppointments } from "@/hooks/useAppointments";
 import { useProfile } from "@/hooks/useProfile";
 
 const Index = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: profile } = useProfile();

@@ -1,4 +1,5 @@
 import { FileText, Pill, Upload, Bot, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
@@ -7,6 +8,7 @@ import { useMedicalRecords } from "@/hooks/useMedicalRecords";
 import { useMedications } from "@/hooks/useMedications";
 
 const Medical = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: records } = useMedicalRecords();
   const { data: medications } = useMedications();
@@ -49,8 +51,8 @@ const Medical = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="Medical"
-        subtitle="Manage your health records"
+        title={t("medical.title")}
+        subtitle={t("medical.subtitle")}
       />
 
       <div className="px-4 py-6 space-y-4">

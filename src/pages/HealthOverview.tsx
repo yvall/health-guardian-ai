@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Heart, Activity, Droplets, Thermometer, Weight, Wind, FileDown, Plus, Share2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { jsPDF } from "jspdf";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -17,6 +18,7 @@ import { format, subDays } from "date-fns";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 
 const HealthOverview = () => {
+  const { t } = useTranslation();
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [selectedMetricTab, setSelectedMetricTab] = useState("heart_rate");
   
@@ -279,8 +281,9 @@ const HealthOverview = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="Health Overview"
-        subtitle="Your health metrics at a glance"
+        title={t("health.title")}
+        subtitle={t("health.subtitle")}
+        showBack
       />
 
       <div className="px-4 py-6 space-y-6">

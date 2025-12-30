@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { 
   Settings as SettingsIcon, 
   QrCode, 
@@ -15,6 +15,7 @@ import {
   Shield,
   ChevronRight
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmergencyCard } from "@/components/emergency/EmergencyCard";
@@ -34,11 +35,19 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
 const Settings = () => {
+  const { t, i18n } = useTranslation();
   const [showQRDialog, setShowQRDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddAllergyDialog, setShowAddAllergyDialog] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = useState(i18n.language || "en");
+  
+  // Sync language changes with i18n
+  useEffect(() => {
+    if (language !== i18n.language) {
+      i18n.changeLanguage(language);
+    }
+  }, [language, i18n]);
   const [newAllergy, setNewAllergy] = useState({ allergen: "", reaction: "" });
 
   const { user, signOut } = useAuth();
@@ -117,6 +126,10 @@ const Settings = () => {
     { code: "de", label: "Deutsch", flag: "🇩🇪" },
     { code: "fr", label: "Français", flag: "🇫🇷" },
     { code: "ar", label: "العربية", flag: "🇸🇦" },
+    { code: "es", label: "Español", flag: "🇪🇸" },
+    { code: "it", label: "Italiano", flag: "🇮🇹" },
+    { code: "pt", label: "Português", flag: "🇵🇹" },
+    { code: "zh", label: "中文", flag: "🇨🇳" },
   ];
 
   if (isLoading) {
@@ -135,8 +148,8 @@ const Settings = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="Settings"
-        subtitle="Manage your preferences"
+        title={t("settings.title")}
+        subtitle={t("settings.general")}
       />
 
       <div className="px-4 py-4">

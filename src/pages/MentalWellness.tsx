@@ -1,4 +1,5 @@
 import { Brain, Smile, BookOpen, Wind, Moon, Heart, ChevronRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,31 +9,32 @@ import { useTodayMood, useAddMoodEntry } from "@/hooks/useMoodEntries";
 import { toast } from "sonner";
 
 const MentalWellness = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: todayMood } = useTodayMood();
   const addMoodEntry = useAddMoodEntry();
 
   const moods = [
-    { emoji: "😊", label: "Great", value: "great" },
-    { emoji: "🙂", label: "Good", value: "good" },
-    { emoji: "😐", label: "Okay", value: "okay" },
-    { emoji: "😔", label: "Low", value: "low" },
-    { emoji: "😢", label: "Sad", value: "sad" },
+    { emoji: "😊", label: t("mood.great"), value: "great" },
+    { emoji: "🙂", label: t("mood.good"), value: "good" },
+    { emoji: "😐", label: t("mood.okay"), value: "okay" },
+    { emoji: "😔", label: t("mood.low"), value: "low" },
+    { emoji: "😢", label: t("mood.sad"), value: "sad" },
   ];
 
   const tiles = [
     {
       icon: Heart,
-      label: "Mood Tracking",
-      subtitle: "Track your daily mood and emotions",
+      label: t("mental.moodTracking"),
+      subtitle: t("mood.subtitle"),
       color: "text-pink-500",
       bgColor: "bg-pink-500/10",
       path: "/mental/mood",
     },
     {
       icon: BookOpen,
-      label: "Journals",
-      subtitle: "Write and reflect on your thoughts",
+      label: t("mental.journals"),
+      subtitle: t("mental.writeReflect"),
       color: "text-blue-500",
       bgColor: "bg-blue-500/10",
       path: "/mental/journals",
@@ -67,8 +69,8 @@ const MentalWellness = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="Mental Wellness"
-        subtitle="Take care of your Mental Health"
+        title={t("mental.title")}
+        subtitle={t("mental.subtitle")}
       />
 
       <div className="px-4 py-6 space-y-6">

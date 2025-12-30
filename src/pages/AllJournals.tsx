@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { Search, Trash2, RotateCcw, Calendar, ChevronDown, Edit2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
@@ -16,6 +17,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 
 const AllJournals = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState<"recent" | "oldest">("recent");
@@ -124,8 +126,9 @@ const AllJournals = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="All Journals"
-        subtitle={`${filteredJournals.length} entries`}
+        title={t("allJournals.title")}
+        subtitle={`${filteredJournals.length} ${t("common.entries")}`}
+        showBack
         action={
           <Button 
             variant="outline" 
@@ -134,7 +137,7 @@ const AllJournals = () => {
             onClick={() => navigate("/mental/journals/bin")}
           >
             <Trash2 className="w-4 h-4" />
-            Recycle Bin
+            {t("journals.recycleBin")}
           </Button>
         }
       />
