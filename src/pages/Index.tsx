@@ -1,20 +1,18 @@
 import { 
   Heart, 
-  Activity, 
-  Droplets, 
-  Thermometer, 
+  FileText,
+  Pill,
+  Calendar,
+  AlertTriangle,
   Bot,
   Bell,
   Cloud,
   ChevronRight,
-  FileText,
-  Pill,
-  LogOut
+  Activity,
+  QrCode
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { HealthMetricCard } from "@/components/health/HealthMetricCard";
-import { MedicationCard } from "@/components/medications/MedicationCard";
 import { DrugInteractionAlert } from "@/components/medications/DrugInteractionAlert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,121 +20,52 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { useLatestHealthMetrics } from "@/hooks/useHealthMetrics";
 import { useActiveMedications } from "@/hooks/useMedications";
 import { useUnacknowledgedInteractions, useAcknowledgeInteraction } from "@/hooks/useDrugInteractions";
 import { useUpcomingAppointments } from "@/hooks/useAppointments";
+import { useProfile } from "@/hooks/useProfile";
 
 const Index = () => {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
+  const { data: profile } = useProfile();
   
-  const { data: latestMetrics, isLoading: metricsLoading } = useLatestHealthMetrics();
   const { data: activeMedications, isLoading: medsLoading } = useActiveMedications();
   const { data: interactions, isLoading: interactionsLoading } = useUnacknowledgedInteractions();
   const { data: upcomingAppointments } = useUpcomingAppointments();
   const acknowledgeInteraction = useAcknowledgeInteraction();
+
+  const today = new Date().toLocaleDateString('en-US', { 
+    weekday: 'long', 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
+
+  const userName = profile?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'User';
 
   const weatherAlert = {
     type: "pollen",
     message: "High pollen levels today — consider taking antihistamine",
   };
 
-  const getMetricValue = (type: string) => {
-    const metric = latestMetrics?.[type];
-    if (!metric) return { value: "--", unit: "" };
-    
-    if (type === "blood_pressure" && metric.secondary_value) {
-      return { value: `${metric.value}/${metric.secondary_value}`, unit: metric.unit || "mmHg" };
-    }
-    return { value: String(metric.value), unit: metric.unit || "" };
-  };
-
   return (
     <AppLayout>
       <PageHeader 
-        title="HealthGuardian" 
-        subtitle={user?.email ? `Welcome back` : "Your health companion"}
+        title={`Hello, ${userName}`}
+        subtitle={today}
         action={
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full relative">
-              <Bell className="w-5 h-5" />
-              {(interactions?.length ?? 0) > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
-              )}
-            </Button>
-            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full" onClick={signOut}>
-              <LogOut className="w-5 h-5" />
-            </Button>
-          </div>
+          <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full relative">
+            <Bell className="w-5 h-5" />
+            {(interactions?.length ?? 0) > 0 && (
+              <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
+            )}
+          </Button>
         }
       />
 
       <div className="px-4 py-6 space-y-6">
-        {/* Quick Stats */}
-        <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-foreground">Health Overview</h2>
-            <Button variant="ghost" size="sm" className="text-primary h-8">
-              View All
-            </Button>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {metricsLoading ? (
-              <>
-                <Skeleton className="h-28 rounded-xl" />
-                <Skeleton className="h-28 rounded-xl" />
-                <Skeleton className="h-28 rounded-xl" />
-                <Skeleton className="h-28 rounded-xl" />
-              </>
-            ) : (
-              <>
-                <HealthMetricCard
-                  icon={<Heart className="w-5 h-5 text-primary" />}
-                  label="Heart Rate"
-                  value={getMetricValue("heart_rate").value}
-                  unit={getMetricValue("heart_rate").unit || "bpm"}
-                  status={latestMetrics?.heart_rate ? "normal" : undefined}
-                />
-                <HealthMetricCard
-                  icon={<Activity className="w-5 h-5 text-primary" />}
-                  label="Blood Pressure"
-                  value={getMetricValue("blood_pressure").value}
-                  unit={getMetricValue("blood_pressure").unit || "mmHg"}
-                  status={latestMetrics?.blood_pressure ? "normal" : undefined}
-                />
-                <HealthMetricCard
-                  icon={<Droplets className="w-5 h-5 text-primary" />}
-                  label="Blood Sugar"
-                  value={getMetricValue("blood_sugar").value}
-                  unit={getMetricValue("blood_sugar").unit || "mg/dL"}
-                  status={latestMetrics?.blood_sugar ? "normal" : undefined}
-                />
-                <HealthMetricCard
-                  icon={<Thermometer className="w-5 h-5 text-primary" />}
-                  label="Temperature"
-                  value={getMetricValue("temperature").value}
-                  unit={getMetricValue("temperature").unit || "°F"}
-                  status={latestMetrics?.temperature ? "normal" : undefined}
-                />
-              </>
-            )}
-          </div>
-        </section>
-
-        {/* Weather Alert */}
-        <Card className="bg-warning/5 border-warning/20">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-warning/20 flex items-center justify-center flex-shrink-0">
-              <Cloud className="w-5 h-5 text-warning" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm text-foreground font-medium">{weatherAlert.message}</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Drug Interaction Alerts */}
+        {/* Drug Interaction Alert - Clickable Banner */}
         {!interactionsLoading && interactions && interactions.length > 0 && (
           <DrugInteractionAlert
             level={interactions[0].severity as "mild" | "moderate" | "severe"}
@@ -144,13 +73,129 @@ const Index = () => {
             drug2={interactions[0].medication_2_id}
             description={interactions[0].description || "Potential drug interaction detected."}
             onDismiss={() => acknowledgeInteraction.mutate(interactions[0].id)}
-            onLearnMore={() => navigate("/chat")}
+            onLearnMore={() => navigate("/medical/medications")}
           />
         )}
 
+        {/* Quick Stats Row */}
+        <section>
+          <div className="grid grid-cols-3 gap-3">
+            {medsLoading ? (
+              <>
+                <Skeleton className="h-20 rounded-xl" />
+                <Skeleton className="h-20 rounded-xl" />
+                <Skeleton className="h-20 rounded-xl" />
+              </>
+            ) : (
+              <>
+                <Card 
+                  className="bg-primary/10 border-primary/20 cursor-pointer hover:bg-primary/15 transition-colors"
+                  onClick={() => navigate("/medical/medications")}
+                >
+                  <CardContent className="p-3 text-center">
+                    <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-1">
+                      <Pill className="w-4 h-4 text-primary" />
+                    </div>
+                    <p className="text-2xl font-bold text-primary">{activeMedications?.length || 0}</p>
+                    <p className="text-xs text-muted-foreground">Medications</p>
+                  </CardContent>
+                </Card>
+
+                <Card 
+                  className="bg-green-500/10 border-green-500/20 cursor-pointer hover:bg-green-500/15 transition-colors"
+                  onClick={() => navigate("/appointments")}
+                >
+                  <CardContent className="p-3 text-center">
+                    <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center mx-auto mb-1">
+                      <Calendar className="w-4 h-4 text-green-600" />
+                    </div>
+                    <p className="text-2xl font-bold text-green-600">{upcomingAppointments?.length || 0}</p>
+                    <p className="text-xs text-muted-foreground">Appointments</p>
+                  </CardContent>
+                </Card>
+
+                <Card 
+                  className="bg-destructive/10 border-destructive/20 cursor-pointer hover:bg-destructive/15 transition-colors"
+                  onClick={() => navigate("/settings")}
+                >
+                  <CardContent className="p-3 text-center">
+                    <div className="w-8 h-8 rounded-full bg-destructive/20 flex items-center justify-center mx-auto mb-1">
+                      <QrCode className="w-4 h-4 text-destructive" />
+                    </div>
+                    <p className="text-lg font-bold text-destructive">QR</p>
+                    <p className="text-xs text-muted-foreground">Emergency</p>
+                  </CardContent>
+                </Card>
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* Navigation Tiles */}
+        <section>
+          <h2 className="font-semibold text-foreground mb-3">Quick Access</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {/* Health Overview */}
+            <Card 
+              className="cursor-pointer hover:shadow-md transition-all"
+              onClick={() => navigate("/health-overview")}
+            >
+              <CardContent className="p-4">
+                <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mb-3">
+                  <Activity className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="font-semibold text-foreground">Health Overview</h3>
+                <p className="text-xs text-muted-foreground mt-1">View metrics & export PDF</p>
+              </CardContent>
+            </Card>
+
+            {/* Medical Records */}
+            <Card 
+              className="cursor-pointer hover:shadow-md transition-all"
+              onClick={() => navigate("/medical/records")}
+            >
+              <CardContent className="p-4">
+                <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center mb-3">
+                  <FileText className="w-6 h-6 text-blue-500" />
+                </div>
+                <h3 className="font-semibold text-foreground">Medical Records</h3>
+                <p className="text-xs text-muted-foreground mt-1">Documents & prescriptions</p>
+              </CardContent>
+            </Card>
+
+            {/* Medications */}
+            <Card 
+              className="cursor-pointer hover:shadow-md transition-all"
+              onClick={() => navigate("/medical/medications")}
+            >
+              <CardContent className="p-4">
+                <div className="w-12 h-12 rounded-2xl bg-green-500/10 flex items-center justify-center mb-3">
+                  <Pill className="w-6 h-6 text-green-500" />
+                </div>
+                <h3 className="font-semibold text-foreground">Medications</h3>
+                <p className="text-xs text-muted-foreground mt-1">Track & manage meds</p>
+              </CardContent>
+            </Card>
+
+            {/* Appointments */}
+            <Card 
+              className="cursor-pointer hover:shadow-md transition-all"
+              onClick={() => navigate("/appointments")}
+            >
+              <CardContent className="p-4">
+                <div className="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center mb-3">
+                  <Calendar className="w-6 h-6 text-purple-500" />
+                </div>
+                <h3 className="font-semibold text-foreground">Appointments</h3>
+                <p className="text-xs text-muted-foreground mt-1">Upcoming visits</p>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+
         {/* AI Assistant Card */}
         <Card 
-          className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20 cursor-pointer hover:shadow-[var(--shadow-soft)] transition-all"
+          className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20 cursor-pointer hover:shadow-md transition-all"
           onClick={() => navigate("/chat")}
         >
           <CardContent className="p-4">
@@ -167,94 +212,51 @@ const Index = () => {
           </CardContent>
         </Card>
 
-        {/* Upcoming Medications */}
-        <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-foreground">Today's Medications</h2>
-            <Button variant="ghost" size="sm" className="text-primary h-8" onClick={() => navigate("/medications")}>
-              See All
-            </Button>
-          </div>
-          <div className="space-y-3">
-            {medsLoading ? (
-              <>
-                <Skeleton className="h-20 rounded-xl" />
-                <Skeleton className="h-20 rounded-xl" />
-              </>
-            ) : activeMedications && activeMedications.length > 0 ? (
-              activeMedications.slice(0, 3).map((med) => (
-                <MedicationCard
-                  key={med.id}
-                  name={med.name}
-                  dosage={med.dosage || ""}
-                  frequency={med.frequency || ""}
-                  onClick={() => navigate("/medications")}
-                />
-              ))
-            ) : (
-              <Card className="border-dashed">
-                <CardContent className="p-6 text-center">
-                  <Pill className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                  <p className="text-sm text-muted-foreground">No medications yet</p>
-                  <Button variant="link" size="sm" onClick={() => navigate("/medications")}>
-                    Add your first medication
-                  </Button>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-        </section>
-
-        {/* Quick Actions */}
-        <section>
-          <h2 className="font-semibold text-foreground mb-3">Quick Actions</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <Button 
-              variant="outline" 
-              className="h-auto py-4 flex flex-col items-center gap-2"
-              onClick={() => navigate("/medications?upload=true")}
-            >
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <FileText className="w-5 h-5 text-primary" />
-              </div>
-              <span className="text-sm">Upload Prescription</span>
-            </Button>
-            <Button 
-              variant="outline" 
-              className="h-auto py-4 flex flex-col items-center gap-2"
-              onClick={() => navigate("/medications")}
-            >
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <Pill className="w-5 h-5 text-primary" />
-              </div>
-              <span className="text-sm">Add Medication</span>
-            </Button>
-          </div>
-        </section>
+        {/* Weather Alert */}
+        <Card className="bg-warning/5 border-warning/20">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-warning/20 flex items-center justify-center flex-shrink-0">
+              <Cloud className="w-5 h-5 text-warning" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm text-foreground font-medium">{weatherAlert.message}</p>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Upcoming Reminders */}
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-foreground">Reminders</h2>
+            <h2 className="font-semibold text-foreground">Upcoming</h2>
             <Badge variant="secondary" className="text-xs">
-              {upcomingAppointments?.length || 0} upcoming
+              {upcomingAppointments?.length || 0} appointments
             </Badge>
           </div>
           <Card>
             <CardContent className="p-4 space-y-3">
               {upcomingAppointments && upcomingAppointments.length > 0 ? (
-                upcomingAppointments.slice(0, 2).map((apt) => (
-                  <div key={apt.id} className="flex items-center justify-between">
+                upcomingAppointments.slice(0, 3).map((apt) => (
+                  <div 
+                    key={apt.id} 
+                    className="flex items-center justify-between cursor-pointer hover:bg-muted/50 -mx-2 px-2 py-1 rounded-lg"
+                    onClick={() => navigate("/appointments")}
+                  >
                     <div className="flex items-center gap-3">
                       <div className="w-2 h-2 rounded-full bg-primary" />
                       <div>
                         <p className="text-sm font-medium text-foreground">{apt.title}</p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(apt.appointment_date).toLocaleDateString()}
+                          {new Date(apt.appointment_date).toLocaleDateString('en-US', {
+                            weekday: 'short',
+                            month: 'short',
+                            day: 'numeric',
+                            hour: 'numeric',
+                            minute: '2-digit'
+                          })}
                         </p>
                       </div>
                     </div>
-                    <Badge variant="secondary">Upcoming</Badge>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
                   </div>
                 ))
               ) : (
