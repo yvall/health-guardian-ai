@@ -14,16 +14,607 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      allergies: {
+        Row: {
+          allergen: string
+          created_at: string
+          diagnosed_date: string | null
+          family_profile_id: string | null
+          id: string
+          notes: string | null
+          reaction: string | null
+          severity: Database["public"]["Enums"]["interaction_severity"] | null
+          user_id: string
+        }
+        Insert: {
+          allergen: string
+          created_at?: string
+          diagnosed_date?: string | null
+          family_profile_id?: string | null
+          id?: string
+          notes?: string | null
+          reaction?: string | null
+          severity?: Database["public"]["Enums"]["interaction_severity"] | null
+          user_id: string
+        }
+        Update: {
+          allergen?: string
+          created_at?: string
+          diagnosed_date?: string | null
+          family_profile_id?: string | null
+          id?: string
+          notes?: string | null
+          reaction?: string | null
+          severity?: Database["public"]["Enums"]["interaction_severity"] | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "allergies_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "family_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      appointments: {
+        Row: {
+          appointment_date: string
+          created_at: string
+          doctor_name: string | null
+          duration_minutes: number | null
+          facility_name: string | null
+          family_profile_id: string | null
+          id: string
+          notes: string | null
+          reminder_enabled: boolean | null
+          reminder_minutes_before: number | null
+          specialty: string | null
+          status: Database["public"]["Enums"]["appointment_status"] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          appointment_date: string
+          created_at?: string
+          doctor_name?: string | null
+          duration_minutes?: number | null
+          facility_name?: string | null
+          family_profile_id?: string | null
+          id?: string
+          notes?: string | null
+          reminder_enabled?: boolean | null
+          reminder_minutes_before?: number | null
+          specialty?: string | null
+          status?: Database["public"]["Enums"]["appointment_status"] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          appointment_date?: string
+          created_at?: string
+          doctor_name?: string | null
+          duration_minutes?: number | null
+          facility_name?: string | null
+          family_profile_id?: string | null
+          id?: string
+          notes?: string | null
+          reminder_enabled?: boolean | null
+          reminder_minutes_before?: number | null
+          specialty?: string | null
+          status?: Database["public"]["Enums"]["appointment_status"] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "family_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_history: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          metadata: Json | null
+          role: string
+          session_id: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          role: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          role?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      drug_interactions: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_acknowledged: boolean | null
+          mechanism: string | null
+          medication_1_id: string
+          medication_2_id: string
+          recommendation: string | null
+          severity: Database["public"]["Enums"]["interaction_severity"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_acknowledged?: boolean | null
+          mechanism?: string | null
+          medication_1_id: string
+          medication_2_id: string
+          recommendation?: string | null
+          severity: Database["public"]["Enums"]["interaction_severity"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_acknowledged?: boolean | null
+          mechanism?: string | null
+          medication_1_id?: string
+          medication_2_id?: string
+          recommendation?: string | null
+          severity?: Database["public"]["Enums"]["interaction_severity"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "drug_interactions_medication_1_id_fkey"
+            columns: ["medication_1_id"]
+            isOneToOne: false
+            referencedRelation: "medications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "drug_interactions_medication_2_id_fkey"
+            columns: ["medication_2_id"]
+            isOneToOne: false
+            referencedRelation: "medications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      family_profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          date_of_birth: string | null
+          gender: Database["public"]["Enums"]["gender_type"] | null
+          height: number | null
+          id: string
+          is_default: boolean | null
+          name: string
+          relationship: string | null
+          updated_at: string
+          user_id: string
+          weight: number | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          gender?: Database["public"]["Enums"]["gender_type"] | null
+          height?: number | null
+          id?: string
+          is_default?: boolean | null
+          name: string
+          relationship?: string | null
+          updated_at?: string
+          user_id: string
+          weight?: number | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          gender?: Database["public"]["Enums"]["gender_type"] | null
+          height?: number | null
+          id?: string
+          is_default?: boolean | null
+          name?: string
+          relationship?: string | null
+          updated_at?: string
+          user_id?: string
+          weight?: number | null
+        }
+        Relationships: []
+      }
+      health_metrics: {
+        Row: {
+          created_at: string
+          family_profile_id: string | null
+          id: string
+          measured_at: string
+          metric_type: Database["public"]["Enums"]["metric_type"]
+          notes: string | null
+          secondary_value: number | null
+          unit: string | null
+          user_id: string
+          value: number
+        }
+        Insert: {
+          created_at?: string
+          family_profile_id?: string | null
+          id?: string
+          measured_at?: string
+          metric_type: Database["public"]["Enums"]["metric_type"]
+          notes?: string | null
+          secondary_value?: number | null
+          unit?: string | null
+          user_id: string
+          value: number
+        }
+        Update: {
+          created_at?: string
+          family_profile_id?: string | null
+          id?: string
+          measured_at?: string
+          metric_type?: Database["public"]["Enums"]["metric_type"]
+          notes?: string | null
+          secondary_value?: number | null
+          unit?: string | null
+          user_id?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "health_metrics_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "family_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      medical_records: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          doctor_name: string | null
+          extracted_data: Json | null
+          facility_name: string | null
+          family_profile_id: string | null
+          file_url: string | null
+          id: string
+          record_date: string | null
+          record_type: Database["public"]["Enums"]["record_type"]
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          doctor_name?: string | null
+          extracted_data?: Json | null
+          facility_name?: string | null
+          family_profile_id?: string | null
+          file_url?: string | null
+          id?: string
+          record_date?: string | null
+          record_type: Database["public"]["Enums"]["record_type"]
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          doctor_name?: string | null
+          extracted_data?: Json | null
+          facility_name?: string | null
+          family_profile_id?: string | null
+          file_url?: string | null
+          id?: string
+          record_date?: string | null
+          record_type?: Database["public"]["Enums"]["record_type"]
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medical_records_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "family_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      medications: {
+        Row: {
+          atc_code: string | null
+          created_at: string
+          dosage: string | null
+          dosage_unit: string | null
+          end_date: string | null
+          family_profile_id: string | null
+          frequency: string | null
+          generic_name: string | null
+          id: string
+          instructions: string | null
+          intake_schedule: Json | null
+          is_active: boolean | null
+          name: string
+          start_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          atc_code?: string | null
+          created_at?: string
+          dosage?: string | null
+          dosage_unit?: string | null
+          end_date?: string | null
+          family_profile_id?: string | null
+          frequency?: string | null
+          generic_name?: string | null
+          id?: string
+          instructions?: string | null
+          intake_schedule?: Json | null
+          is_active?: boolean | null
+          name: string
+          start_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          atc_code?: string | null
+          created_at?: string
+          dosage?: string | null
+          dosage_unit?: string | null
+          end_date?: string | null
+          family_profile_id?: string | null
+          frequency?: string | null
+          generic_name?: string | null
+          id?: string
+          instructions?: string | null
+          intake_schedule?: Json | null
+          is_active?: boolean | null
+          name?: string
+          start_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medications_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "family_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          date_of_birth: string | null
+          full_name: string | null
+          gender: Database["public"]["Enums"]["gender_type"] | null
+          height: number | null
+          id: string
+          language: Database["public"]["Enums"]["language_type"] | null
+          updated_at: string
+          user_id: string
+          weight: number | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          full_name?: string | null
+          gender?: Database["public"]["Enums"]["gender_type"] | null
+          height?: number | null
+          id?: string
+          language?: Database["public"]["Enums"]["language_type"] | null
+          updated_at?: string
+          user_id: string
+          weight?: number | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          full_name?: string | null
+          gender?: Database["public"]["Enums"]["gender_type"] | null
+          height?: number | null
+          id?: string
+          language?: Database["public"]["Enums"]["language_type"] | null
+          updated_at?: string
+          user_id?: string
+          weight?: number | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_settings: {
+        Row: {
+          appointment_reminders: boolean | null
+          biometric_auth_enabled: boolean | null
+          created_at: string
+          dark_mode: boolean | null
+          data_sharing_consent: boolean | null
+          id: string
+          medication_reminders: boolean | null
+          notifications_enabled: boolean | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          appointment_reminders?: boolean | null
+          biometric_auth_enabled?: boolean | null
+          created_at?: string
+          dark_mode?: boolean | null
+          data_sharing_consent?: boolean | null
+          id?: string
+          medication_reminders?: boolean | null
+          notifications_enabled?: boolean | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          appointment_reminders?: boolean | null
+          biometric_auth_enabled?: boolean | null
+          created_at?: string
+          dark_mode?: boolean | null
+          data_sharing_consent?: boolean | null
+          id?: string
+          medication_reminders?: boolean | null
+          notifications_enabled?: boolean | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      vaccinations: {
+        Row: {
+          administered_by: string | null
+          administered_date: string
+          batch_number: string | null
+          created_at: string
+          disease: string | null
+          dose_number: number | null
+          facility_name: string | null
+          family_profile_id: string | null
+          id: string
+          next_dose_date: string | null
+          notes: string | null
+          user_id: string
+          vaccine_name: string
+        }
+        Insert: {
+          administered_by?: string | null
+          administered_date: string
+          batch_number?: string | null
+          created_at?: string
+          disease?: string | null
+          dose_number?: number | null
+          facility_name?: string | null
+          family_profile_id?: string | null
+          id?: string
+          next_dose_date?: string | null
+          notes?: string | null
+          user_id: string
+          vaccine_name: string
+        }
+        Update: {
+          administered_by?: string | null
+          administered_date?: string
+          batch_number?: string | null
+          created_at?: string
+          disease?: string | null
+          dose_number?: number | null
+          facility_name?: string | null
+          family_profile_id?: string | null
+          id?: string
+          next_dose_date?: string | null
+          notes?: string | null
+          user_id?: string
+          vaccine_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vaccinations_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "family_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
+      appointment_status: "scheduled" | "completed" | "cancelled" | "missed"
+      gender_type: "male" | "female" | "other" | "prefer_not_to_say"
+      interaction_severity: "mild" | "moderate" | "severe"
+      language_type: "en" | "fr" | "ar" | "de"
+      metric_type:
+        | "weight"
+        | "height"
+        | "blood_pressure"
+        | "blood_sugar"
+        | "temperature"
+        | "oxygen_saturation"
+        | "heart_rate"
+        | "bmi"
+      record_type:
+        | "prescription"
+        | "lab_result"
+        | "imaging"
+        | "report"
+        | "other"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +741,23 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+      appointment_status: ["scheduled", "completed", "cancelled", "missed"],
+      gender_type: ["male", "female", "other", "prefer_not_to_say"],
+      interaction_severity: ["mild", "moderate", "severe"],
+      language_type: ["en", "fr", "ar", "de"],
+      metric_type: [
+        "weight",
+        "height",
+        "blood_pressure",
+        "blood_sugar",
+        "temperature",
+        "oxygen_saturation",
+        "heart_rate",
+        "bmi",
+      ],
+      record_type: ["prescription", "lab_result", "imaging", "report", "other"],
+    },
   },
 } as const
