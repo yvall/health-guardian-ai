@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Plus, Search, Filter, AlertTriangle, Pill, Clock, Bell, ChevronDown, ChevronUp, X } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Plus, Search, Filter, AlertTriangle, Pill, Clock, Bell, ChevronDown, ChevronUp, X, BellRing } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { MedicationCard } from "@/components/medications/MedicationCard";
@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
 import { useMedications, useAddMedication, useUpdateMedication } from "@/hooks/useMedications";
+import { useMedicationReminders } from "@/hooks/useMedicationReminders";
 import { useUnacknowledgedInteractions, useAcknowledgeInteraction, useDrugInteractions } from "@/hooks/useDrugInteractions";
 import { toast } from "sonner";
 
@@ -45,6 +46,19 @@ const Medications = () => {
   const acknowledgeInteraction = useAcknowledgeInteraction();
   const addMedication = useAddMedication();
   const updateMedication = useUpdateMedication();
+  const { getNotificationState, requestPermission, setupReminders } = useMedicationReminders();
+  
+  const notificationState = getNotificationState();
+
+  // Request notification permission when enabling reminders
+  const handleEnableReminders = async () => {
+    if (notificationState.permission !== 'granted') {
+      const granted = await requestPermission();
+      if (granted) {
+        setupReminders();
+      }
+    }
+  };
 
   const handleUpload = (file: File) => {
     console.log("Uploading file:", file.name);
@@ -281,6 +295,24 @@ const Medications = () => {
       </Dialog>
 
       <div className="px-4 py-4 space-y-4">
+        {/* Notification Permission Banner */}
+        {notificationState.supported && notificationState.permission !== 'granted' && medications?.some(m => m.reminder_enabled) && (
+          <Card className="bg-primary/5 border-primary/20">
+            <CardContent className="p-3 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                <BellRing className="w-5 h-5 text-primary" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-foreground">Enable Notifications</p>
+                <p className="text-xs text-muted-foreground">Get reminded when it's time to take your medication</p>
+              </div>
+              <Button size="sm" onClick={handleEnableReminders}>
+                Enable
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Search */}
         <div className="flex gap-2">
           <div className="relative flex-1">

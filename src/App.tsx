@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { MedicationReminderProvider } from "@/components/providers/MedicationReminderProvider";
 import Index from "./pages/Index";
 import Medical from "./pages/Medical";
 import Medications from "./pages/Medications";
@@ -12,6 +13,7 @@ import Records from "./pages/Records";
 import Appointments from "./pages/Appointments";
 import Settings from "./pages/Settings";
 import MentalWellness from "./pages/MentalWellness";
+import MoodTracking from "./pages/MoodTracking";
 import Journals from "./pages/Journals";
 import AllJournals from "./pages/AllJournals";
 import JournalRecycleBin from "./pages/JournalRecycleBin";
@@ -29,23 +31,26 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
-          <Routes>
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
-            <Route path="/medical" element={<ProtectedRoute><Medical /></ProtectedRoute>} />
-            <Route path="/medical/records" element={<ProtectedRoute><Records /></ProtectedRoute>} />
-            <Route path="/medical/medications" element={<ProtectedRoute><Medications /></ProtectedRoute>} />
-            <Route path="/mental" element={<ProtectedRoute><MentalWellness /></ProtectedRoute>} />
-            <Route path="/mental/journals" element={<ProtectedRoute><Journals /></ProtectedRoute>} />
-            <Route path="/mental/journals/all" element={<ProtectedRoute><AllJournals /></ProtectedRoute>} />
-            <Route path="/mental/journals/bin" element={<ProtectedRoute><JournalRecycleBin /></ProtectedRoute>} />
-            <Route path="/appointments" element={<ProtectedRoute><Appointments /></ProtectedRoute>} />
-            <Route path="/health-overview" element={<ProtectedRoute><HealthOverview /></ProtectedRoute>} />
-            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-            <Route path="/chat" element={<ProtectedRoute><AIChat /></ProtectedRoute>} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-          </Routes>
+          <MedicationReminderProvider>
+            <Routes>
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
+              <Route path="/medical" element={<ProtectedRoute><Medical /></ProtectedRoute>} />
+              <Route path="/medical/records" element={<ProtectedRoute><Records /></ProtectedRoute>} />
+              <Route path="/medical/medications" element={<ProtectedRoute><Medications /></ProtectedRoute>} />
+              <Route path="/mental" element={<ProtectedRoute><MentalWellness /></ProtectedRoute>} />
+              <Route path="/mental/mood" element={<ProtectedRoute><MoodTracking /></ProtectedRoute>} />
+              <Route path="/mental/journals" element={<ProtectedRoute><Journals /></ProtectedRoute>} />
+              <Route path="/mental/journals/all" element={<ProtectedRoute><AllJournals /></ProtectedRoute>} />
+              <Route path="/mental/journals/bin" element={<ProtectedRoute><JournalRecycleBin /></ProtectedRoute>} />
+              <Route path="/appointments" element={<ProtectedRoute><Appointments /></ProtectedRoute>} />
+              <Route path="/health-overview" element={<ProtectedRoute><HealthOverview /></ProtectedRoute>} />
+              <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+              <Route path="/chat" element={<ProtectedRoute><AIChat /></ProtectedRoute>} />
+              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </MedicationReminderProvider>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
