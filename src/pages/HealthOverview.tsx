@@ -3,7 +3,7 @@ import { Heart, Activity, Droplets, Thermometer, Weight, Wind, FileDown, Plus, S
 import { jsPDF } from "jspdf";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,10 +13,13 @@ import { useMedicalRecords } from "@/hooks/useMedicalRecords";
 import { useAllergies } from "@/hooks/useAllergies";
 import { useMedications } from "@/hooks/useMedications";
 import { toast } from "sonner";
-import { format } from "date-fns";
+import { format, subDays } from "date-fns";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 
 const HealthOverview = () => {
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const [selectedMetricTab, setSelectedMetricTab] = useState("heart_rate");
+  
   const { data: latestMetrics, isLoading: metricsLoading } = useLatestHealthMetrics();
   const { data: allMetrics } = useHealthMetrics();
   const { data: profile } = useProfile();
@@ -34,13 +37,48 @@ const HealthOverview = () => {
   };
 
   const metrics = [
-    { type: "blood_pressure", icon: Activity, label: "Blood Pressure", color: "text-red-500", bgColor: "bg-red-500/10" },
-    { type: "blood_sugar", icon: Droplets, label: "Blood Sugar", color: "text-blue-500", bgColor: "bg-blue-500/10" },
-    { type: "weight", icon: Weight, label: "Weight", color: "text-green-500", bgColor: "bg-green-500/10" },
-    { type: "temperature", icon: Thermometer, label: "Temperature", color: "text-orange-500", bgColor: "bg-orange-500/10" },
-    { type: "heart_rate", icon: Heart, label: "Heart Rate", color: "text-pink-500", bgColor: "bg-pink-500/10" },
-    { type: "oxygen_saturation", icon: Wind, label: "Oxygen", color: "text-purple-500", bgColor: "bg-purple-500/10" },
+    { type: "heart_rate", icon: Heart, label: "Heart Rate", color: "#ec4899", bgColor: "bg-pink-500/10", unit: "bpm" },
+    { type: "blood_pressure", icon: Activity, label: "Blood Pressure", color: "#ef4444", bgColor: "bg-red-500/10", unit: "mmHg" },
+    { type: "blood_sugar", icon: Droplets, label: "Blood Sugar", color: "#3b82f6", bgColor: "bg-blue-500/10", unit: "mg/dL" },
+    { type: "weight", icon: Weight, label: "Weight", color: "#22c55e", bgColor: "bg-green-500/10", unit: "kg" },
+    { type: "temperature", icon: Thermometer, label: "Temperature", color: "#f97316", bgColor: "bg-orange-500/10", unit: "°F" },
+    { type: "oxygen_saturation", icon: Wind, label: "Oxygen", color: "#a855f7", bgColor: "bg-purple-500/10", unit: "%" },
   ];
+
+  // Get historical data for a specific metric type
+  const getMetricHistory = (metricType: string) => {
+    if (!allMetrics) return [];
+    
+    const filtered = allMetrics
+      .filter(m => m.metric_type === metricType)
+      .sort((a, b) => new Date(a.measured_at).getTime() - new Date(b.measured_at).getTime())
+      .slice(-30); // Last 30 entries
+
+    return filtered.map(m => ({
+      date: format(new Date(m.measured_at), "MMM d"),
+      value: m.value,
+      secondary: m.secondary_value,
+      fullDate: format(new Date(m.measured_at), "MMM d, yyyy h:mm a"),
+    }));
+  };
+
+  // Custom tooltip for charts
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      const metric = metrics.find(m => m.type === selectedMetricTab);
+      return (
+        <div className="bg-popover border rounded-lg shadow-lg p-3">
+          <p className="text-sm text-muted-foreground">{payload[0].payload.fullDate}</p>
+          <p className="font-bold text-lg">
+            {payload[0].value}
+            {payload[0].payload.secondary && `/${payload[0].payload.secondary}`}
+            {' '}<span className="text-sm font-normal text-muted-foreground">{metric?.unit}</span>
+          </p>
+        </div>
+      );
+    }
+    return null;
+  };
 
   const generateHealthSummaryPDF = async () => {
     setIsGeneratingPDF(true);
@@ -51,13 +89,6 @@ const HealthOverview = () => {
       let yPos = 20;
       const lineHeight = 7;
       const margin = 20;
-
-      // Helper function to add text with word wrap
-      const addWrappedText = (text: string, x: number, y: number, maxWidth: number) => {
-        const lines = doc.splitTextToSize(text, maxWidth);
-        doc.text(lines, x, y);
-        return lines.length * lineHeight;
-      };
 
       // Title
       doc.setFontSize(20);
@@ -119,7 +150,9 @@ const HealthOverview = () => {
       if (activeMeds.length > 0) {
         activeMeds.forEach((med) => {
           const medText = `• ${med.name}${med.dosage ? ` - ${med.dosage}` : ""}${med.frequency ? ` (${med.frequency})` : ""}`;
-          yPos += addWrappedText(medText, margin, yPos, pageWidth - 2 * margin);
+          const lines = doc.splitTextToSize(medText, pageWidth - 2 * margin);
+          doc.text(lines, margin, yPos);
+          yPos += lines.length * lineHeight;
         });
       } else {
         doc.text("No current medications", margin, yPos);
@@ -133,7 +166,7 @@ const HealthOverview = () => {
         yPos = 20;
       }
 
-      // Medical History (from records) - chronologically organized
+      // Medical History
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
       doc.text("Medical History", margin, yPos);
@@ -142,14 +175,12 @@ const HealthOverview = () => {
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
       
-      // Sort records by date (most recent first)
       const sortedRecords = [...(records || [])].sort((a, b) => {
         const dateA = a.record_date ? new Date(a.record_date).getTime() : 0;
         const dateB = b.record_date ? new Date(b.record_date).getTime() : 0;
         return dateB - dateA;
       });
 
-      // Filter to relevant medical history (exclude vitals-related records)
       const medicalHistoryRecords = sortedRecords.filter(r => 
         r.record_type !== "lab_result" || 
         !r.title.toLowerCase().includes("blood pressure") &&
@@ -159,7 +190,6 @@ const HealthOverview = () => {
 
       if (medicalHistoryRecords.length > 0) {
         medicalHistoryRecords.forEach((record) => {
-          // Check if we need a new page
           if (yPos > 270) {
             doc.addPage();
             yPos = 20;
@@ -212,9 +242,7 @@ const HealthOverview = () => {
 
       // Save or share the PDF
       const pdfBlob = doc.output("blob");
-      const pdfUrl = URL.createObjectURL(pdfBlob);
       
-      // Try to use Web Share API if available
       if (navigator.share && navigator.canShare) {
         const file = new File([pdfBlob], "health-summary.pdf", { type: "application/pdf" });
         if (navigator.canShare({ files: [file] })) {
@@ -226,7 +254,6 @@ const HealthOverview = () => {
             });
             toast.success("PDF shared successfully");
           } catch (err) {
-            // User cancelled or share failed, fall back to download
             doc.save("health-summary.pdf");
             toast.success("PDF downloaded successfully");
           }
@@ -238,8 +265,6 @@ const HealthOverview = () => {
         doc.save("health-summary.pdf");
         toast.success("PDF downloaded successfully");
       }
-      
-      URL.revokeObjectURL(pdfUrl);
     } catch (error) {
       console.error("Error generating PDF:", error);
       toast.error("Failed to generate PDF");
@@ -247,6 +272,9 @@ const HealthOverview = () => {
       setIsGeneratingPDF(false);
     }
   };
+
+  const currentMetric = metrics.find(m => m.type === selectedMetricTab);
+  const chartData = getMetricHistory(selectedMetricTab);
 
   return (
     <AppLayout>
@@ -312,10 +340,16 @@ const HealthOverview = () => {
               {metrics.map((metric) => {
                 const data = getMetricValue(metric.type);
                 return (
-                  <Card key={metric.type}>
+                  <Card 
+                    key={metric.type}
+                    className={`cursor-pointer transition-all ${
+                      selectedMetricTab === metric.type ? 'ring-2 ring-primary' : 'hover:shadow-md'
+                    }`}
+                    onClick={() => setSelectedMetricTab(metric.type)}
+                  >
                     <CardContent className="p-4">
                       <div className={`w-10 h-10 rounded-xl ${metric.bgColor} flex items-center justify-center mb-2`}>
-                        <metric.icon className={`w-5 h-5 ${metric.color}`} />
+                        <metric.icon className="w-5 h-5" style={{ color: metric.color }} />
                       </div>
                       <p className="text-xs text-muted-foreground">{metric.label}</p>
                       <p className="text-xl font-bold text-foreground">
@@ -328,6 +362,62 @@ const HealthOverview = () => {
             </div>
           )}
         </section>
+
+        {/* Metric History Chart */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg flex items-center gap-2">
+              {currentMetric && <currentMetric.icon className="w-5 h-5" style={{ color: currentMetric.color }} />}
+              {currentMetric?.label} History
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {chartData.length > 0 ? (
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id={`gradient-${selectedMetricTab}`} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor={currentMetric?.color} stopOpacity={0.3}/>
+                        <stop offset="95%" stopColor={currentMetric?.color} stopOpacity={0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                    <XAxis 
+                      dataKey="date" 
+                      tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                      axisLine={{ stroke: 'hsl(var(--border))' }}
+                    />
+                    <YAxis 
+                      tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                      axisLine={{ stroke: 'hsl(var(--border))' }}
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Area 
+                      type="monotone" 
+                      dataKey="value" 
+                      stroke={currentMetric?.color}
+                      strokeWidth={2}
+                      fill={`url(#gradient-${selectedMetricTab})`}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="h-48 flex items-center justify-center">
+                <div className="text-center">
+                  <currentMetric.icon className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground">
+                    No {currentMetric?.label.toLowerCase()} data yet
+                  </p>
+                  <Button variant="outline" size="sm" className="mt-2">
+                    Add Measurement
+                  </Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Info Card about PDF */}
         <Card className="bg-muted/30">
