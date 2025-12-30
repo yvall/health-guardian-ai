@@ -1,0 +1,155 @@
+import { Brain, Smile, BookOpen, Wind, Moon, Heart, ChevronRight } from "lucide-react";
+import { AppLayout } from "@/components/layout/AppLayout";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "react-router-dom";
+import { useTodayMood, useAddMoodEntry } from "@/hooks/useMoodEntries";
+import { toast } from "sonner";
+
+const MentalWellness = () => {
+  const navigate = useNavigate();
+  const { data: todayMood } = useTodayMood();
+  const addMoodEntry = useAddMoodEntry();
+
+  const moods = [
+    { emoji: "😊", label: "Great", value: "great" },
+    { emoji: "🙂", label: "Good", value: "good" },
+    { emoji: "😐", label: "Okay", value: "okay" },
+    { emoji: "😔", label: "Low", value: "low" },
+    { emoji: "😢", label: "Sad", value: "sad" },
+  ];
+
+  const tiles = [
+    {
+      icon: Heart,
+      label: "Mood Tracking",
+      subtitle: "Track your daily mood and emotions",
+      color: "text-pink-500",
+      bgColor: "bg-pink-500/10",
+      path: "/mental/mood",
+    },
+    {
+      icon: BookOpen,
+      label: "Journals",
+      subtitle: "Write and reflect on your thoughts",
+      color: "text-blue-500",
+      bgColor: "bg-blue-500/10",
+      path: "/mental/journals",
+    },
+    {
+      icon: Wind,
+      label: "Mindfulness",
+      subtitle: "Guided meditation and breathing exercises",
+      color: "text-green-500",
+      bgColor: "bg-green-500/10",
+      path: "/mental/mindfulness",
+    },
+    {
+      icon: Moon,
+      label: "Sleep Tracking",
+      subtitle: "Monitor your sleep patterns",
+      color: "text-purple-500",
+      bgColor: "bg-purple-500/10",
+      path: "/mental/sleep",
+    },
+  ];
+
+  const handleMoodSelect = async (mood: string) => {
+    try {
+      await addMoodEntry.mutateAsync({ mood });
+      toast.success("Mood recorded!");
+    } catch (error) {
+      toast.error("Failed to record mood");
+    }
+  };
+
+  return (
+    <AppLayout>
+      <PageHeader
+        title="Mental Wellness"
+        subtitle="Take care of your Mental Health"
+      />
+
+      <div className="px-4 py-6 space-y-6">
+        {/* How are you feeling today? */}
+        <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
+          <CardContent className="p-6 text-center">
+            <div className="text-5xl mb-3">
+              {todayMood ? moods.find(m => m.value === todayMood.mood)?.emoji || "😊" : "😊"}
+            </div>
+            <h3 className="font-semibold text-lg text-foreground mb-4">
+              How are you feeling today?
+            </h3>
+            <div className="flex justify-center gap-3">
+              {moods.map((mood) => (
+                <button
+                  key={mood.value}
+                  onClick={() => handleMoodSelect(mood.value)}
+                  className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl transition-all hover:scale-110 ${
+                    todayMood?.mood === mood.value 
+                      ? "bg-primary/20 ring-2 ring-primary" 
+                      : "bg-muted/50 hover:bg-muted"
+                  }`}
+                  disabled={addMoodEntry.isPending}
+                >
+                  {mood.emoji}
+                </button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Navigation Tiles */}
+        <div className="grid grid-cols-2 gap-4">
+          {tiles.map((tile) => (
+            <Card
+              key={tile.label}
+              className="cursor-pointer hover:shadow-md transition-all"
+              onClick={() => navigate(tile.path)}
+            >
+              <CardContent className="p-4">
+                <div className={`w-12 h-12 rounded-xl ${tile.bgColor} flex items-center justify-center mb-3`}>
+                  <tile.icon className={`w-6 h-6 ${tile.color}`} />
+                </div>
+                <h3 className="font-medium text-foreground">{tile.label}</h3>
+                <p className="text-sm text-muted-foreground">{tile.subtitle}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Stress Management Card */}
+        <Card 
+          className="cursor-pointer hover:shadow-md transition-all"
+          onClick={() => navigate("/mental/stress")}
+        >
+          <CardContent className="p-4 flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center">
+              <Brain className="w-6 h-6 text-orange-500" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-medium text-foreground">Stress Management</h3>
+              <p className="text-sm text-muted-foreground">
+                Tools and techniques to manage stress
+              </p>
+            </div>
+            <ChevronRight className="w-5 h-5 text-muted-foreground" />
+          </CardContent>
+        </Card>
+
+        {/* Footer Reminder */}
+        <Card className="bg-muted/30 border-dashed">
+          <CardContent className="p-4">
+            <p className="text-sm text-muted-foreground text-center leading-relaxed">
+              <strong>Remember:</strong> It's okay to ask for help. If you're experiencing 
+              mental health concerns, please reach out to a mental health professional.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </AppLayout>
+  );
+};
+
+export default MentalWellness;

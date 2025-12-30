@@ -1,13 +1,13 @@
-import { Home, FileText, Pill, Calendar, AlertTriangle } from "lucide-react";
+import { Home, FileText, Brain, Calendar, Settings } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { path: "/", icon: Home, label: "Home" },
-  { path: "/records", icon: FileText, label: "Records" },
-  { path: "/medications", icon: Pill, label: "Meds" },
+  { path: "/medical", icon: FileText, label: "Medical" },
+  { path: "/mental", icon: Brain, label: "Mental" },
   { path: "/appointments", icon: Calendar, label: "Appointments" },
-  { path: "/emergency", icon: AlertTriangle, label: "Emergency" },
+  { path: "/settings", icon: Settings, label: "Settings" },
 ];
 
 export function BottomNavigation() {
