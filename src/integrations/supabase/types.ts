@@ -296,6 +296,53 @@ export type Database = {
           },
         ]
       }
+      journals: {
+        Row: {
+          content: string
+          created_at: string
+          deleted_at: string | null
+          family_profile_id: string | null
+          id: string
+          mood: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          deleted_at?: string | null
+          family_profile_id?: string | null
+          id?: string
+          mood?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          deleted_at?: string | null
+          family_profile_id?: string | null
+          id?: string
+          mood?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journals_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "family_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       medical_records: {
         Row: {
           category: string | null
@@ -373,6 +420,8 @@ export type Database = {
           intake_schedule: Json | null
           is_active: boolean | null
           name: string
+          reminder_enabled: boolean | null
+          reminder_times: Json | null
           start_date: string | null
           updated_at: string
           user_id: string
@@ -391,6 +440,8 @@ export type Database = {
           intake_schedule?: Json | null
           is_active?: boolean | null
           name: string
+          reminder_enabled?: boolean | null
+          reminder_times?: Json | null
           start_date?: string | null
           updated_at?: string
           user_id: string
@@ -409,6 +460,8 @@ export type Database = {
           intake_schedule?: Json | null
           is_active?: boolean | null
           name?: string
+          reminder_enabled?: boolean | null
+          reminder_times?: Json | null
           start_date?: string | null
           updated_at?: string
           user_id?: string
@@ -416,6 +469,44 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "medications_family_profile_id_fkey"
+            columns: ["family_profile_id"]
+            isOneToOne: false
+            referencedRelation: "family_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mood_entries: {
+        Row: {
+          created_at: string
+          family_profile_id: string | null
+          id: string
+          mood: string
+          notes: string | null
+          recorded_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          family_profile_id?: string | null
+          id?: string
+          mood: string
+          notes?: string | null
+          recorded_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          family_profile_id?: string | null
+          id?: string
+          mood?: string
+          notes?: string | null
+          recorded_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mood_entries_family_profile_id_fkey"
             columns: ["family_profile_id"]
             isOneToOne: false
             referencedRelation: "family_profiles"
