@@ -11,7 +11,8 @@ import {
   AlertTriangle,
   ChevronRight,
   FileText,
-  Pill
+  Pill,
+  LogOut
 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -22,9 +23,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
 
 const Index = () => {
   const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const [showInteractionAlert, setShowInteractionAlert] = useState(true);
 
   // Mock data
@@ -43,12 +46,17 @@ const Index = () => {
     <AppLayout>
       <PageHeader 
         title="HealthGuardian" 
-        subtitle="Your health companion"
+        subtitle={user?.email ? `Welcome back` : "Your health companion"}
         action={
-          <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full relative">
-            <Bell className="w-5 h-5" />
-            <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full relative">
+              <Bell className="w-5 h-5" />
+              <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
+            </Button>
+            <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full" onClick={signOut}>
+              <LogOut className="w-5 h-5" />
+            </Button>
+          </div>
         }
       />
 
