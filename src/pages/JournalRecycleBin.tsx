@@ -1,4 +1,5 @@
 import { Trash2, RotateCcw, AlertCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,6 +10,7 @@ import { toast } from "sonner";
 import { format, differenceInDays } from "date-fns";
 
 const JournalRecycleBin = () => {
+  const { t } = useTranslation();
   const { data: deletedJournals, isLoading } = useDeletedJournals();
   const restoreJournal = useRestoreJournal();
   const permanentDelete = usePermanentDeleteJournal();
@@ -41,8 +43,9 @@ const JournalRecycleBin = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="Recycle Bin"
-        subtitle="Deleted journals (auto-delete after 90 days)"
+        title={t("journals.recycleBin")}
+        subtitle={t("common.noData")}
+        showBack
       />
 
       <div className="px-4 py-6 space-y-4">

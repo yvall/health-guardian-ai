@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Heart, ChevronLeft, TrendingUp, Calendar } from "lucide-react";
+import { Heart, TrendingUp, Calendar } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,6 +14,7 @@ import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 
 const MoodTracking = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
@@ -110,13 +112,9 @@ const MoodTracking = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="Mood Tracking"
-        subtitle="Track your daily emotions"
-        action={
-          <Button variant="ghost" size="icon" onClick={() => navigate("/mental")}>
-            <ChevronLeft className="w-5 h-5" />
-          </Button>
-        }
+        title={t("mood.title")}
+        subtitle={t("mood.subtitle")}
+        showBack
       />
 
       <div className="px-4 py-6 space-y-6">

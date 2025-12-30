@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { MedicationReminderProvider } from "@/components/providers/MedicationReminderProvider";
+import { RTLProvider } from "@/components/providers/RTLProvider";
 import Index from "./pages/Index";
 import Medical from "./pages/Medical";
 import Medications from "./pages/Medications";
@@ -31,8 +32,9 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
-          <MedicationReminderProvider>
-            <Routes>
+          <RTLProvider>
+            <MedicationReminderProvider>
+              <Routes>
               <Route path="/auth" element={<Auth />} />
               <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
               <Route path="/medical" element={<ProtectedRoute><Medical /></ProtectedRoute>} />
@@ -48,9 +50,10 @@ const App = () => (
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="/chat" element={<ProtectedRoute><AIChat /></ProtectedRoute>} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </MedicationReminderProvider>
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </MedicationReminderProvider>
+          </RTLProvider>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>

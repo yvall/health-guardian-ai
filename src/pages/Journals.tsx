@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BookOpen, Plus, ChevronRight, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
@@ -15,6 +16,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 
 const Journals = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [showNewDialog, setShowNewDialog] = useState(false);
   const [newEntry, setNewEntry] = useState({ title: "", content: "", mood: "" });
@@ -66,12 +68,13 @@ const Journals = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="Journals"
-        subtitle="Write and reflect on your thoughts"
+        title={t("journals.title")}
+        subtitle={t("journals.subtitle")}
+        showBack
         action={
           <Button size="sm" className="gap-2" onClick={() => setShowNewDialog(true)}>
             <Plus className="w-4 h-4" />
-            New Entry
+            {t("journals.newEntry")}
           </Button>
         }
       />

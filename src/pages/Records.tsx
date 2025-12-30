@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { RecordCard } from "@/components/records/RecordCard";
@@ -17,6 +18,7 @@ import { useMedicalRecords, useAddMedicalRecord, useUpdateMedicalRecord, useDele
 import { toast } from "sonner";
 
 const Records = () => {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [showUploadDialog, setShowUploadDialog] = useState(false);
   const [showManualDialog, setShowManualDialog] = useState(false);
@@ -155,12 +157,13 @@ const Records = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="Medical Records"
-        subtitle={`${records?.length || 0} documents`}
+        title={t("records.title")}
+        subtitle={`${records?.length || 0} ${t("common.documents")}`}
+        showBack
         action={
           <Button size="sm" className="gap-2" onClick={() => setShowManualDialog(true)}>
             <Plus className="w-4 h-4" />
-            Add
+            {t("common.add")}
           </Button>
         }
       />

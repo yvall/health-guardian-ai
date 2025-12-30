@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Plus, Search, Filter, AlertTriangle, Pill, Clock, Bell, ChevronDown, ChevronUp, X, BellRing } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { MedicationCard } from "@/components/medications/MedicationCard";
@@ -21,6 +22,7 @@ import { useUnacknowledgedInteractions, useAcknowledgeInteraction, useDrugIntera
 import { toast } from "sonner";
 
 const Medications = () => {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [showUploadDialog, setShowUploadDialog] = useState(false);
   const [showManualDialog, setShowManualDialog] = useState(false);
@@ -156,14 +158,15 @@ const Medications = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="Medications"
-        subtitle={`${activeMeds.length} active medications`}
+        title={t("medications.title")}
+        subtitle={`${activeMeds.length} ${t("medications.activeMedications")}`}
+        showBack
         action={
           <Dialog open={showUploadDialog} onOpenChange={setShowUploadDialog}>
             <DialogTrigger asChild>
               <Button size="sm" className="gap-2">
                 <Plus className="w-4 h-4" />
-                Add
+                {t("common.add")}
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
