@@ -1,14 +1,11 @@
-import { useState } from "react";
 import { 
   Heart, 
   Activity, 
   Droplets, 
   Thermometer, 
-  Plus,
   Bot,
   Bell,
   Cloud,
-  AlertTriangle,
   ChevronRight,
   FileText,
   Pill,
@@ -22,24 +19,37 @@ import { DrugInteractionAlert } from "@/components/medications/DrugInteractionAl
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { useLatestHealthMetrics } from "@/hooks/useHealthMetrics";
+import { useActiveMedications } from "@/hooks/useMedications";
+import { useUnacknowledgedInteractions, useAcknowledgeInteraction } from "@/hooks/useDrugInteractions";
+import { useUpcomingAppointments } from "@/hooks/useAppointments";
 
 const Index = () => {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
-  const [showInteractionAlert, setShowInteractionAlert] = useState(true);
-
-  // Mock data
-  const upcomingMedications = [
-    { name: "Lisinopril", dosage: "10mg", frequency: "Once daily", nextDose: "2:00 PM" },
-    { name: "Metformin", dosage: "500mg", frequency: "Twice daily", nextDose: "6:00 PM" },
-  ];
+  
+  const { data: latestMetrics, isLoading: metricsLoading } = useLatestHealthMetrics();
+  const { data: activeMedications, isLoading: medsLoading } = useActiveMedications();
+  const { data: interactions, isLoading: interactionsLoading } = useUnacknowledgedInteractions();
+  const { data: upcomingAppointments } = useUpcomingAppointments();
+  const acknowledgeInteraction = useAcknowledgeInteraction();
 
   const weatherAlert = {
     type: "pollen",
     message: "High pollen levels today — consider taking antihistamine",
-    severity: "warning",
+  };
+
+  const getMetricValue = (type: string) => {
+    const metric = latestMetrics?.[type];
+    if (!metric) return { value: "--", unit: "" };
+    
+    if (type === "blood_pressure" && metric.secondary_value) {
+      return { value: `${metric.value}/${metric.secondary_value}`, unit: metric.unit || "mmHg" };
+    }
+    return { value: String(metric.value), unit: metric.unit || "" };
   };
 
   return (
@@ -51,7 +61,9 @@ const Index = () => {
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full relative">
               <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
+              {(interactions?.length ?? 0) > 0 && (
+                <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
+              )}
             </Button>
             <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full" onClick={signOut}>
               <LogOut className="w-5 h-5" />
@@ -70,40 +82,45 @@ const Index = () => {
             </Button>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <HealthMetricCard
-              icon={<Heart className="w-5 h-5 text-primary" />}
-              label="Heart Rate"
-              value="72"
-              unit="bpm"
-              trend="stable"
-              trendValue="Normal range"
-              status="normal"
-            />
-            <HealthMetricCard
-              icon={<Activity className="w-5 h-5 text-primary" />}
-              label="Blood Pressure"
-              value="120/80"
-              unit="mmHg"
-              trend="down"
-              trendValue="-5% from last week"
-              status="normal"
-            />
-            <HealthMetricCard
-              icon={<Droplets className="w-5 h-5 text-primary" />}
-              label="Blood Sugar"
-              value="95"
-              unit="mg/dL"
-              trend="stable"
-              trendValue="Fasting"
-              status="normal"
-            />
-            <HealthMetricCard
-              icon={<Thermometer className="w-5 h-5 text-primary" />}
-              label="Temperature"
-              value="98.6"
-              unit="°F"
-              status="normal"
-            />
+            {metricsLoading ? (
+              <>
+                <Skeleton className="h-28 rounded-xl" />
+                <Skeleton className="h-28 rounded-xl" />
+                <Skeleton className="h-28 rounded-xl" />
+                <Skeleton className="h-28 rounded-xl" />
+              </>
+            ) : (
+              <>
+                <HealthMetricCard
+                  icon={<Heart className="w-5 h-5 text-primary" />}
+                  label="Heart Rate"
+                  value={getMetricValue("heart_rate").value}
+                  unit={getMetricValue("heart_rate").unit || "bpm"}
+                  status={latestMetrics?.heart_rate ? "normal" : undefined}
+                />
+                <HealthMetricCard
+                  icon={<Activity className="w-5 h-5 text-primary" />}
+                  label="Blood Pressure"
+                  value={getMetricValue("blood_pressure").value}
+                  unit={getMetricValue("blood_pressure").unit || "mmHg"}
+                  status={latestMetrics?.blood_pressure ? "normal" : undefined}
+                />
+                <HealthMetricCard
+                  icon={<Droplets className="w-5 h-5 text-primary" />}
+                  label="Blood Sugar"
+                  value={getMetricValue("blood_sugar").value}
+                  unit={getMetricValue("blood_sugar").unit || "mg/dL"}
+                  status={latestMetrics?.blood_sugar ? "normal" : undefined}
+                />
+                <HealthMetricCard
+                  icon={<Thermometer className="w-5 h-5 text-primary" />}
+                  label="Temperature"
+                  value={getMetricValue("temperature").value}
+                  unit={getMetricValue("temperature").unit || "°F"}
+                  status={latestMetrics?.temperature ? "normal" : undefined}
+                />
+              </>
+            )}
           </div>
         </section>
 
@@ -119,14 +136,14 @@ const Index = () => {
           </CardContent>
         </Card>
 
-        {/* Drug Interaction Alert */}
-        {showInteractionAlert && (
+        {/* Drug Interaction Alerts */}
+        {!interactionsLoading && interactions && interactions.length > 0 && (
           <DrugInteractionAlert
-            level="moderate"
-            drug1="Lisinopril"
-            drug2="Ibuprofen"
-            description="NSAIDs like Ibuprofen can reduce the blood pressure lowering effect of ACE inhibitors like Lisinopril. They may also increase the risk of kidney problems. Consider using acetaminophen instead for pain relief."
-            onDismiss={() => setShowInteractionAlert(false)}
+            level={interactions[0].severity as "mild" | "moderate" | "severe"}
+            drug1={interactions[0].medication_1_id}
+            drug2={interactions[0].medication_2_id}
+            description={interactions[0].description || "Potential drug interaction detected."}
+            onDismiss={() => acknowledgeInteraction.mutate(interactions[0].id)}
             onLearnMore={() => navigate("/chat")}
           />
         )}
@@ -159,15 +176,32 @@ const Index = () => {
             </Button>
           </div>
           <div className="space-y-3">
-            {upcomingMedications.map((med, index) => (
-              <MedicationCard
-                key={index}
-                {...med}
-                hasInteraction={index === 0}
-                interactionLevel="moderate"
-                onClick={() => navigate("/medications")}
-              />
-            ))}
+            {medsLoading ? (
+              <>
+                <Skeleton className="h-20 rounded-xl" />
+                <Skeleton className="h-20 rounded-xl" />
+              </>
+            ) : activeMedications && activeMedications.length > 0 ? (
+              activeMedications.slice(0, 3).map((med) => (
+                <MedicationCard
+                  key={med.id}
+                  name={med.name}
+                  dosage={med.dosage || ""}
+                  frequency={med.frequency || ""}
+                  onClick={() => navigate("/medications")}
+                />
+              ))
+            ) : (
+              <Card className="border-dashed">
+                <CardContent className="p-6 text-center">
+                  <Pill className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">No medications yet</p>
+                  <Button variant="link" size="sm" onClick={() => navigate("/medications")}>
+                    Add your first medication
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </section>
 
@@ -202,30 +236,32 @@ const Index = () => {
         <section>
           <div className="flex items-center justify-between mb-3">
             <h2 className="font-semibold text-foreground">Reminders</h2>
-            <Badge variant="secondary" className="text-xs">2 today</Badge>
+            <Badge variant="secondary" className="text-xs">
+              {upcomingAppointments?.length || 0} upcoming
+            </Badge>
           </div>
           <Card>
             <CardContent className="p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 rounded-full bg-primary" />
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Blood Pressure Check</p>
-                    <p className="text-xs text-muted-foreground">Daily at 8:00 AM</p>
+              {upcomingAppointments && upcomingAppointments.length > 0 ? (
+                upcomingAppointments.slice(0, 2).map((apt) => (
+                  <div key={apt.id} className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-2 h-2 rounded-full bg-primary" />
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{apt.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(apt.appointment_date).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                    <Badge variant="secondary">Upcoming</Badge>
                   </div>
-                </div>
-                <Badge className="bg-success/10 text-success border-0">Done</Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-2 h-2 rounded-full bg-warning" />
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Eye Exam Appointment</p>
-                    <p className="text-xs text-muted-foreground">In 2 days</p>
-                  </div>
-                </div>
-                <Badge variant="secondary">Pending</Badge>
-              </div>
+                ))
+              ) : (
+                <p className="text-sm text-muted-foreground text-center py-2">
+                  No upcoming appointments
+                </p>
+              )}
             </CardContent>
           </Card>
         </section>
