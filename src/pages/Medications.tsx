@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Search, Filter, AlertTriangle, Pill } from "lucide-react";
+import { Plus, Search, Filter, AlertTriangle, Pill, Clock, Bell, ChevronDown, ChevronUp, X } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { MedicationCard } from "@/components/medications/MedicationCard";
@@ -13,8 +13,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
-import { useMedications, useAddMedication } from "@/hooks/useMedications";
-import { useUnacknowledgedInteractions, useAcknowledgeInteraction } from "@/hooks/useDrugInteractions";
+import { Switch } from "@/components/ui/switch";
+import { Card, CardContent } from "@/components/ui/card";
+import { useMedications, useAddMedication, useUpdateMedication } from "@/hooks/useMedications";
+import { useUnacknowledgedInteractions, useAcknowledgeInteraction, useDrugInteractions } from "@/hooks/useDrugInteractions";
 import { toast } from "sonner";
 
 const Medications = () => {
@@ -23,6 +25,7 @@ const Medications = () => {
   const [showManualDialog, setShowManualDialog] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+  const [activeTab, setActiveTab] = useState("medications");
   
   // Form state for manual entry
   const [newMed, setNewMed] = useState({
@@ -30,12 +33,18 @@ const Medications = () => {
     dosage: "",
     frequency: "",
     instructions: "",
+    reminder_enabled: false,
+    reminder_times: [] as string[],
   });
 
+  const [newReminderTime, setNewReminderTime] = useState("08:00");
+
   const { data: medications, isLoading } = useMedications();
-  const { data: interactions } = useUnacknowledgedInteractions();
+  const { data: unacknowledgedInteractions } = useUnacknowledgedInteractions();
+  const { data: allInteractions } = useDrugInteractions();
   const acknowledgeInteraction = useAcknowledgeInteraction();
   const addMedication = useAddMedication();
+  const updateMedication = useUpdateMedication();
 
   const handleUpload = (file: File) => {
     console.log("Uploading file:", file.name);
@@ -44,6 +53,22 @@ const Medications = () => {
       setIsProcessing(false);
       setIsComplete(true);
     }, 3000);
+  };
+
+  const addReminderTime = () => {
+    if (!newMed.reminder_times.includes(newReminderTime)) {
+      setNewMed({
+        ...newMed,
+        reminder_times: [...newMed.reminder_times, newReminderTime].sort(),
+      });
+    }
+  };
+
+  const removeReminderTime = (time: string) => {
+    setNewMed({
+      ...newMed,
+      reminder_times: newMed.reminder_times.filter(t => t !== time),
+    });
   };
 
   const handleAddManually = async () => {
@@ -59,18 +84,39 @@ const Medications = () => {
         frequency: newMed.frequency || null,
         instructions: newMed.instructions || null,
         is_active: true,
+        reminder_enabled: newMed.reminder_enabled,
+        reminder_times: newMed.reminder_times.length > 0 ? newMed.reminder_times : null,
       });
       toast.success("Medication added successfully");
       setShowManualDialog(false);
-      setNewMed({ name: "", dosage: "", frequency: "", instructions: "" });
+      setNewMed({ 
+        name: "", 
+        dosage: "", 
+        frequency: "", 
+        instructions: "",
+        reminder_enabled: false,
+        reminder_times: [],
+      });
     } catch (error) {
       toast.error("Failed to add medication");
     }
   };
 
+  const toggleMedicationReminder = async (med: any) => {
+    try {
+      await updateMedication.mutateAsync({
+        id: med.id,
+        reminder_enabled: !med.reminder_enabled,
+      });
+      toast.success(med.reminder_enabled ? "Reminder disabled" : "Reminder enabled");
+    } catch (error) {
+      toast.error("Failed to update reminder");
+    }
+  };
+
   const activeMeds = medications?.filter((m) => m.is_active) || [];
   const pastMeds = medications?.filter((m) => !m.is_active) || [];
-  const interactionCount = interactions?.length || 0;
+  const interactionCount = allInteractions?.length || 0;
 
   const filteredActiveMeds = activeMeds.filter((m) =>
     m.name.toLowerCase().includes(searchQuery.toLowerCase())
@@ -78,6 +124,20 @@ const Medications = () => {
   const filteredPastMeds = pastMeds.filter((m) =>
     m.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const getMedicationName = (id: string) => {
+    const med = medications?.find(m => m.id === id);
+    return med?.name || "Unknown";
+  };
+
+  const getSeverityColor = (severity: string) => {
+    switch (severity) {
+      case "severe": return "bg-destructive/10 border-destructive/20 text-destructive";
+      case "moderate": return "bg-warning/10 border-warning/20 text-warning";
+      case "mild": return "bg-primary/10 border-primary/20 text-primary";
+      default: return "bg-muted";
+    }
+  };
 
   return (
     <AppLayout>
@@ -121,7 +181,7 @@ const Medications = () => {
 
       {/* Manual Entry Dialog */}
       <Dialog open={showManualDialog} onOpenChange={setShowManualDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add Medication Manually</DialogTitle>
           </DialogHeader>
@@ -158,6 +218,57 @@ const Medications = () => {
                 onChange={(e) => setNewMed({ ...newMed, instructions: e.target.value })}
               />
             </div>
+
+            {/* Reminder Section */}
+            <div className="space-y-3 pt-2 border-t">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-primary" />
+                  <Label>Enable Reminders</Label>
+                </div>
+                <Switch
+                  checked={newMed.reminder_enabled}
+                  onCheckedChange={(checked) => setNewMed({ ...newMed, reminder_enabled: checked })}
+                />
+              </div>
+
+              {newMed.reminder_enabled && (
+                <div className="space-y-3 pl-6">
+                  <Label className="text-sm text-muted-foreground">Reminder Times</Label>
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input 
+                        type="time"
+                        value={newReminderTime}
+                        onChange={(e) => setNewReminderTime(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                    <Button type="button" onClick={addReminderTime}>
+                      Add
+                    </Button>
+                  </div>
+                  {newMed.reminder_times.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {newMed.reminder_times.map((time) => (
+                        <Badge key={time} variant="secondary" className="gap-1">
+                          <Clock className="w-3 h-3" />
+                          {time}
+                          <button 
+                            onClick={() => removeReminderTime(time)}
+                            className="ml-1 hover:text-destructive"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             <Button 
               className="w-full" 
               onClick={handleAddManually}
@@ -186,80 +297,144 @@ const Medications = () => {
           </Button>
         </div>
 
-        {/* Interaction Warning */}
-        {interactionCount > 0 && (
-          <div className="flex items-center gap-2 p-3 bg-warning/10 rounded-xl border border-warning/20">
-            <AlertTriangle className="w-5 h-5 text-warning flex-shrink-0" />
-            <p className="text-sm text-foreground">
-              <span className="font-medium">{interactionCount} potential interactions</span> detected in your medications
-            </p>
-          </div>
-        )}
-
-        {/* Tabs */}
-        <Tabs defaultValue="active" className="w-full">
+        {/* Main Tabs - Medications / Interactions */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2 bg-muted/50">
-            <TabsTrigger value="active" className="gap-2">
-              Active
-              <Badge variant="secondary" className="text-xs px-2 py-0">
-                {activeMeds.length}
-              </Badge>
+            <TabsTrigger value="medications" className="gap-2">
+              <Pill className="w-4 h-4" />
+              Medications
             </TabsTrigger>
-            <TabsTrigger value="past">Past</TabsTrigger>
+            <TabsTrigger value="interactions" className="gap-2">
+              <AlertTriangle className="w-4 h-4" />
+              Interactions
+              {interactionCount > 0 && (
+                <Badge variant="destructive" className="text-xs px-1.5 py-0 h-5">
+                  {interactionCount}
+                </Badge>
+              )}
+            </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="active" className="mt-4 space-y-3">
-            {interactions && interactions.length > 0 && (
-              <DrugInteractionAlert
-                level={interactions[0].severity as "mild" | "moderate" | "severe"}
-                drug1={interactions[0].medication_1_id}
-                drug2={interactions[0].medication_2_id}
-                description={interactions[0].description || "Potential interaction detected."}
-                onDismiss={() => acknowledgeInteraction.mutate(interactions[0].id)}
-              />
+          {/* Medications Tab Content */}
+          <TabsContent value="medications" className="mt-4 space-y-4">
+            {/* Interaction Warning */}
+            {(unacknowledgedInteractions?.length || 0) > 0 && (
+              <div 
+                className="flex items-center gap-2 p-3 bg-warning/10 rounded-xl border border-warning/20 cursor-pointer"
+                onClick={() => setActiveTab("interactions")}
+              >
+                <AlertTriangle className="w-5 h-5 text-warning flex-shrink-0" />
+                <p className="text-sm text-foreground flex-1">
+                  <span className="font-medium">{unacknowledgedInteractions?.length} potential interactions</span> detected
+                </p>
+                <ChevronDown className="w-4 h-4 text-muted-foreground" />
+              </div>
             )}
-            
-            {isLoading ? (
-              <>
-                <Skeleton className="h-20 rounded-xl" />
-                <Skeleton className="h-20 rounded-xl" />
-                <Skeleton className="h-20 rounded-xl" />
-              </>
-            ) : filteredActiveMeds.length > 0 ? (
-              filteredActiveMeds.map((med) => (
-                <MedicationCard 
-                  key={med.id} 
-                  name={med.name}
-                  dosage={med.dosage || ""}
-                  frequency={med.frequency || ""}
-                />
-              ))
-            ) : (
-              <EmptyState
-                icon={Pill}
-                title="No active medications"
-                description="Add your medications to track them and check for interactions."
-                actionLabel="Add Medication"
-                onAction={() => setShowManualDialog(true)}
-              />
-            )}
+
+            {/* Active/Past Tabs */}
+            <Tabs defaultValue="active" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 bg-muted/30 h-9">
+                <TabsTrigger value="active" className="gap-1 text-xs">
+                  Active
+                  <Badge variant="secondary" className="text-xs px-1.5 py-0 h-4">
+                    {activeMeds.length}
+                  </Badge>
+                </TabsTrigger>
+                <TabsTrigger value="past" className="text-xs">Past</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="active" className="mt-4 space-y-3">
+                {isLoading ? (
+                  <>
+                    <Skeleton className="h-20 rounded-xl" />
+                    <Skeleton className="h-20 rounded-xl" />
+                    <Skeleton className="h-20 rounded-xl" />
+                  </>
+                ) : filteredActiveMeds.length > 0 ? (
+                  filteredActiveMeds.map((med) => (
+                    <Card key={med.id}>
+                      <CardContent className="p-0">
+                        <div className="flex items-center">
+                          <div className="flex-1">
+                            <MedicationCard 
+                              name={med.name}
+                              dosage={med.dosage || ""}
+                              frequency={med.frequency || ""}
+                            />
+                          </div>
+                          <div className="pr-3 flex items-center gap-2 border-l pl-3">
+                            {med.reminder_times && Array.isArray(med.reminder_times) && med.reminder_times.length > 0 && (
+                              <div className="text-xs text-muted-foreground">
+                                <Clock className="w-3 h-3 inline mr-1" />
+                                {(med.reminder_times as string[]).join(", ")}
+                              </div>
+                            )}
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className={`h-8 w-8 ${med.reminder_enabled ? 'text-primary' : 'text-muted-foreground'}`}
+                              onClick={() => toggleMedicationReminder(med)}
+                            >
+                              <Bell className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                ) : (
+                  <EmptyState
+                    icon={Pill}
+                    title="No active medications"
+                    description="Add your medications to track them and check for interactions."
+                    actionLabel="Add Medication"
+                    onAction={() => setShowManualDialog(true)}
+                  />
+                )}
+              </TabsContent>
+
+              <TabsContent value="past" className="mt-4 space-y-3">
+                {isLoading ? (
+                  <Skeleton className="h-20 rounded-xl" />
+                ) : filteredPastMeds.length > 0 ? (
+                  filteredPastMeds.map((med) => (
+                    <MedicationCard 
+                      key={med.id} 
+                      name={med.name}
+                      dosage={med.dosage || ""}
+                      frequency={med.frequency || ""}
+                    />
+                  ))
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground">No past medications</p>
+                  </div>
+                )}
+              </TabsContent>
+            </Tabs>
           </TabsContent>
 
-          <TabsContent value="past" className="mt-4 space-y-3">
-            {isLoading ? (
-              <Skeleton className="h-20 rounded-xl" />
-            ) : filteredPastMeds.length > 0 ? (
-              filteredPastMeds.map((med) => (
-                <MedicationCard 
-                  key={med.id} 
-                  name={med.name}
-                  dosage={med.dosage || ""}
-                  frequency={med.frequency || ""}
-                />
-              ))
+          {/* Interactions Tab Content */}
+          <TabsContent value="interactions" className="mt-4 space-y-4">
+            {allInteractions && allInteractions.length > 0 ? (
+              <div className="space-y-3">
+                {allInteractions.map((interaction) => (
+                  <InteractionCard
+                    key={interaction.id}
+                    interaction={interaction}
+                    getMedicationName={getMedicationName}
+                    getSeverityColor={getSeverityColor}
+                    onAcknowledge={() => acknowledgeInteraction.mutate(interaction.id)}
+                  />
+                ))}
+              </div>
             ) : (
-              <div className="text-center py-8">
-                <p className="text-muted-foreground">No past medications</p>
+              <div className="text-center py-12">
+                <AlertTriangle className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
+                <h3 className="font-medium text-foreground mb-1">No Interactions Detected</h3>
+                <p className="text-sm text-muted-foreground">
+                  Your current medications don't have any known interactions
+                </p>
               </div>
             )}
           </TabsContent>
@@ -271,6 +446,94 @@ const Medications = () => {
         <Plus className="w-6 h-6" />
       </button>
     </AppLayout>
+  );
+};
+
+// Interaction Card Component
+const InteractionCard = ({ 
+  interaction, 
+  getMedicationName, 
+  getSeverityColor,
+  onAcknowledge 
+}: { 
+  interaction: any; 
+  getMedicationName: (id: string) => string;
+  getSeverityColor: (severity: string) => string;
+  onAcknowledge: () => void;
+}) => {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <Card className={`${getSeverityColor(interaction.severity)} border`}>
+      <CardContent className="p-4">
+        <div 
+          className="flex items-start justify-between cursor-pointer"
+          onClick={() => setExpanded(!expanded)}
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+            <div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-medium">{getMedicationName(interaction.medication_1_id)}</span>
+                <span className="text-muted-foreground">+</span>
+                <span className="font-medium">{getMedicationName(interaction.medication_2_id)}</span>
+              </div>
+              <Badge 
+                variant="outline" 
+                className={`mt-1 capitalize ${
+                  interaction.severity === 'severe' ? 'border-destructive text-destructive' :
+                  interaction.severity === 'moderate' ? 'border-warning text-warning' :
+                  'border-primary text-primary'
+                }`}
+              >
+                {interaction.severity}
+              </Badge>
+            </div>
+          </div>
+          {expanded ? (
+            <ChevronUp className="w-5 h-5 text-muted-foreground" />
+          ) : (
+            <ChevronDown className="w-5 h-5 text-muted-foreground" />
+          )}
+        </div>
+        
+        {expanded && (
+          <div className="mt-4 pt-4 border-t border-current/10 space-y-3">
+            {interaction.description && (
+              <div>
+                <h4 className="text-sm font-medium mb-1">Description</h4>
+                <p className="text-sm opacity-80">{interaction.description}</p>
+              </div>
+            )}
+            {interaction.mechanism && (
+              <div>
+                <h4 className="text-sm font-medium mb-1">Mechanism</h4>
+                <p className="text-sm opacity-80">{interaction.mechanism}</p>
+              </div>
+            )}
+            {interaction.recommendation && (
+              <div>
+                <h4 className="text-sm font-medium mb-1">Recommendation</h4>
+                <p className="text-sm opacity-80">{interaction.recommendation}</p>
+              </div>
+            )}
+            {!interaction.is_acknowledged && (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="w-full mt-2"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAcknowledge();
+                }}
+              >
+                Acknowledge
+              </Button>
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 };
 

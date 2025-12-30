@@ -1,101 +1,371 @@
-import { useState } from "react";
-import { Search, Filter, Upload, FolderOpen } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { RecordCard } from "@/components/records/RecordCard";
 import { PrescriptionUpload } from "@/components/upload/PrescriptionUpload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent } from "@/components/ui/card";
+import { useMedicalRecords, useAddMedicalRecord, useUpdateMedicalRecord, useDeleteMedicalRecord } from "@/hooks/useMedicalRecords";
+import { toast } from "sonner";
 
 const Records = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [showUploadDialog, setShowUploadDialog] = useState(false);
+  const [showManualDialog, setShowManualDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [editingRecord, setEditingRecord] = useState<any>(null);
 
-  const records = [
-    {
-      id: 1,
-      title: "Blood Test Results",
-      type: "blood_test" as const,
-      date: "Apr 5, 2024",
-      category: "Laboratory",
-    },
-    {
-      id: 2,
-      title: "MRI Scan - Lumbar Spine",
-      type: "mri" as const,
-      date: "Mar 20, 2024",
-      category: "Imaging",
-    },
-    {
-      id: 3,
-      title: "Prescription - Dr. Smith",
-      type: "prescription" as const,
-      date: "Mar 15, 2024",
-      category: "Prescription",
-    },
-    {
-      id: 4,
-      title: "Chest X-Ray",
-      type: "xray" as const,
-      date: "Feb 28, 2024",
-      category: "Imaging",
-    },
-    {
-      id: 5,
-      title: "Annual Physical Report",
-      type: "report" as const,
-      date: "Jan 10, 2024",
-      category: "General",
-    },
-    {
-      id: 6,
-      title: "Lipid Panel",
-      type: "blood_test" as const,
-      date: "Jan 5, 2024",
-      category: "Laboratory",
-    },
+  const { data: records, isLoading } = useMedicalRecords();
+  const addRecord = useAddMedicalRecord();
+  const updateRecord = useUpdateMedicalRecord();
+  const deleteRecord = useDeleteMedicalRecord();
+
+  const [newRecord, setNewRecord] = useState({
+    title: "",
+    description: "",
+    record_type: "other" as const,
+    category: "",
+    record_date: "",
+    doctor_name: "",
+  });
+
+  const [editForm, setEditForm] = useState({
+    title: "",
+    description: "",
+    record_type: "other" as const,
+    category: "",
+    record_date: "",
+    doctor_name: "",
+  });
+
+  // Update editForm when editingRecord changes
+  useEffect(() => {
+    if (editingRecord) {
+      setEditForm({
+        title: editingRecord.title || "",
+        description: editingRecord.description || "",
+        record_type: editingRecord.record_type || "other",
+        category: editingRecord.category || "",
+        record_date: editingRecord.record_date || "",
+        doctor_name: editingRecord.doctor_name || "",
+      });
+    }
+  }, [editingRecord]);
+
+  const recordTypes = [
+    { value: "prescription", label: "Prescription" },
+    { value: "lab_result", label: "Lab Result" },
+    { value: "imaging", label: "Imaging" },
+    { value: "report", label: "Report" },
+    { value: "other", label: "Other" },
   ];
 
-  const categories = ["all", "Laboratory", "Imaging", "Prescription", "General"];
+  const categories = ["all", "Diagnosis", "Illness & Symptoms", "Laboratory", "Imaging", "Prescription", "General", "Other"];
 
-  const filteredRecords = records.filter((record) => {
-    const matchesSearch = record.title.toLowerCase().includes(searchQuery.toLowerCase());
+  const handleAddRecord = async () => {
+    if (!newRecord.title.trim()) {
+      toast.error("Please enter a title");
+      return;
+    }
+
+    try {
+      await addRecord.mutateAsync({
+        title: newRecord.title,
+        description: newRecord.description || null,
+        record_type: newRecord.record_type,
+        category: newRecord.category || null,
+        record_date: newRecord.record_date || null,
+        doctor_name: newRecord.doctor_name || null,
+      });
+      toast.success("Record added successfully");
+      setShowManualDialog(false);
+      setNewRecord({
+        title: "",
+        description: "",
+        record_type: "other",
+        category: "",
+        record_date: "",
+        doctor_name: "",
+      });
+    } catch (error) {
+      toast.error("Failed to add record");
+    }
+  };
+
+  const handleEditRecord = async () => {
+    if (!editingRecord) return;
+
+    try {
+      await updateRecord.mutateAsync({
+        id: editingRecord.id,
+        title: editForm.title,
+        description: editForm.description || null,
+        record_type: editForm.record_type,
+        category: editForm.category || null,
+        record_date: editForm.record_date || null,
+        doctor_name: editForm.doctor_name || null,
+      });
+      toast.success("Record updated successfully");
+      setShowEditDialog(false);
+      setEditingRecord(null);
+    } catch (error) {
+      toast.error("Failed to update record");
+    }
+  };
+
+  const handleDeleteRecord = async (id: string) => {
+    try {
+      await deleteRecord.mutateAsync(id);
+      toast.success("Record deleted");
+    } catch (error) {
+      toast.error("Failed to delete record");
+    }
+  };
+
+  const openEditDialog = (record: any) => {
+    setEditingRecord(record);
+    setShowEditDialog(true);
+  };
+
+  const filteredRecords = records?.filter((record) => {
+    const matchesSearch = record.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      record.description?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = categoryFilter === "all" || record.category === categoryFilter;
     return matchesSearch && matchesCategory;
-  });
+  }) || [];
+
+  const getRecordTypeDisplay = (type: string): "blood_test" | "mri" | "prescription" | "xray" | "report" => {
+    switch (type) {
+      case "lab_result": return "blood_test";
+      case "imaging": return "mri";
+      case "prescription": return "prescription";
+      default: return "report";
+    }
+  };
 
   return (
     <AppLayout>
       <PageHeader
         title="Medical Records"
-        subtitle={`${records.length} documents`}
+        subtitle={`${records?.length || 0} documents`}
         action={
-          <Dialog open={showUploadDialog} onOpenChange={setShowUploadDialog}>
-            <DialogTrigger asChild>
-              <Button size="sm" className="gap-2">
-                <Upload className="w-4 h-4" />
-                Upload
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-              <DialogHeader>
-                <DialogTitle>Upload Document</DialogTitle>
-              </DialogHeader>
-              <PrescriptionUpload
-                onUpload={(file) => {
-                  console.log("Uploading:", file.name);
-                  setShowUploadDialog(false);
-                }}
-              />
-            </DialogContent>
-          </Dialog>
+          <Button size="sm" className="gap-2" onClick={() => setShowManualDialog(true)}>
+            <Plus className="w-4 h-4" />
+            Add
+          </Button>
         }
       />
+
+      {/* Upload Dialog */}
+      <Dialog open={showUploadDialog} onOpenChange={setShowUploadDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Upload Document</DialogTitle>
+          </DialogHeader>
+          <PrescriptionUpload
+            onUpload={(file) => {
+              console.log("Uploading:", file.name);
+              setShowUploadDialog(false);
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {/* Manual Entry Dialog */}
+      <Dialog open={showManualDialog} onOpenChange={setShowManualDialog}>
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add Medical Record</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Title *</Label>
+              <Input 
+                placeholder="e.g., Back pain consultation" 
+                value={newRecord.title}
+                onChange={(e) => setNewRecord({ ...newRecord, title: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Textarea 
+                placeholder="e.g., Had a back pain during the night and visited Dr. Mayer..." 
+                value={newRecord.description}
+                onChange={(e) => setNewRecord({ ...newRecord, description: e.target.value })}
+                rows={4}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Record Type</Label>
+              <Select 
+                value={newRecord.record_type} 
+                onValueChange={(value: any) => setNewRecord({ ...newRecord, record_type: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {recordTypes.map((type) => (
+                    <SelectItem key={type.value} value={type.value}>
+                      {type.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Category</Label>
+              <Select 
+                value={newRecord.category} 
+                onValueChange={(value) => setNewRecord({ ...newRecord, category: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.filter(c => c !== "all").map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Date</Label>
+              <Input 
+                type="date" 
+                value={newRecord.record_date}
+                onChange={(e) => setNewRecord({ ...newRecord, record_date: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Doctor Name</Label>
+              <Input 
+                placeholder="e.g., Dr. Smith" 
+                value={newRecord.doctor_name}
+                onChange={(e) => setNewRecord({ ...newRecord, doctor_name: e.target.value })}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                className="flex-1"
+                onClick={() => setShowUploadDialog(true)}
+              >
+                <Upload className="w-4 h-4 mr-2" />
+                Upload File
+              </Button>
+              <Button 
+                className="flex-1" 
+                onClick={handleAddRecord}
+                disabled={addRecord.isPending}
+              >
+                {addRecord.isPending ? "Adding..." : "Save Record"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={(open) => {
+        setShowEditDialog(open);
+        if (!open) setEditingRecord(null);
+      }}>
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Medical Record</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Title *</Label>
+              <Input 
+                placeholder="e.g., Back pain consultation" 
+                value={editForm.title}
+                onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Textarea 
+                placeholder="e.g., Had a back pain during the night and visited Dr. Mayer..." 
+                value={editForm.description}
+                onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                rows={4}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Record Type</Label>
+              <Select 
+                value={editForm.record_type} 
+                onValueChange={(value: any) => setEditForm({ ...editForm, record_type: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {recordTypes.map((type) => (
+                    <SelectItem key={type.value} value={type.value}>
+                      {type.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Category</Label>
+              <Select 
+                value={editForm.category} 
+                onValueChange={(value) => setEditForm({ ...editForm, category: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categories.filter(c => c !== "all").map((cat) => (
+                    <SelectItem key={cat} value={cat}>
+                      {cat}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Date</Label>
+              <Input 
+                type="date" 
+                value={editForm.record_date}
+                onChange={(e) => setEditForm({ ...editForm, record_date: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Doctor Name</Label>
+              <Input 
+                placeholder="e.g., Dr. Smith" 
+                value={editForm.doctor_name}
+                onChange={(e) => setEditForm({ ...editForm, doctor_name: e.target.value })}
+              />
+            </div>
+            <Button 
+              className="w-full" 
+              onClick={handleEditRecord}
+              disabled={updateRecord.isPending}
+            >
+              {updateRecord.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <div className="px-4 py-4 space-y-4">
         {/* Search & Filter */}
@@ -155,17 +425,48 @@ const Records = () => {
 
         {/* Records List */}
         <div className="space-y-3">
-          {filteredRecords.map((record) => (
-            <RecordCard
-              key={record.id}
-              title={record.title}
-              type={record.type}
-              date={record.date}
-              category={record.category}
-            />
-          ))}
-
-          {filteredRecords.length === 0 && (
+          {isLoading ? (
+            <>
+              <Skeleton className="h-20 rounded-xl" />
+              <Skeleton className="h-20 rounded-xl" />
+              <Skeleton className="h-20 rounded-xl" />
+            </>
+          ) : filteredRecords.length > 0 ? (
+            filteredRecords.map((record) => (
+              <Card key={record.id} className="overflow-hidden">
+                <CardContent className="p-0">
+                  <div className="flex">
+                    <div className="flex-1" onClick={() => openEditDialog(record)}>
+                      <RecordCard
+                        title={record.title}
+                        type={getRecordTypeDisplay(record.record_type)}
+                        date={record.record_date ? new Date(record.record_date).toLocaleDateString() : "No date"}
+                        category={record.category || "General"}
+                      />
+                    </div>
+                    <div className="flex flex-col justify-center px-2 border-l gap-1">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-8 w-8"
+                        onClick={() => openEditDialog(record)}
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-8 w-8 text-destructive hover:text-destructive"
+                        onClick={() => handleDeleteRecord(record.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          ) : (
             <div className="text-center py-12">
               <FolderOpen className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
               <p className="text-muted-foreground">No records found</p>
@@ -173,9 +474,9 @@ const Records = () => {
                 variant="outline"
                 size="sm"
                 className="mt-4"
-                onClick={() => setShowUploadDialog(true)}
+                onClick={() => setShowManualDialog(true)}
               >
-                Upload your first record
+                Add your first record
               </Button>
             </div>
           )}
@@ -183,8 +484,8 @@ const Records = () => {
       </div>
 
       {/* FAB */}
-      <button className="fab" onClick={() => setShowUploadDialog(true)}>
-        <Upload className="w-6 h-6" />
+      <button className="fab" onClick={() => setShowManualDialog(true)}>
+        <Plus className="w-6 h-6" />
       </button>
     </AppLayout>
   );

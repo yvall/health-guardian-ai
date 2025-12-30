@@ -1,9 +1,23 @@
 import { useState } from "react";
-import { Settings, QrCode, Share2, Edit2, Phone, AlertCircle } from "lucide-react";
+import { 
+  Settings as SettingsIcon, 
+  QrCode, 
+  Share2, 
+  Edit2, 
+  Phone, 
+  AlertCircle, 
+  Globe, 
+  Bell, 
+  LogOut,
+  Download,
+  User,
+  Users,
+  Shield,
+  ChevronRight
+} from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmergencyCard } from "@/components/emergency/EmergencyCard";
-import { EmptyState } from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,18 +25,23 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
 import { useAllergies, useAddAllergy } from "@/hooks/useAllergies";
 import { useActiveMedications } from "@/hooks/useMedications";
+import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
-const Emergency = () => {
+const Settings = () => {
   const [showQRDialog, setShowQRDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddAllergyDialog, setShowAddAllergyDialog] = useState(false);
-  const [lockScreenEnabled, setLockScreenEnabled] = useState(true);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [language, setLanguage] = useState("en");
   const [newAllergy, setNewAllergy] = useState({ allergen: "", reaction: "" });
 
+  const { user, signOut } = useAuth();
   const { data: profile, isLoading: profileLoading } = useProfile();
   const { data: allergies, isLoading: allergiesLoading } = useAllergies();
   const { data: medications, isLoading: medsLoading } = useActiveMedications();
@@ -36,16 +55,14 @@ const Emergency = () => {
 
   const isLoading = profileLoading || allergiesLoading || medsLoading;
 
-  const hasEmergencyInfo = profile?.full_name || (allergies && allergies.length > 0) || (medications && medications.length > 0);
-
   const emergencyInfo = {
     name: profile?.full_name || "Not set",
     dateOfBirth: profile?.date_of_birth 
       ? new Date(profile.date_of_birth).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
       : "Not set",
-    bloodType: "Not set", // Could add this field to profile
+    bloodType: "Not set",
     allergies: allergies?.map(a => a.allergen) || [],
-    conditions: [], // Could be fetched from medical_records
+    conditions: [],
     medications: medications?.map(m => ({ 
       name: m.name, 
       dosage: m.dosage ? `${m.dosage} ${m.frequency || ''}`.trim() : "" 
@@ -95,12 +112,19 @@ const Emergency = () => {
     setShowEditDialog(true);
   };
 
+  const languages = [
+    { code: "en", label: "English", flag: "🇬🇧" },
+    { code: "de", label: "Deutsch", flag: "🇩🇪" },
+    { code: "fr", label: "Français", flag: "🇫🇷" },
+    { code: "ar", label: "العربية", flag: "🇸🇦" },
+  ];
+
   if (isLoading) {
     return (
       <AppLayout>
-        <PageHeader title="Emergency Info" subtitle="Visible on lock screen" />
+        <PageHeader title="Settings" subtitle="Manage your preferences" />
         <div className="px-4 py-4 space-y-4">
-          <Skeleton className="h-20 rounded-xl" />
+          <Skeleton className="h-12 rounded-xl" />
           <Skeleton className="h-64 rounded-xl" />
           <Skeleton className="h-24 rounded-xl" />
         </div>
@@ -111,212 +135,365 @@ const Emergency = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="Emergency Info"
-        subtitle="Visible on lock screen"
-        action={
-          <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full">
-            <Settings className="w-5 h-5" />
-          </Button>
-        }
+        title="Settings"
+        subtitle="Manage your preferences"
       />
 
-      <div className="px-4 py-4 space-y-4">
-        {/* Lock Screen Toggle */}
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label className="font-medium">Lock Screen Access</Label>
-                <p className="text-sm text-muted-foreground">
-                  Show emergency info without unlocking
+      <div className="px-4 py-4">
+        <Tabs defaultValue="general" className="w-full">
+          <TabsList className="grid w-full grid-cols-3 bg-muted/50">
+            <TabsTrigger value="general" className="gap-1 text-xs sm:text-sm">
+              <SettingsIcon className="w-4 h-4 hidden sm:block" />
+              General
+            </TabsTrigger>
+            <TabsTrigger value="profiles" className="gap-1 text-xs sm:text-sm">
+              <Users className="w-4 h-4 hidden sm:block" />
+              Profiles
+            </TabsTrigger>
+            <TabsTrigger value="privacy" className="gap-1 text-xs sm:text-sm">
+              <Shield className="w-4 h-4 hidden sm:block" />
+              Privacy
+            </TabsTrigger>
+          </TabsList>
+
+          {/* General Tab */}
+          <TabsContent value="general" className="mt-4 space-y-4">
+            {/* Language Selector */}
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Globe className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <Label className="font-medium">Language</Label>
+                      <p className="text-sm text-muted-foreground">Choose your preferred language</p>
+                    </div>
+                  </div>
+                  <Select value={language} onValueChange={setLanguage}>
+                    <SelectTrigger className="w-[140px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {languages.map((lang) => (
+                        <SelectItem key={lang.code} value={lang.code}>
+                          <span className="flex items-center gap-2">
+                            <span>{lang.flag}</span>
+                            <span>{lang.label}</span>
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Notifications */}
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Bell className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <Label className="font-medium">Notifications</Label>
+                      <p className="text-sm text-muted-foreground">Medication reminders</p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={notificationsEnabled}
+                    onCheckedChange={setNotificationsEnabled}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Emergency QR Code */}
+            <Card className="cursor-pointer hover:bg-muted/30 transition-colors" onClick={() => setShowQRDialog(true)}>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
+                      <QrCode className="w-5 h-5 text-destructive" />
+                    </div>
+                    <div>
+                      <Label className="font-medium">Emergency QR Code</Label>
+                      <p className="text-sm text-muted-foreground">Generate scannable emergency info</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Export Data */}
+            <Card className="cursor-pointer hover:bg-muted/30 transition-colors">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Download className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <Label className="font-medium">Export Data</Label>
+                      <p className="text-sm text-muted-foreground">Download your health data</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Account Section */}
+            <div className="space-y-3 pt-4">
+              <h3 className="font-semibold text-foreground">Account</h3>
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                      <User className="w-5 h-5 text-muted-foreground" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-medium text-foreground">{user?.email}</p>
+                      <p className="text-xs text-muted-foreground">Logged in</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Button 
+                variant="outline" 
+                className="w-full gap-2 text-destructive hover:text-destructive"
+                onClick={signOut}
+              >
+                <LogOut className="w-4 h-4" />
+                Log Out
+              </Button>
+            </div>
+          </TabsContent>
+
+          {/* Profiles Tab */}
+          <TabsContent value="profiles" className="mt-4 space-y-4">
+            {/* Personal Profile */}
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold">Personal Profile</h3>
+                  <Button variant="ghost" size="sm" onClick={openEditDialog}>
+                    <Edit2 className="w-4 h-4" />
+                  </Button>
+                </div>
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Name</span>
+                    <span className="text-sm font-medium">{profile?.full_name || "Not set"}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Date of Birth</span>
+                    <span className="text-sm font-medium">
+                      {profile?.date_of_birth 
+                        ? new Date(profile.date_of_birth).toLocaleDateString()
+                        : "Not set"}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Height</span>
+                    <span className="text-sm font-medium">{profile?.height ? `${profile.height} cm` : "Not set"}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Weight</span>
+                    <span className="text-sm font-medium">{profile?.weight ? `${profile.weight} kg` : "Not set"}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Allergies */}
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="font-semibold">Allergies</h3>
+                  <Button variant="ghost" size="sm" onClick={() => setShowAddAllergyDialog(true)}>
+                    Add
+                  </Button>
+                </div>
+                {allergies && allergies.length > 0 ? (
+                  <div className="space-y-2">
+                    {allergies.map((allergy) => (
+                      <div key={allergy.id} className="flex items-center gap-2 p-2 bg-muted/50 rounded-lg">
+                        <AlertCircle className="w-4 h-4 text-warning" />
+                        <span className="text-sm">{allergy.allergen}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">No allergies recorded</p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Emergency Card Preview */}
+            <EmergencyCard
+              info={emergencyInfo}
+              onGenerateQR={() => setShowQRDialog(true)}
+              onShare={() => toast.info("Sharing coming soon")}
+            />
+          </TabsContent>
+
+          {/* Privacy Tab */}
+          <TabsContent value="privacy" className="mt-4 space-y-4">
+            <Card>
+              <CardContent className="p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="font-medium">Data Sharing</Label>
+                    <p className="text-sm text-muted-foreground">
+                      Allow anonymous data for research
+                    </p>
+                  </div>
+                  <Switch />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="font-medium">Biometric Login</Label>
+                    <p className="text-sm text-muted-foreground">
+                      Use fingerprint or face to unlock
+                    </p>
+                  </div>
+                  <Switch />
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <Label className="font-medium">Lock Screen Access</Label>
+                    <p className="text-sm text-muted-foreground">
+                      Show emergency info without unlocking
+                    </p>
+                  </div>
+                  <Switch defaultChecked />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-muted/30">
+              <CardContent className="p-4">
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Your health data is stored securely and encrypted. We never share your 
+                  personal information with third parties without your explicit consent.
                 </p>
+              </CardContent>
+            </Card>
+
+            {/* Call Emergency Button */}
+            <Button 
+              variant="outline" 
+              className="w-full h-auto py-4 flex items-center justify-center gap-3 border-destructive/20 hover:bg-destructive/5"
+              onClick={() => window.location.href = 'tel:911'}
+            >
+              <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
+                <Phone className="w-5 h-5 text-destructive" />
               </div>
-              <Switch
-                checked={lockScreenEnabled}
-                onCheckedChange={setLockScreenEnabled}
+              <span className="text-sm font-medium">Call Emergency Services</span>
+            </Button>
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      {/* QR Code Dialog */}
+      <Dialog open={showQRDialog} onOpenChange={setShowQRDialog}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Emergency QR Code</DialogTitle>
+          </DialogHeader>
+          <div className="flex flex-col items-center py-6">
+            <div className="w-48 h-48 bg-muted rounded-xl flex items-center justify-center border-2 border-dashed border-border">
+              <QrCode className="w-24 h-24 text-muted-foreground" />
+            </div>
+            <p className="text-sm text-muted-foreground text-center mt-4">
+              Scan this code to view emergency information
+            </p>
+            <div className="flex gap-2 mt-4">
+              <Button variant="outline" size="sm">
+                Download
+              </Button>
+              <Button variant="outline" size="sm">
+                Print
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Profile Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Profile</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Full Name</Label>
+              <Input 
+                placeholder="Your full name" 
+                value={editForm.full_name}
+                onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
               />
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Emergency Card or Empty State */}
-        {hasEmergencyInfo ? (
-          <EmergencyCard
-            info={emergencyInfo}
-            onGenerateQR={() => setShowQRDialog(true)}
-            onShare={() => console.log("Share emergency info")}
-          />
-        ) : (
-          <EmptyState
-            icon={AlertCircle}
-            title="No emergency info set up"
-            description="Add your medical information so first responders can access it in an emergency."
-            actionLabel="Set Up Emergency Info"
-            onAction={openEditDialog}
-          />
-        )}
-
-        {/* QR Code Dialog */}
-        <Dialog open={showQRDialog} onOpenChange={setShowQRDialog}>
-          <DialogContent className="sm:max-w-sm">
-            <DialogHeader>
-              <DialogTitle>Emergency QR Code</DialogTitle>
-            </DialogHeader>
-            <div className="flex flex-col items-center py-6">
-              <div className="w-48 h-48 bg-muted rounded-xl flex items-center justify-center border-2 border-dashed border-border">
-                <QrCode className="w-24 h-24 text-muted-foreground" />
-              </div>
-              <p className="text-sm text-muted-foreground text-center mt-4">
-                Scan this code to view emergency information
-              </p>
-              <div className="flex gap-2 mt-4">
-                <Button variant="outline" size="sm">
-                  Download
-                </Button>
-                <Button variant="outline" size="sm">
-                  Print
-                </Button>
-              </div>
+            <div className="space-y-2">
+              <Label>Date of Birth</Label>
+              <Input 
+                type="date" 
+                value={editForm.date_of_birth}
+                onChange={(e) => setEditForm({ ...editForm, date_of_birth: e.target.value })}
+              />
             </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* Edit Profile Dialog */}
-        <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>Edit Emergency Info</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>Full Name</Label>
-                <Input 
-                  placeholder="Your full name" 
-                  value={editForm.full_name}
-                  onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Date of Birth</Label>
-                <Input 
-                  type="date" 
-                  value={editForm.date_of_birth}
-                  onChange={(e) => setEditForm({ ...editForm, date_of_birth: e.target.value })}
-                />
-              </div>
-              <Button 
-                className="w-full" 
-                onClick={handleEditProfile}
-                disabled={updateProfile.isPending}
-              >
-                {updateProfile.isPending ? "Saving..." : "Save Changes"}
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* Add Allergy Dialog */}
-        <Dialog open={showAddAllergyDialog} onOpenChange={setShowAddAllergyDialog}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>Add Allergy</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label>Allergen *</Label>
-                <Input 
-                  placeholder="e.g., Penicillin" 
-                  value={newAllergy.allergen}
-                  onChange={(e) => setNewAllergy({ ...newAllergy, allergen: e.target.value })}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Reaction</Label>
-                <Input 
-                  placeholder="e.g., Rash, difficulty breathing" 
-                  value={newAllergy.reaction}
-                  onChange={(e) => setNewAllergy({ ...newAllergy, reaction: e.target.value })}
-                />
-              </div>
-              <Button 
-                className="w-full" 
-                onClick={handleAddAllergy}
-                disabled={addAllergy.isPending}
-              >
-                {addAllergy.isPending ? "Adding..." : "Add Allergy"}
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* Quick Actions */}
-        <div className="grid grid-cols-2 gap-3">
-          <Button 
-            variant="outline" 
-            className="h-auto py-4 flex flex-col items-center gap-2"
-            onClick={openEditDialog}
-          >
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <Edit2 className="w-5 h-5 text-primary" />
-            </div>
-            <span className="text-sm">Edit Info</span>
-          </Button>
-          <Button 
-            variant="outline" 
-            className="h-auto py-4 flex flex-col items-center gap-2"
-            onClick={() => setShowAddAllergyDialog(true)}
-          >
-            <div className="w-10 h-10 rounded-full bg-warning/10 flex items-center justify-center">
-              <AlertCircle className="w-5 h-5 text-warning" />
-            </div>
-            <span className="text-sm">Add Allergy</span>
-          </Button>
-        </div>
-
-        {/* Call Emergency Button */}
-        <Button 
-          variant="outline" 
-          className="w-full h-auto py-4 flex items-center justify-center gap-3 border-destructive/20 hover:bg-destructive/5"
-          onClick={() => window.location.href = 'tel:911'}
-        >
-          <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
-            <Phone className="w-5 h-5 text-destructive" />
-          </div>
-          <span className="text-sm font-medium">Call Emergency Services</span>
-        </Button>
-
-        {/* Info Note */}
-        <Card className="bg-muted/30">
-          <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Your emergency information can be accessed by first responders even when your 
-              phone is locked. This includes your medical conditions, allergies, medications, 
-              and emergency contact information.
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Export Options */}
-        <div className="space-y-3">
-          <h3 className="font-medium text-foreground">Export Options</h3>
-          <div className="grid grid-cols-3 gap-3">
-            <Button variant="outline" size="sm" className="h-auto py-3 flex flex-col items-center gap-1">
-              <QrCode className="w-5 h-5" />
-              <span className="text-xs">Sticker</span>
-            </Button>
-            <Button variant="outline" size="sm" className="h-auto py-3 flex flex-col items-center gap-1">
-              <QrCode className="w-5 h-5" />
-              <span className="text-xs">Bracelet</span>
-            </Button>
-            <Button variant="outline" size="sm" className="h-auto py-3 flex flex-col items-center gap-1">
-              <Share2 className="w-5 h-5" />
-              <span className="text-xs">PDF</span>
+            <Button 
+              className="w-full" 
+              onClick={handleEditProfile}
+              disabled={updateProfile.isPending}
+            >
+              {updateProfile.isPending ? "Saving..." : "Save Changes"}
             </Button>
           </div>
-        </div>
-      </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Allergy Dialog */}
+      <Dialog open={showAddAllergyDialog} onOpenChange={setShowAddAllergyDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add Allergy</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Allergen *</Label>
+              <Input 
+                placeholder="e.g., Penicillin" 
+                value={newAllergy.allergen}
+                onChange={(e) => setNewAllergy({ ...newAllergy, allergen: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Reaction</Label>
+              <Input 
+                placeholder="e.g., Rash, difficulty breathing" 
+                value={newAllergy.reaction}
+                onChange={(e) => setNewAllergy({ ...newAllergy, reaction: e.target.value })}
+              />
+            </div>
+            <Button 
+              className="w-full" 
+              onClick={handleAddAllergy}
+              disabled={addAllergy.isPending}
+            >
+              {addAllergy.isPending ? "Adding..." : "Add Allergy"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 };
 
-export default Emergency;
+export default Settings;
