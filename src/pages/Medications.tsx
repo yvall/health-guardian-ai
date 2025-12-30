@@ -1,77 +1,83 @@
 import { useState } from "react";
-import { Plus, Search, Filter, AlertTriangle } from "lucide-react";
+import { Plus, Search, Filter, AlertTriangle, Pill } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { MedicationCard } from "@/components/medications/MedicationCard";
 import { DrugInteractionAlert } from "@/components/medications/DrugInteractionAlert";
 import { PrescriptionUpload } from "@/components/upload/PrescriptionUpload";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Label } from "@/components/ui/label";
+import { useMedications, useAddMedication } from "@/hooks/useMedications";
+import { useUnacknowledgedInteractions, useAcknowledgeInteraction } from "@/hooks/useDrugInteractions";
+import { toast } from "sonner";
 
 const Medications = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [showUploadDialog, setShowUploadDialog] = useState(false);
+  const [showManualDialog, setShowManualDialog] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+  
+  // Form state for manual entry
+  const [newMed, setNewMed] = useState({
+    name: "",
+    dosage: "",
+    frequency: "",
+    instructions: "",
+  });
 
-  const medications = [
-    {
-      name: "Lisinopril",
-      dosage: "10mg",
-      frequency: "Once daily",
-      nextDose: "2:00 PM",
-      hasInteraction: true,
-      interactionLevel: "moderate" as const,
-      category: "active",
-    },
-    {
-      name: "Metformin",
-      dosage: "500mg",
-      frequency: "Twice daily",
-      nextDose: "6:00 PM",
-      hasInteraction: false,
-      category: "active",
-    },
-    {
-      name: "Ibuprofen",
-      dosage: "200mg",
-      frequency: "As needed",
-      hasInteraction: true,
-      interactionLevel: "moderate" as const,
-      category: "active",
-    },
-    {
-      name: "Vitamin D3",
-      dosage: "1000 IU",
-      frequency: "Once daily",
-      hasInteraction: false,
-      category: "active",
-    },
-    {
-      name: "Aspirin",
-      dosage: "81mg",
-      frequency: "Once daily",
-      hasInteraction: false,
-      category: "past",
-    },
-  ];
+  const { data: medications, isLoading } = useMedications();
+  const { data: interactions } = useUnacknowledgedInteractions();
+  const acknowledgeInteraction = useAcknowledgeInteraction();
+  const addMedication = useAddMedication();
 
   const handleUpload = (file: File) => {
     console.log("Uploading file:", file.name);
     setIsProcessing(true);
-    // Simulate processing
     setTimeout(() => {
       setIsProcessing(false);
       setIsComplete(true);
     }, 3000);
   };
 
-  const activeMeds = medications.filter((m) => m.category === "active");
-  const pastMeds = medications.filter((m) => m.category === "past");
-  const interactionCount = medications.filter((m) => m.hasInteraction).length;
+  const handleAddManually = async () => {
+    if (!newMed.name.trim()) {
+      toast.error("Please enter a medication name");
+      return;
+    }
+
+    try {
+      await addMedication.mutateAsync({
+        name: newMed.name,
+        dosage: newMed.dosage || null,
+        frequency: newMed.frequency || null,
+        instructions: newMed.instructions || null,
+        is_active: true,
+      });
+      toast.success("Medication added successfully");
+      setShowManualDialog(false);
+      setNewMed({ name: "", dosage: "", frequency: "", instructions: "" });
+    } catch (error) {
+      toast.error("Failed to add medication");
+    }
+  };
+
+  const activeMeds = medications?.filter((m) => m.is_active) || [];
+  const pastMeds = medications?.filter((m) => !m.is_active) || [];
+  const interactionCount = interactions?.length || 0;
+
+  const filteredActiveMeds = activeMeds.filter((m) =>
+    m.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+  const filteredPastMeds = pastMeds.filter((m) =>
+    m.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <AppLayout>
@@ -98,13 +104,70 @@ const Medications = () => {
               <div className="text-center">
                 <span className="text-sm text-muted-foreground">or</span>
               </div>
-              <Button variant="outline" className="w-full">
+              <Button 
+                variant="outline" 
+                className="w-full"
+                onClick={() => {
+                  setShowUploadDialog(false);
+                  setShowManualDialog(true);
+                }}
+              >
                 Add Manually
               </Button>
             </DialogContent>
           </Dialog>
         }
       />
+
+      {/* Manual Entry Dialog */}
+      <Dialog open={showManualDialog} onOpenChange={setShowManualDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add Medication Manually</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Medication Name *</Label>
+              <Input 
+                placeholder="e.g., Lisinopril" 
+                value={newMed.name}
+                onChange={(e) => setNewMed({ ...newMed, name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Dosage</Label>
+              <Input 
+                placeholder="e.g., 10mg" 
+                value={newMed.dosage}
+                onChange={(e) => setNewMed({ ...newMed, dosage: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Frequency</Label>
+              <Input 
+                placeholder="e.g., Once daily" 
+                value={newMed.frequency}
+                onChange={(e) => setNewMed({ ...newMed, frequency: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Instructions</Label>
+              <Input 
+                placeholder="e.g., Take with food" 
+                value={newMed.instructions}
+                onChange={(e) => setNewMed({ ...newMed, instructions: e.target.value })}
+              />
+            </div>
+            <Button 
+              className="w-full" 
+              onClick={handleAddManually}
+              disabled={addMedication.isPending}
+            >
+              {addMedication.isPending ? "Adding..." : "Add Medication"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <div className="px-4 py-4 space-y-4">
         {/* Search */}
@@ -146,27 +209,55 @@ const Medications = () => {
           </TabsList>
 
           <TabsContent value="active" className="mt-4 space-y-3">
-            <DrugInteractionAlert
-              level="moderate"
-              drug1="Lisinopril"
-              drug2="Ibuprofen"
-              description="NSAIDs can reduce the effectiveness of ACE inhibitors and increase risk of kidney problems. Consider acetaminophen for pain relief."
-            />
+            {interactions && interactions.length > 0 && (
+              <DrugInteractionAlert
+                level={interactions[0].severity as "mild" | "moderate" | "severe"}
+                drug1={interactions[0].medication_1_id}
+                drug2={interactions[0].medication_2_id}
+                description={interactions[0].description || "Potential interaction detected."}
+                onDismiss={() => acknowledgeInteraction.mutate(interactions[0].id)}
+              />
+            )}
             
-            {activeMeds
-              .filter((m) =>
-                m.name.toLowerCase().includes(searchQuery.toLowerCase())
-              )
-              .map((med, index) => (
-                <MedicationCard key={index} {...med} />
-              ))}
+            {isLoading ? (
+              <>
+                <Skeleton className="h-20 rounded-xl" />
+                <Skeleton className="h-20 rounded-xl" />
+                <Skeleton className="h-20 rounded-xl" />
+              </>
+            ) : filteredActiveMeds.length > 0 ? (
+              filteredActiveMeds.map((med) => (
+                <MedicationCard 
+                  key={med.id} 
+                  name={med.name}
+                  dosage={med.dosage || ""}
+                  frequency={med.frequency || ""}
+                />
+              ))
+            ) : (
+              <EmptyState
+                icon={Pill}
+                title="No active medications"
+                description="Add your medications to track them and check for interactions."
+                actionLabel="Add Medication"
+                onAction={() => setShowManualDialog(true)}
+              />
+            )}
           </TabsContent>
 
           <TabsContent value="past" className="mt-4 space-y-3">
-            {pastMeds.map((med, index) => (
-              <MedicationCard key={index} {...med} />
-            ))}
-            {pastMeds.length === 0 && (
+            {isLoading ? (
+              <Skeleton className="h-20 rounded-xl" />
+            ) : filteredPastMeds.length > 0 ? (
+              filteredPastMeds.map((med) => (
+                <MedicationCard 
+                  key={med.id} 
+                  name={med.name}
+                  dosage={med.dosage || ""}
+                  frequency={med.frequency || ""}
+                />
+              ))
+            ) : (
               <div className="text-center py-8">
                 <p className="text-muted-foreground">No past medications</p>
               </div>
@@ -176,7 +267,7 @@ const Medications = () => {
       </div>
 
       {/* FAB */}
-      <button className="fab" onClick={() => setShowUploadDialog(true)}>
+      <button className="fab" onClick={() => setShowManualDialog(true)}>
         <Plus className="w-6 h-6" />
       </button>
     </AppLayout>
