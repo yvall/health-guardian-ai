@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { 
   Settings as SettingsIcon, 
   QrCode, 
@@ -13,9 +13,11 @@ import {
   User,
   Users,
   Shield,
-  ChevronRight
+  ChevronRight,
+  Printer
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { QRCodeSVG } from "qrcode.react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmergencyCard } from "@/components/emergency/EmergencyCard";
@@ -35,6 +37,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
 const Settings = () => {
+  const qrRef = useRef<HTMLDivElement>(null);
   const { t, i18n } = useTranslation();
   const [showQRDialog, setShowQRDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -86,6 +89,89 @@ const Settings = () => {
       name: profile?.emergency_contact_name || "Not set",
       phone: profile?.emergency_contact_phone || "Not set",
     },
+  };
+
+  // Generate QR code data in vCard format with emergency medical info
+  const generateQRData = () => {
+    const allergyList = emergencyInfo.allergies.length > 0 
+      ? emergencyInfo.allergies.join(", ") 
+      : "None";
+    const medicationList = emergencyInfo.medications.length > 0
+      ? emergencyInfo.medications.map(m => `${m.name}${m.dosage ? ` (${m.dosage})` : ""}`).join(", ")
+      : "None";
+    
+    // Using vCard format with medical notes - universally readable by phone cameras
+    const vCard = `BEGIN:VCARD
+VERSION:3.0
+FN:${emergencyInfo.name} - EMERGENCY INFO
+N:EMERGENCY;${emergencyInfo.name};;;
+TEL;TYPE=CELL:${emergencyInfo.emergencyContact.phone !== "Not set" ? emergencyInfo.emergencyContact.phone : ""}
+NOTE:🚨 EMERGENCY MEDICAL INFO 🚨\\n\\nPatient: ${emergencyInfo.name}\\nDOB: ${emergencyInfo.dateOfBirth}\\nBlood Type: ${emergencyInfo.bloodType}\\n\\n⚠️ ALLERGIES: ${allergyList}\\n\\n💊 MEDICATIONS: ${medicationList}\\n\\n📞 Emergency Contact: ${emergencyInfo.emergencyContact.name} ${emergencyInfo.emergencyContact.phone}
+END:VCARD`;
+    
+    return vCard;
+  };
+
+  const handleDownloadQR = () => {
+    const svg = qrRef.current?.querySelector("svg");
+    if (!svg) return;
+
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    const img = new Image();
+    
+    img.onload = () => {
+      canvas.width = 300;
+      canvas.height = 300;
+      ctx?.fillRect(0, 0, canvas.width, canvas.height);
+      ctx!.fillStyle = "white";
+      ctx?.fillRect(0, 0, canvas.width, canvas.height);
+      ctx?.drawImage(img, 0, 0, 300, 300);
+      
+      const pngFile = canvas.toDataURL("image/png");
+      const downloadLink = document.createElement("a");
+      downloadLink.download = "emergency-qr-code.png";
+      downloadLink.href = pngFile;
+      downloadLink.click();
+      toast.success("QR code downloaded");
+    };
+    
+    img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
+  };
+
+  const handlePrintQR = () => {
+    const svg = qrRef.current?.querySelector("svg");
+    if (!svg) return;
+
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const printWindow = window.open("", "_blank");
+    if (printWindow) {
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Emergency QR Code</title>
+            <style>
+              body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; font-family: system-ui, sans-serif; }
+              h1 { color: #dc2626; margin-bottom: 20px; }
+              .info { margin-top: 20px; text-align: center; max-width: 300px; }
+              .warning { color: #dc2626; font-weight: bold; margin-top: 10px; }
+            </style>
+          </head>
+          <body>
+            <h1>🚨 EMERGENCY MEDICAL INFO</h1>
+            ${svgData}
+            <div class="info">
+              <p><strong>${emergencyInfo.name}</strong></p>
+              <p>Blood Type: <strong style="color: #dc2626;">${emergencyInfo.bloodType}</strong></p>
+              <p class="warning">Scan QR for full medical details</p>
+            </div>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.print();
+    }
   };
 
   const handleEditProfile = async () => {
@@ -451,20 +537,43 @@ const Settings = () => {
       <Dialog open={showQRDialog} onOpenChange={setShowQRDialog}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Emergency QR Code</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <QrCode className="w-5 h-5 text-destructive" />
+              Emergency QR Code
+            </DialogTitle>
           </DialogHeader>
-          <div className="flex flex-col items-center py-6">
-            <div className="w-48 h-48 bg-muted rounded-xl flex items-center justify-center border-2 border-dashed border-border">
-              <QrCode className="w-24 h-24 text-muted-foreground" />
+          <div className="flex flex-col items-center py-4">
+            <div 
+              ref={qrRef}
+              className="p-4 bg-white rounded-xl shadow-sm"
+            >
+              <QRCodeSVG 
+                value={generateQRData()} 
+                size={200}
+                level="M"
+                includeMargin={true}
+                bgColor="#ffffff"
+                fgColor="#000000"
+              />
             </div>
-            <p className="text-sm text-muted-foreground text-center mt-4">
-              Scan this code to view emergency information
-            </p>
+            <div className="mt-4 text-center space-y-2">
+              <p className="text-sm font-medium text-foreground">
+                {emergencyInfo.name}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Blood Type: <span className="font-semibold text-destructive">{emergencyInfo.bloodType}</span>
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Scan with any phone camera to view medical info
+              </p>
+            </div>
             <div className="flex gap-2 mt-4">
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" className="gap-2" onClick={handleDownloadQR}>
+                <Download className="w-4 h-4" />
                 Download
               </Button>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" className="gap-2" onClick={handlePrintQR}>
+                <Printer className="w-4 h-4" />
                 Print
               </Button>
             </div>
