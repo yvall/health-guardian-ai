@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -221,11 +222,25 @@ const Medications = () => {
             </div>
             <div className="space-y-2">
               <Label>Frequency</Label>
-              <Input 
-                placeholder="e.g., Once daily" 
-                value={newMed.frequency}
-                onChange={(e) => setNewMed({ ...newMed, frequency: e.target.value })}
-              />
+              <Select 
+                value={newMed.frequency} 
+                onValueChange={(value) => setNewMed({ ...newMed, frequency: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select frequency" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Once daily">Once daily</SelectItem>
+                  <SelectItem value="Twice daily">Twice daily (every 12 hours)</SelectItem>
+                  <SelectItem value="Three times daily">Three times daily (every 8 hours)</SelectItem>
+                  <SelectItem value="Four times daily">Four times daily (every 6 hours)</SelectItem>
+                  <SelectItem value="Once weekly">Once weekly</SelectItem>
+                  <SelectItem value="As needed">As needed (PRN)</SelectItem>
+                  <SelectItem value="Before meals">Before meals</SelectItem>
+                  <SelectItem value="After meals">After meals</SelectItem>
+                  <SelectItem value="At bedtime">At bedtime</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label>Instructions</Label>

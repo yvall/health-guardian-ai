@@ -8,7 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useLatestHealthMetrics, useHealthMetrics } from "@/hooks/useHealthMetrics";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useLatestHealthMetrics, useHealthMetrics, useAddHealthMetric } from "@/hooks/useHealthMetrics";
 import { useProfile } from "@/hooks/useProfile";
 import { useMedicalRecords } from "@/hooks/useMedicalRecords";
 import { useAllergies } from "@/hooks/useAllergies";
@@ -21,6 +25,14 @@ const HealthOverview = () => {
   const { t } = useTranslation();
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [selectedMetricTab, setSelectedMetricTab] = useState("heart_rate");
+  const [showMeasurementDialog, setShowMeasurementDialog] = useState(false);
+  const [measurementData, setMeasurementData] = useState({
+    metric_type: "heart_rate" as "heart_rate" | "blood_pressure" | "blood_sugar" | "weight" | "temperature" | "oxygen_saturation" | "height" | "bmi",
+    value: "",
+    secondary_value: "",
+    unit: "",
+    notes: "",
+  });
   
   const { data: latestMetrics, isLoading: metricsLoading } = useLatestHealthMetrics();
   const { data: allMetrics } = useHealthMetrics();
@@ -28,6 +40,7 @@ const HealthOverview = () => {
   const { data: records } = useMedicalRecords();
   const { data: allergies } = useAllergies();
   const { data: medications } = useMedications();
+  const addHealthMetric = useAddHealthMetric();
 
   const getMetricValue = (type: string) => {
     const metric = latestMetrics?.[type];
@@ -46,6 +59,39 @@ const HealthOverview = () => {
     { type: "temperature", icon: Thermometer, label: "Temperature", color: "#f97316", bgColor: "bg-orange-500/10", unit: "°F" },
     { type: "oxygen_saturation", icon: Wind, label: "Oxygen", color: "#a855f7", bgColor: "bg-purple-500/10", unit: "%" },
   ];
+
+  const getMetricUnit = (type: string) => {
+    const metric = metrics.find(m => m.type === type);
+    return metric?.unit || "";
+  };
+
+  const handleAddMeasurement = async () => {
+    if (!measurementData.value) {
+      toast.error("Please enter a value");
+      return;
+    }
+
+    try {
+      await addHealthMetric.mutateAsync({
+        metric_type: measurementData.metric_type,
+        value: parseFloat(measurementData.value),
+        secondary_value: measurementData.secondary_value ? parseFloat(measurementData.secondary_value) : null,
+        unit: getMetricUnit(measurementData.metric_type),
+        notes: measurementData.notes || null,
+      });
+      toast.success("Measurement added successfully");
+      setShowMeasurementDialog(false);
+      setMeasurementData({
+        metric_type: "heart_rate",
+        value: "",
+        secondary_value: "",
+        unit: "",
+        notes: "",
+      });
+    } catch (error) {
+      toast.error("Failed to add measurement");
+    }
+  };
 
   // Get historical data for a specific metric type
   const getMetricHistory = (metricType: string) => {
@@ -303,7 +349,7 @@ const HealthOverview = () => {
               </>
             )}
           </Button>
-          <Button variant="outline" className="gap-2">
+          <Button variant="outline" className="gap-2" onClick={() => setShowMeasurementDialog(true)}>
             <Plus className="w-4 h-4" />
             Add Measurement
           </Button>
@@ -413,7 +459,7 @@ const HealthOverview = () => {
                   <p className="text-sm text-muted-foreground">
                     No {currentMetric?.label.toLowerCase()} data yet
                   </p>
-                  <Button variant="outline" size="sm" className="mt-2">
+                  <Button variant="outline" size="sm" className="mt-2" onClick={() => setShowMeasurementDialog(true)}>
                     Add Measurement
                   </Button>
                 </div>
@@ -438,6 +484,86 @@ const HealthOverview = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Add Measurement Dialog */}
+      <Dialog open={showMeasurementDialog} onOpenChange={setShowMeasurementDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add Health Measurement</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Metric Type</Label>
+              <Select 
+                value={measurementData.metric_type} 
+                onValueChange={(value: any) => setMeasurementData({ ...measurementData, metric_type: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="heart_rate">Heart Rate (bpm)</SelectItem>
+                  <SelectItem value="blood_pressure">Blood Pressure (mmHg)</SelectItem>
+                  <SelectItem value="blood_sugar">Blood Sugar (mg/dL)</SelectItem>
+                  <SelectItem value="weight">Weight (kg)</SelectItem>
+                  <SelectItem value="temperature">Temperature (°F)</SelectItem>
+                  <SelectItem value="oxygen_saturation">Oxygen Saturation (%)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            {measurementData.metric_type === "blood_pressure" ? (
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Systolic</Label>
+                  <Input 
+                    type="number"
+                    placeholder="e.g., 120" 
+                    value={measurementData.value}
+                    onChange={(e) => setMeasurementData({ ...measurementData, value: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Diastolic</Label>
+                  <Input 
+                    type="number"
+                    placeholder="e.g., 80" 
+                    value={measurementData.secondary_value}
+                    onChange={(e) => setMeasurementData({ ...measurementData, secondary_value: e.target.value })}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Label>Value</Label>
+                <Input 
+                  type="number"
+                  placeholder={`Enter ${metrics.find(m => m.type === measurementData.metric_type)?.label.toLowerCase() || 'value'}`}
+                  value={measurementData.value}
+                  onChange={(e) => setMeasurementData({ ...measurementData, value: e.target.value })}
+                />
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <Label>Notes (optional)</Label>
+              <Input 
+                placeholder="Add any notes..." 
+                value={measurementData.notes}
+                onChange={(e) => setMeasurementData({ ...measurementData, notes: e.target.value })}
+              />
+            </div>
+
+            <Button 
+              className="w-full" 
+              onClick={handleAddMeasurement}
+              disabled={addHealthMetric.isPending}
+            >
+              {addHealthMetric.isPending ? "Adding..." : "Save Measurement"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AppLayout>
   );
 };

@@ -60,6 +60,9 @@ const Settings = () => {
   const [editForm, setEditForm] = useState({
     full_name: "",
     date_of_birth: "",
+    height: "",
+    weight: "",
+    gender: "" as "male" | "female" | "other" | "prefer_not_to_say" | "",
   });
 
   const isLoading = profileLoading || allergiesLoading || medsLoading;
@@ -87,6 +90,9 @@ const Settings = () => {
       await updateProfile.mutateAsync({
         full_name: editForm.full_name || null,
         date_of_birth: editForm.date_of_birth || null,
+        height: editForm.height ? parseFloat(editForm.height) : null,
+        weight: editForm.weight ? parseFloat(editForm.weight) : null,
+        gender: editForm.gender || null,
       });
       toast.success("Profile updated");
       setShowEditDialog(false);
@@ -117,6 +123,9 @@ const Settings = () => {
     setEditForm({
       full_name: profile?.full_name || "",
       date_of_birth: profile?.date_of_birth || "",
+      height: profile?.height?.toString() || "",
+      weight: profile?.weight?.toString() || "",
+      gender: profile?.gender || "",
     });
     setShowEditDialog(true);
   };
@@ -150,6 +159,7 @@ const Settings = () => {
       <PageHeader
         title={t("settings.title")}
         subtitle={t("settings.general")}
+        showBack
       />
 
       <div className="px-4 py-4">
@@ -319,6 +329,10 @@ const Settings = () => {
                     <span className="text-sm text-muted-foreground">Weight</span>
                     <span className="text-sm font-medium">{profile?.weight ? `${profile.weight} kg` : "Not set"}</span>
                   </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Gender</span>
+                    <span className="text-sm font-medium capitalize">{profile?.gender?.replace(/_/g, ' ') || "Not set"}</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -440,7 +454,7 @@ const Settings = () => {
 
       {/* Edit Profile Dialog */}
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Profile</DialogTitle>
           </DialogHeader>
@@ -460,6 +474,43 @@ const Settings = () => {
                 value={editForm.date_of_birth}
                 onChange={(e) => setEditForm({ ...editForm, date_of_birth: e.target.value })}
               />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Height (cm)</Label>
+                <Input 
+                  type="number"
+                  placeholder="e.g., 175" 
+                  value={editForm.height}
+                  onChange={(e) => setEditForm({ ...editForm, height: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Weight (kg)</Label>
+                <Input 
+                  type="number"
+                  placeholder="e.g., 70" 
+                  value={editForm.weight}
+                  onChange={(e) => setEditForm({ ...editForm, weight: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Gender</Label>
+              <Select 
+                value={editForm.gender} 
+                onValueChange={(value: "male" | "female" | "other" | "prefer_not_to_say") => setEditForm({ ...editForm, gender: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select gender" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="male">Male</SelectItem>
+                  <SelectItem value="female">Female</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
+                  <SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <Button 
               className="w-full" 
