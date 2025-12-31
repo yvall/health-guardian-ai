@@ -174,6 +174,65 @@ END:VCARD`;
     }
   };
 
+  const handleShareQR = async () => {
+    const svg = qrRef.current?.querySelector("svg");
+    if (!svg) return;
+
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    const img = new Image();
+    
+    img.onload = async () => {
+      canvas.width = 300;
+      canvas.height = 300;
+      ctx!.fillStyle = "white";
+      ctx?.fillRect(0, 0, canvas.width, canvas.height);
+      ctx?.drawImage(img, 0, 0, 300, 300);
+      
+      try {
+        // Convert canvas to blob
+        const blob = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error("Failed to create blob"));
+          }, "image/png");
+        });
+
+        const file = new File([blob], "emergency-qr-code.png", { type: "image/png" });
+        
+        // Check if Web Share API with files is supported
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "Emergency Medical Info QR Code",
+            text: `Emergency medical information for ${emergencyInfo.name}. Blood type: ${emergencyInfo.bloodType}. Scan the QR code for full details.`,
+            files: [file],
+          });
+          toast.success("Shared successfully");
+        } else if (navigator.share) {
+          // Fallback: share without file (just text)
+          await navigator.share({
+            title: "Emergency Medical Info",
+            text: `🚨 Emergency Medical Info for ${emergencyInfo.name}\n\nBlood Type: ${emergencyInfo.bloodType}\nAllergies: ${emergencyInfo.allergies.join(", ") || "None"}\nMedications: ${emergencyInfo.medications.map(m => m.name).join(", ") || "None"}\n\nEmergency Contact: ${emergencyInfo.emergencyContact.name} (${emergencyInfo.emergencyContact.phone})`,
+          });
+          toast.success("Shared successfully");
+        } else {
+          // Fallback for desktop: copy to clipboard
+          await navigator.clipboard.writeText(
+            `🚨 Emergency Medical Info for ${emergencyInfo.name}\n\nBlood Type: ${emergencyInfo.bloodType}\nAllergies: ${emergencyInfo.allergies.join(", ") || "None"}\nMedications: ${emergencyInfo.medications.map(m => m.name).join(", ") || "None"}\n\nEmergency Contact: ${emergencyInfo.emergencyContact.name} (${emergencyInfo.emergencyContact.phone})`
+          );
+          toast.success("Emergency info copied to clipboard");
+        }
+      } catch (error) {
+        if ((error as Error).name !== "AbortError") {
+          toast.error("Failed to share");
+        }
+      }
+    };
+    
+    img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
+  };
+
   const handleEditProfile = async () => {
     try {
       await updateProfile.mutateAsync({
@@ -567,7 +626,7 @@ END:VCARD`;
                 Scan with any phone camera to view medical info
               </p>
             </div>
-            <div className="flex gap-2 mt-4">
+            <div className="flex flex-wrap gap-2 mt-4 justify-center">
               <Button variant="outline" size="sm" className="gap-2" onClick={handleDownloadQR}>
                 <Download className="w-4 h-4" />
                 Download
@@ -575,6 +634,10 @@ END:VCARD`;
               <Button variant="outline" size="sm" className="gap-2" onClick={handlePrintQR}>
                 <Printer className="w-4 h-4" />
                 Print
+              </Button>
+              <Button variant="default" size="sm" className="gap-2" onClick={handleShareQR}>
+                <Share2 className="w-4 h-4" />
+                Share
               </Button>
             </div>
           </div>
