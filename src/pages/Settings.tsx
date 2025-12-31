@@ -63,6 +63,7 @@ const Settings = () => {
     height: "",
     weight: "",
     gender: "" as "male" | "female" | "other" | "prefer_not_to_say" | "",
+    blood_type: "",
   });
 
   const isLoading = profileLoading || allergiesLoading || medsLoading;
@@ -72,7 +73,7 @@ const Settings = () => {
     dateOfBirth: profile?.date_of_birth 
       ? new Date(profile.date_of_birth).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
       : "Not set",
-    bloodType: "Not set",
+    bloodType: profile?.blood_type || "Not set",
     allergies: allergies?.map(a => a.allergen) || [],
     conditions: [],
     medications: medications?.map(m => ({ 
@@ -93,6 +94,7 @@ const Settings = () => {
         height: editForm.height ? parseFloat(editForm.height) : null,
         weight: editForm.weight ? parseFloat(editForm.weight) : null,
         gender: editForm.gender || null,
+        blood_type: editForm.blood_type || null,
       });
       toast.success("Profile updated");
       setShowEditDialog(false);
@@ -126,6 +128,7 @@ const Settings = () => {
       height: profile?.height?.toString() || "",
       weight: profile?.weight?.toString() || "",
       gender: profile?.gender || "",
+      blood_type: profile?.blood_type || "",
     });
     setShowEditDialog(true);
   };
@@ -333,6 +336,10 @@ const Settings = () => {
                     <span className="text-sm text-muted-foreground">Gender</span>
                     <span className="text-sm font-medium capitalize">{profile?.gender?.replace(/_/g, ' ') || "Not set"}</span>
                   </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Blood Type</span>
+                    <span className="text-sm font-medium text-destructive">{profile?.blood_type || "Not set"}</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -509,6 +516,27 @@ const Settings = () => {
                   <SelectItem value="female">Female</SelectItem>
                   <SelectItem value="other">Other</SelectItem>
                   <SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Blood Type</Label>
+              <Select 
+                value={editForm.blood_type} 
+                onValueChange={(value) => setEditForm({ ...editForm, blood_type: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select blood type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="A+">A+</SelectItem>
+                  <SelectItem value="A-">A-</SelectItem>
+                  <SelectItem value="B+">B+</SelectItem>
+                  <SelectItem value="B-">B-</SelectItem>
+                  <SelectItem value="AB+">AB+</SelectItem>
+                  <SelectItem value="AB-">AB-</SelectItem>
+                  <SelectItem value="O+">O+</SelectItem>
+                  <SelectItem value="O-">O-</SelectItem>
                 </SelectContent>
               </Select>
             </div>

@@ -368,7 +368,7 @@ const HealthOverview = () => {
                 <p className="text-xs text-muted-foreground">Weight (kg)</p>
               </div>
               <div className="border-l border-border pl-4">
-                <p className="text-2xl font-bold text-foreground">--</p>
+                <p className="text-2xl font-bold text-destructive">{profile?.blood_type || "--"}</p>
                 <p className="text-xs text-muted-foreground">Blood Type</p>
               </div>
             </div>
