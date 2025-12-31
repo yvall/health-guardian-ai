@@ -64,6 +64,8 @@ const Settings = () => {
     weight: "",
     gender: "" as "male" | "female" | "other" | "prefer_not_to_say" | "",
     blood_type: "",
+    emergency_contact_name: "",
+    emergency_contact_phone: "",
   });
 
   const isLoading = profileLoading || allergiesLoading || medsLoading;
@@ -81,8 +83,8 @@ const Settings = () => {
       dosage: m.dosage ? `${m.dosage} ${m.frequency || ''}`.trim() : "" 
     })) || [],
     emergencyContact: {
-      name: "Not set",
-      phone: "Not set",
+      name: profile?.emergency_contact_name || "Not set",
+      phone: profile?.emergency_contact_phone || "Not set",
     },
   };
 
@@ -95,6 +97,8 @@ const Settings = () => {
         weight: editForm.weight ? parseFloat(editForm.weight) : null,
         gender: editForm.gender || null,
         blood_type: editForm.blood_type || null,
+        emergency_contact_name: editForm.emergency_contact_name || null,
+        emergency_contact_phone: editForm.emergency_contact_phone || null,
       });
       toast.success("Profile updated");
       setShowEditDialog(false);
@@ -129,6 +133,8 @@ const Settings = () => {
       weight: profile?.weight?.toString() || "",
       gender: profile?.gender || "",
       blood_type: profile?.blood_type || "",
+      emergency_contact_name: profile?.emergency_contact_name || "",
+      emergency_contact_phone: profile?.emergency_contact_phone || "",
     });
     setShowEditDialog(true);
   };
@@ -340,6 +346,13 @@ const Settings = () => {
                     <span className="text-sm text-muted-foreground">Blood Type</span>
                     <span className="text-sm font-medium text-destructive">{profile?.blood_type || "Not set"}</span>
                   </div>
+                  <div className="flex justify-between">
+                    <span className="text-sm text-muted-foreground">Emergency Contact</span>
+                    <span className="text-sm font-medium">
+                      {profile?.emergency_contact_name || "Not set"}
+                      {profile?.emergency_contact_phone && ` (${profile.emergency_contact_phone})`}
+                    </span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -539,6 +552,30 @@ const Settings = () => {
                   <SelectItem value="O-">O-</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+            <div className="border-t pt-4 mt-4">
+              <h4 className="font-medium mb-3">Emergency Contact</h4>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Contact Name</Label>
+                  <Input 
+                    placeholder="e.g., John Doe" 
+                    value={editForm.emergency_contact_name}
+                    onChange={(e) => setEditForm({ ...editForm, emergency_contact_name: e.target.value })}
+                    maxLength={100}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Contact Phone</Label>
+                  <Input 
+                    type="tel"
+                    placeholder="e.g., +1 234 567 8900" 
+                    value={editForm.emergency_contact_phone}
+                    onChange={(e) => setEditForm({ ...editForm, emergency_contact_phone: e.target.value })}
+                    maxLength={20}
+                  />
+                </div>
+              </div>
             </div>
             <Button 
               className="w-full" 

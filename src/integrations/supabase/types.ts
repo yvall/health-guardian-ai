@@ -520,6 +520,8 @@ export type Database = {
           blood_type: string | null
           created_at: string
           date_of_birth: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
           full_name: string | null
           gender: Database["public"]["Enums"]["gender_type"] | null
           height: number | null
@@ -534,6 +536,8 @@ export type Database = {
           blood_type?: string | null
           created_at?: string
           date_of_birth?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
           full_name?: string | null
           gender?: Database["public"]["Enums"]["gender_type"] | null
           height?: number | null
@@ -548,6 +552,8 @@ export type Database = {
           blood_type?: string | null
           created_at?: string
           date_of_birth?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
           full_name?: string | null
           gender?: Database["public"]["Enums"]["gender_type"] | null
           height?: number | null
