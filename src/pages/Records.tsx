@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2 } from "lucide-react";
+import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -15,6 +15,8 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { useMedicalRecords, useAddMedicalRecord, useUpdateMedicalRecord, useDeleteMedicalRecord } from "@/hooks/useMedicalRecords";
+import { useDocumentParser, ParsedMedicalDocument } from "@/hooks/useDocumentParser";
+import { useAddMedication } from "@/hooks/useMedications";
 import { toast } from "sonner";
 
 const Records = () => {
@@ -30,6 +32,9 @@ const Records = () => {
   const addRecord = useAddMedicalRecord();
   const updateRecord = useUpdateMedicalRecord();
   const deleteRecord = useDeleteMedicalRecord();
+  const { parseDocument, isProcessing: isParsingDocument, error: parseError } = useDocumentParser();
+  const addMedication = useAddMedication();
+  const [parsedData, setParsedData] = useState<ParsedMedicalDocument | null>(null);
 
   const [newRecord, setNewRecord] = useState({
     title: "",
@@ -169,17 +174,164 @@ const Records = () => {
       />
 
       {/* Upload Dialog */}
-      <Dialog open={showUploadDialog} onOpenChange={setShowUploadDialog}>
-        <DialogContent className="sm:max-w-md">
+      <Dialog open={showUploadDialog} onOpenChange={(open) => {
+        setShowUploadDialog(open);
+        if (!open) setParsedData(null);
+      }}>
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Upload Document</DialogTitle>
+            <DialogTitle className="flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-primary" />
+              AI Document Analysis
+            </DialogTitle>
           </DialogHeader>
-          <PrescriptionUpload
-            onUpload={(file) => {
-              console.log("Uploading:", file.name);
-              setShowUploadDialog(false);
-            }}
-          />
+          
+          {!parsedData ? (
+            <div className="space-y-4">
+              <PrescriptionUpload
+                onUpload={async (file) => {
+                  const result = await parseDocument(file);
+                  if (result) {
+                    setParsedData(result);
+                    toast.success("Document analyzed successfully!");
+                  } else if (parseError) {
+                    toast.error(parseError);
+                  }
+                }}
+                isProcessing={isParsingDocument}
+              />
+              {parseError && (
+                <p className="text-sm text-destructive text-center">{parseError}</p>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {/* Extracted Data Preview */}
+              <div className="p-4 bg-muted/50 rounded-lg space-y-3">
+                <h4 className="font-semibold text-foreground">{parsedData.title}</h4>
+                <p className="text-sm text-muted-foreground">{parsedData.description}</p>
+                
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div>
+                    <span className="text-muted-foreground">Type:</span>
+                    <span className="ml-2 capitalize">{parsedData.record_type.replace('_', ' ')}</span>
+                  </div>
+                  {parsedData.record_date && (
+                    <div>
+                      <span className="text-muted-foreground">Date:</span>
+                      <span className="ml-2">{parsedData.record_date}</span>
+                    </div>
+                  )}
+                  {parsedData.doctor_name && (
+                    <div>
+                      <span className="text-muted-foreground">Doctor:</span>
+                      <span className="ml-2">{parsedData.doctor_name}</span>
+                    </div>
+                  )}
+                  {parsedData.facility_name && (
+                    <div>
+                      <span className="text-muted-foreground">Facility:</span>
+                      <span className="ml-2">{parsedData.facility_name}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Medications */}
+                {parsedData.medications && parsedData.medications.length > 0 && (
+                  <div>
+                    <p className="text-sm font-medium text-foreground mb-1">Medications Found:</p>
+                    <div className="space-y-1">
+                      {parsedData.medications.map((med, i) => (
+                        <Badge key={i} variant="secondary" className="mr-1">
+                          {med.name} {med.dosage && `- ${med.dosage}`}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Diagnoses */}
+                {parsedData.diagnoses && parsedData.diagnoses.length > 0 && (
+                  <div>
+                    <p className="text-sm font-medium text-foreground mb-1">Diagnoses:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {parsedData.diagnoses.map((diagnosis, i) => (
+                        <Badge key={i} variant="outline">{diagnosis}</Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Lab Results */}
+                {parsedData.lab_results && parsedData.lab_results.length > 0 && (
+                  <div>
+                    <p className="text-sm font-medium text-foreground mb-1">Lab Results:</p>
+                    <div className="space-y-1 text-sm">
+                      {parsedData.lab_results.map((result, i) => (
+                        <div key={i} className="flex justify-between">
+                          <span>{result.test_name}</span>
+                          <span className={result.status === 'abnormal' || result.status === 'high' || result.status === 'low' ? 'text-destructive' : 'text-foreground'}>
+                            {result.value} {result.unit}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setParsedData(null)}
+                >
+                  Scan Another
+                </Button>
+                <Button
+                  className="flex-1"
+                  onClick={async () => {
+                    try {
+                      // Add the medical record
+                      await addRecord.mutateAsync({
+                        title: parsedData.title,
+                        description: parsedData.description || null,
+                        record_type: parsedData.record_type,
+                        category: parsedData.category || null,
+                        record_date: parsedData.record_date || null,
+                        doctor_name: parsedData.doctor_name || null,
+                        facility_name: parsedData.facility_name || null,
+                        extracted_data: parsedData as any,
+                      });
+
+                      // Add extracted medications if any
+                      if (parsedData.medications && parsedData.medications.length > 0) {
+                        for (const med of parsedData.medications) {
+                          await addMedication.mutateAsync({
+                            name: med.name,
+                            dosage: med.dosage || null,
+                            frequency: med.frequency || null,
+                            instructions: med.instructions || null,
+                            is_active: true,
+                          });
+                        }
+                        toast.success(`Added ${parsedData.medications.length} medication(s) to your list`);
+                      }
+
+                      toast.success("Record saved successfully");
+                      setShowUploadDialog(false);
+                      setParsedData(null);
+                    } catch (error) {
+                      toast.error("Failed to save record");
+                    }
+                  }}
+                  disabled={addRecord.isPending}
+                >
+                  {addRecord.isPending ? "Saving..." : "Save Record"}
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 
@@ -412,15 +564,18 @@ const Records = () => {
         </div>
 
         {/* AI Analysis Card */}
-        <div className="p-4 bg-primary/5 rounded-xl border border-primary/20">
+        <div 
+          className="p-4 bg-primary/5 rounded-xl border border-primary/20 cursor-pointer hover:bg-primary/10 transition-colors"
+          onClick={() => setShowUploadDialog(true)}
+        >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-              <FolderOpen className="w-5 h-5 text-primary" />
+              <Sparkles className="w-5 h-5 text-primary" />
             </div>
             <div className="flex-1">
               <h3 className="font-medium text-foreground">AI Document Analysis</h3>
               <p className="text-sm text-muted-foreground">
-                Upload documents and let AI extract key information
+                Upload documents and let AI extract medications, diagnoses & more
               </p>
             </div>
           </div>
