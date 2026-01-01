@@ -93,19 +93,16 @@ const MentalWellness = () => {
 
         {/* How are you feeling today? */}
         <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
-          <CardContent className="p-6 text-center">
-            <div className="text-5xl mb-3">
-              {todayMood ? moods.find(m => m.value === todayMood.mood)?.emoji || "😊" : "😊"}
-            </div>
-            <h3 className="font-semibold text-lg text-foreground mb-4">
+          <CardContent className="p-3 text-center">
+            <h3 className="font-medium text-sm text-foreground mb-2">
               How are you feeling today?
             </h3>
-            <div className="flex justify-center gap-3">
+            <div className="flex justify-center gap-2">
               {moods.map((mood) => (
                 <button
                   key={mood.value}
                   onClick={() => handleMoodSelect(mood.value)}
-                  className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl transition-all hover:scale-110 ${
+                  className={`w-10 h-10 rounded-full flex items-center justify-center text-xl transition-all hover:scale-110 ${
                     todayMood?.mood === mood.value 
                       ? "bg-primary/20 ring-2 ring-primary" 
                       : "bg-muted/50 hover:bg-muted"
@@ -120,19 +117,19 @@ const MentalWellness = () => {
         </Card>
 
         {/* Navigation Tiles */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-3">
           {tiles.map((tile) => (
             <Card
               key={tile.label}
               className="cursor-pointer hover:shadow-md transition-all"
               onClick={() => navigate(tile.path)}
             >
-              <CardContent className="p-4">
-                <div className={`w-12 h-12 rounded-xl ${tile.bgColor} flex items-center justify-center mb-3`}>
-                  <tile.icon className={`w-6 h-6 ${tile.color}`} />
+              <CardContent className="p-3">
+                <div className={`w-9 h-9 rounded-lg ${tile.bgColor} flex items-center justify-center mb-2`}>
+                  <tile.icon className={`w-5 h-5 ${tile.color}`} />
                 </div>
-                <h3 className="font-medium text-foreground">{tile.label}</h3>
-                <p className="text-sm text-muted-foreground">{tile.subtitle}</p>
+                <h3 className="font-medium text-sm text-foreground">{tile.label}</h3>
+                <p className="text-xs text-muted-foreground line-clamp-1">{tile.subtitle}</p>
               </CardContent>
             </Card>
           ))}
@@ -143,17 +140,17 @@ const MentalWellness = () => {
           className="cursor-pointer hover:shadow-md transition-all"
           onClick={() => navigate("/mental/stress")}
         >
-          <CardContent className="p-4 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center">
-              <Brain className="w-6 h-6 text-orange-500" />
+          <CardContent className="p-3 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-orange-500/10 flex items-center justify-center">
+              <Brain className="w-5 h-5 text-orange-500" />
             </div>
             <div className="flex-1">
-              <h3 className="font-medium text-foreground">Stress Management</h3>
-              <p className="text-sm text-muted-foreground">
+              <h3 className="font-medium text-sm text-foreground">Stress Management</h3>
+              <p className="text-xs text-muted-foreground">
                 Tools and techniques to manage stress
               </p>
             </div>
-            <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </CardContent>
         </Card>
 

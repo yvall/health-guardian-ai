@@ -19,6 +19,16 @@ interface JournalSummaryCardProps {
   };
 }
 
+// Strip markdown formatting from AI-generated content
+function formatSummaryContent(content: string): string {
+  return content
+    .replace(/^###?\s+/gm, '') // Remove ### and ## headers
+    .replace(/\*\*([^*]+)\*\*/g, '$1') // Remove **bold**
+    .replace(/\*([^*]+)\*/g, '$1') // Remove *italic*
+    .replace(/^[-*]\s+/gm, '• ') // Convert list markers to bullets
+    .trim();
+}
+
 export function JournalSummaryCard({ summary }: JournalSummaryCardProps) {
   const [expanded, setExpanded] = useState(false);
   const { toast } = useToast();
@@ -112,7 +122,7 @@ export function JournalSummaryCard({ summary }: JournalSummaryCardProps) {
         <div 
           className={`prose prose-sm dark:prose-invert max-w-none ${!expanded ? 'line-clamp-3' : ''}`}
         >
-          <div className="whitespace-pre-wrap text-sm">{summary.content}</div>
+          <div className="whitespace-pre-wrap text-sm">{formatSummaryContent(summary.content)}</div>
         </div>
         <Button
           variant="ghost"
