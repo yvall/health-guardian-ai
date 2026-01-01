@@ -47,11 +47,11 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-3 pointer-events-auto", className)}
+      className={cn("p-3 pointer-events-auto w-full", className)}
       classNames={{
-        months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
-        month: "space-y-4",
-        caption: "flex justify-center pt-1 relative items-center",
+        months: "w-full flex flex-col sm:flex-row sm:justify-between gap-4",
+        month: "w-full space-y-4",
+        caption: "w-full",
         caption_label: "hidden",
         nav: "hidden",
         nav_button: "hidden",

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useMoodPrediction, useMoodPredictionsEnabled } from './useMoodInsights';
 import { useAuth } from './useAuth';
+import { useUserSettings } from './useUserSettings';
 import { toast } from 'sonner';
 
 const moodEmojis: Record<string, string> = {
@@ -8,10 +9,19 @@ const moodEmojis: Record<string, string> = {
   happy: '😊', calm: '😌', anxious: '😰', stressed: '😣',
 };
 
+function isEmbeddedPreview() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
 export function usePredictionNotifications() {
   const { user } = useAuth();
   const { data: prediction } = useMoodPrediction();
   const { data: enabled } = useMoodPredictionsEnabled();
+  const { data: settings } = useUserSettings();
   const lastNotifiedId = useRef<string | null>(null);
 
   const getNotificationState = useCallback(() => {
@@ -22,9 +32,15 @@ export function usePredictionNotifications() {
 
   const requestPermission = useCallback(async (): Promise<boolean> => {
     const { supported } = getNotificationState();
-    
+
     if (!supported) {
       toast.error("Notifications are not supported in this browser");
+      return false;
+    }
+
+    // Browsers often block permission prompts inside embedded iframes (like the Lovable preview)
+    if (isEmbeddedPreview()) {
+      toast.info("To enable notifications, open the app in a new tab (preview iframes may block the permission prompt).");
       return false;
     }
 
@@ -45,11 +61,12 @@ export function usePredictionNotifications() {
 
   const showPredictionNotification = useCallback((mood: string, reasoning?: string) => {
     const { permission } = getNotificationState();
-    
+
     if (permission !== 'granted') return;
+    if (settings?.notifications_enabled === false) return;
 
     const emoji = moodEmojis[mood.toLowerCase()] || '🔮';
-    
+
     const notification = new Notification("🔮 AI Mood Prediction", {
       body: `Based on your patterns, you might feel ${mood} tomorrow. ${reasoning || ''}`.trim(),
       icon: '/favicon.ico',
@@ -67,16 +84,16 @@ export function usePredictionNotifications() {
       description: reasoning || 'Based on your journal and mood patterns',
       duration: 8000,
     });
-  }, [getNotificationState]);
+  }, [getNotificationState, settings?.notifications_enabled]);
 
   // Watch for new predictions and show notification
   useEffect(() => {
     if (!user || !enabled || !prediction) return;
-    
+
     // Only notify if this is a new prediction we haven't shown yet
     if (prediction.id && prediction.id !== lastNotifiedId.current) {
       lastNotifiedId.current = prediction.id;
-      
+
       // Small delay to avoid notification on initial load
       const timer = setTimeout(() => {
         showPredictionNotification(
@@ -94,3 +111,4 @@ export function usePredictionNotifications() {
     getNotificationState,
   };
 }
+

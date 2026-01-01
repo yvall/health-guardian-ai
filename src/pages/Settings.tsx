@@ -1,13 +1,13 @@
 import { useState, useEffect, useRef } from "react";
-import { 
-  Settings as SettingsIcon, 
-  QrCode, 
-  Share2, 
-  Edit2, 
-  Phone, 
-  AlertCircle, 
-  Globe, 
-  Bell, 
+import {
+  Settings as SettingsIcon,
+  QrCode,
+  Share2,
+  Edit2,
+  Phone,
+  AlertCircle,
+  Globe,
+  Bell,
   LogOut,
   Download,
   User,
@@ -38,6 +38,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMoodPredictionsEnabled, useUpdateMoodPredictionsEnabled } from "@/hooks/useMoodInsights";
 import { usePredictionNotifications } from "@/hooks/usePredictionNotifications";
 import { useMedicationReminders } from "@/hooks/useMedicationReminders";
+import { useUserSettings, useUpdateUserSettings } from "@/hooks/useUserSettings";
 import { toast } from "sonner";
 
 // Mood Predictions Toggle Component
@@ -74,63 +75,42 @@ function MoodPredictionsToggle() {
 // Push Notifications Card Component
 function PushNotificationsCard() {
   const { getNotificationState, requestPermission } = usePredictionNotifications();
-  const { 
-    getNotificationState: getMedNotificationState, 
-    requestPermission: requestMedPermission 
-  } = useMedicationReminders();
-  
+  const { requestPermission: requestMedPermission } = useMedicationReminders();
+  const { data: settings } = useUserSettings();
+  const updateSettings = useUpdateUserSettings();
+
   const [permissionState, setPermissionState] = useState<NotificationPermission | "unsupported">("default");
-  const [moodPredictionsEnabled, setMoodPredictionsEnabled] = useState(false);
-  const [medicationRemindersEnabled, setMedicationRemindersEnabled] = useState(false);
 
   useEffect(() => {
     const { supported, permission } = getNotificationState();
     setPermissionState(supported ? permission : "unsupported");
-    
-    // If permission is granted, set both switches to on
-    if (permission === "granted") {
-      setMoodPredictionsEnabled(true);
-      setMedicationRemindersEnabled(true);
-    }
   }, [getNotificationState]);
 
-  const handleMoodPredictionsToggle = async (checked: boolean) => {
+  const setEnabled = async (key: "mood_predictions_enabled" | "medication_reminders", checked: boolean) => {
     if (checked) {
-      // Request permission when enabling
+      // Ask browser permission (if needed) BEFORE enabling in DB
       if (permissionState !== "granted") {
-        const granted = await requestPermission();
-        if (granted) {
-          setPermissionState("granted");
-          setMoodPredictionsEnabled(true);
-        }
-      } else {
-        setMoodPredictionsEnabled(true);
+        const granted = key === "medication_reminders" ? await requestMedPermission() : await requestPermission();
+        const { permission } = getNotificationState();
+        setPermissionState(permission);
+        if (!granted) return;
       }
+
+      await updateSettings.mutateAsync({
+        notifications_enabled: true,
+        [key]: true,
+      });
     } else {
-      setMoodPredictionsEnabled(false);
+      await updateSettings.mutateAsync({
+        [key]: false,
+      });
     }
   };
 
-  const handleMedicationRemindersToggle = async (checked: boolean) => {
-    if (checked) {
-      // Request permission when enabling
-      if (permissionState !== "granted") {
-        const granted = await requestMedPermission();
-        if (granted) {
-          setPermissionState("granted");
-          setMedicationRemindersEnabled(true);
-        }
-      } else {
-        setMedicationRemindersEnabled(true);
-      }
-    } else {
-      setMedicationRemindersEnabled(false);
-    }
-  };
+  if (permissionState === "unsupported") return null;
 
-  if (permissionState === "unsupported") {
-    return null;
-  }
+  const moodChecked = !!settings?.notifications_enabled && !!settings?.mood_predictions_enabled;
+  const medsChecked = !!settings?.notifications_enabled && !!settings?.medication_reminders;
 
   return (
     <Card>
@@ -146,11 +126,10 @@ function PushNotificationsCard() {
         </div>
 
         <div className="ml-[52px] space-y-3">
-          {/* Mood Predictions Notification */}
           <div className="flex items-center justify-between py-2 border-t border-border/50">
             <div className="flex-1">
               <p className="text-sm font-medium">Mood Predictions</p>
-              <p className="text-xs text-muted-foreground">AI mood forecasts notifications</p>
+              <p className="text-xs text-muted-foreground">AI mood forecast alerts</p>
             </div>
             {permissionState === "denied" ? (
               <div className="flex items-center gap-1 text-sm text-amber-600 dark:text-amber-500">
@@ -159,13 +138,13 @@ function PushNotificationsCard() {
               </div>
             ) : (
               <Switch
-                checked={moodPredictionsEnabled}
-                onCheckedChange={handleMoodPredictionsToggle}
+                checked={moodChecked}
+                onCheckedChange={(checked) => setEnabled("mood_predictions_enabled", checked)}
+                disabled={updateSettings.isPending}
               />
             )}
           </div>
 
-          {/* Medication Reminders Notification */}
           <div className="flex items-center justify-between py-2 border-t border-border/50">
             <div className="flex-1">
               <p className="text-sm font-medium">Medication Reminders</p>
@@ -178,8 +157,9 @@ function PushNotificationsCard() {
               </div>
             ) : (
               <Switch
-                checked={medicationRemindersEnabled}
-                onCheckedChange={handleMedicationRemindersToggle}
+                checked={medsChecked}
+                onCheckedChange={(checked) => setEnabled("medication_reminders", checked)}
+                disabled={updateSettings.isPending}
               />
             )}
           </div>
@@ -187,7 +167,7 @@ function PushNotificationsCard() {
 
         {permissionState === "denied" && (
           <p className="text-xs text-muted-foreground ml-[52px]">
-            Please enable notifications in your browser settings
+            Notifications are blocked by your browser. Please enable them in browser site settings.
           </p>
         )}
       </CardContent>
