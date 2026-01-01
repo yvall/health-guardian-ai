@@ -123,8 +123,15 @@ export function useGenerateJournalSummary() {
 
   return useMutation({
     mutationFn: async ({ periodStart, periodEnd }: { periodStart: string; periodEnd: string }) => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) throw new Error('Not authenticated');
+      // Get fresh session to ensure valid JWT
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session) {
+        // Try to refresh the session
+        const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
+        if (refreshError || !refreshData.session) {
+          throw new Error('Not authenticated. Please log in again.');
+        }
+      }
 
       const response = await supabase.functions.invoke('generate-journal-summary', {
         body: { periodStart, periodEnd },
