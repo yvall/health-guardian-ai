@@ -14,7 +14,8 @@ import {
   Users,
   Shield,
   ChevronRight,
-  Printer
+  Printer,
+  Sparkles
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
@@ -34,7 +35,39 @@ import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
 import { useAllergies, useAddAllergy } from "@/hooks/useAllergies";
 import { useActiveMedications } from "@/hooks/useMedications";
 import { useAuth } from "@/hooks/useAuth";
+import { useMoodPredictionsEnabled, useUpdateMoodPredictionsEnabled } from "@/hooks/useMoodInsights";
 import { toast } from "sonner";
+
+// Mood Predictions Toggle Component
+function MoodPredictionsToggle() {
+  const { data: enabled, isLoading } = useMoodPredictionsEnabled();
+  const updateEnabled = useUpdateMoodPredictionsEnabled();
+
+  if (isLoading) return null;
+
+  return (
+    <Card>
+      <CardContent className="p-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <Label className="font-medium">Mood Predictions</Label>
+              <p className="text-sm text-muted-foreground">AI-powered mood forecasts</p>
+            </div>
+          </div>
+          <Switch
+            checked={enabled ?? true}
+            onCheckedChange={(checked) => updateEnabled.mutate(checked)}
+            disabled={updateEnabled.isPending}
+          />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 const Settings = () => {
   const qrRef = useRef<HTMLDivElement>(null);
@@ -387,6 +420,9 @@ END:VCARD`;
                 </div>
               </CardContent>
             </Card>
+
+            {/* Mood Predictions */}
+            <MoodPredictionsToggle />
 
             {/* Emergency QR Code */}
             <Card className="cursor-pointer hover:bg-muted/30 transition-colors" onClick={() => setShowQRDialog(true)}>

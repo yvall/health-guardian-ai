@@ -10,6 +10,8 @@ import { toast } from "sonner";
 import { JournalSummarySettings } from "@/components/journals/JournalSummarySettings";
 import { JournalSummariesList } from "@/components/journals/JournalSummariesList";
 import { useSummaryDueCheck } from "@/hooks/useJournalSummaries";
+import { MoodPredictionBanner } from "@/components/journals/MoodPredictionBanner";
+import { InsightsCard } from "@/components/journals/InsightsCard";
 const MentalWellness = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -86,6 +88,9 @@ const MentalWellness = () => {
       />
 
       <div className="px-4 py-6 space-y-6">
+        {/* AI Prediction Banner */}
+        <MoodPredictionBanner />
+
         {/* How are you feeling today? */}
         <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
           <CardContent className="p-6 text-center">
@@ -152,12 +157,13 @@ const MentalWellness = () => {
           </CardContent>
         </Card>
 
-        {/* AI Journal Summaries Section */}
-        <div className="pt-2">
-          <div className="flex items-center gap-2 mb-3">
+        {/* AI Insights Section */}
+        <div className="pt-2 space-y-4">
+          <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-primary" />
             <h2 className="font-semibold text-lg">AI Insights</h2>
           </div>
+          <InsightsCard />
           <JournalSummariesList />
         </div>
 
