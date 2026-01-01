@@ -50,7 +50,12 @@ export function JournalSummariesList() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">Your Summaries</h3>
-        <Dialog open={showGenerateDialog} onOpenChange={setShowGenerateDialog}>
+        <Dialog open={showGenerateDialog} onOpenChange={(open) => {
+          if (open) {
+            setDateRange({ from: subMonths(new Date(), 1), to: new Date() });
+          }
+          setShowGenerateDialog(open);
+        }}>
           <DialogTrigger asChild>
             <Button size="sm">
               <Plus className="mr-1 h-4 w-4" />
