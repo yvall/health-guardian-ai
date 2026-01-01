@@ -577,6 +577,39 @@ export type Database = {
           },
         ]
       }
+      mood_insights: {
+        Row: {
+          confidence: number | null
+          content: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          insight_type: string
+          metadata: Json | null
+          user_id: string
+        }
+        Insert: {
+          confidence?: number | null
+          content: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          insight_type: string
+          metadata?: Json | null
+          user_id: string
+        }
+        Update: {
+          confidence?: number | null
+          content?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          insight_type?: string
+          metadata?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -658,6 +691,7 @@ export type Database = {
           data_sharing_consent: boolean | null
           id: string
           medication_reminders: boolean | null
+          mood_predictions_enabled: boolean | null
           notifications_enabled: boolean | null
           updated_at: string
           user_id: string
@@ -670,6 +704,7 @@ export type Database = {
           data_sharing_consent?: boolean | null
           id?: string
           medication_reminders?: boolean | null
+          mood_predictions_enabled?: boolean | null
           notifications_enabled?: boolean | null
           updated_at?: string
           user_id: string
@@ -682,6 +717,7 @@ export type Database = {
           data_sharing_consent?: boolean | null
           id?: string
           medication_reminders?: boolean | null
+          mood_predictions_enabled?: boolean | null
           notifications_enabled?: boolean | null
           updated_at?: string
           user_id?: string

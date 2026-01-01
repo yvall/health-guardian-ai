@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { BookOpen, Plus, ChevronRight, Trash2, Mic, MicOff } from "lucide-react";
+import { BookOpen, Plus, ChevronRight, Trash2, Mic, MicOff, Edit2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useNavigate } from "react-router-dom";
-import { useRecentJournals, useAddJournal, useSoftDeleteJournal } from "@/hooks/useJournals";
+import { useRecentJournals, useAddJournal, useSoftDeleteJournal, useUpdateJournal } from "@/hooks/useJournals";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
@@ -22,9 +22,14 @@ const Journals = () => {
   const [showNewDialog, setShowNewDialog] = useState(false);
   const [newEntry, setNewEntry] = useState({ title: "", content: "", mood: "" });
   
+  // Edit state
+  const [editingJournal, setEditingJournal] = useState<any>(null);
+  const [editForm, setEditForm] = useState({ title: "", content: "", mood: "" });
+  
   const { data: recentJournals, isLoading } = useRecentJournals(5);
   const addJournal = useAddJournal();
   const softDeleteJournal = useSoftDeleteJournal();
+  const updateJournal = useUpdateJournal();
 
   const moods = [
     { emoji: "😊", value: "great" },
@@ -36,10 +41,17 @@ const Journals = () => {
 
   const { isListening, isSupported, startListening, stopListening } = useSpeechRecognition({
     onResult: (transcript) => {
-      setNewEntry(prev => ({
-        ...prev,
-        content: prev.content + (prev.content ? ' ' : '') + transcript
-      }));
+      if (editingJournal) {
+        setEditForm(prev => ({
+          ...prev,
+          content: prev.content + (prev.content ? ' ' : '') + transcript
+        }));
+      } else {
+        setNewEntry(prev => ({
+          ...prev,
+          content: prev.content + (prev.content ? ' ' : '') + transcript
+        }));
+      }
     },
     onError: (error) => {
       if (error === 'not-allowed') {
@@ -50,12 +62,12 @@ const Journals = () => {
     },
   });
 
-  // Stop listening when dialog closes
+  // Stop listening when dialogs close
   useEffect(() => {
-    if (!showNewDialog && isListening) {
+    if (!showNewDialog && !editingJournal && isListening) {
       stopListening();
     }
-  }, [showNewDialog, isListening, stopListening]);
+  }, [showNewDialog, editingJournal, isListening, stopListening]);
 
   const toggleVoiceInput = () => {
     if (isListening) {
@@ -68,13 +80,18 @@ const Journals = () => {
   };
 
   const handleCreate = async () => {
-    if (!newEntry.title.trim() || !newEntry.content.trim()) {
-      toast.error("Please fill in title and content");
+    if (!newEntry.content.trim()) {
+      toast.error("Please write some content");
       return;
     }
     try {
+      // Auto-generate title if not provided
+      const title = newEntry.title.trim() || 
+        newEntry.content.slice(0, 50).trim() + (newEntry.content.length > 50 ? "..." : "") ||
+        "Untitled Entry";
+      
       await addJournal.mutateAsync({
-        title: newEntry.title,
+        title,
         content: newEntry.content,
         mood: newEntry.mood || null,
       });
@@ -92,6 +109,39 @@ const Journals = () => {
       toast.success("Journal moved to recycle bin");
     } catch (error) {
       toast.error("Failed to delete journal");
+    }
+  };
+
+  const openEditDialog = (journal: any) => {
+    setEditingJournal(journal);
+    setEditForm({
+      title: journal.title,
+      content: journal.content,
+      mood: journal.mood || "",
+    });
+  };
+
+  const handleUpdate = async () => {
+    if (!editingJournal) return;
+    if (!editForm.content.trim()) {
+      toast.error("Please write some content");
+      return;
+    }
+    try {
+      const title = editForm.title.trim() || 
+        editForm.content.slice(0, 50).trim() + (editForm.content.length > 50 ? "..." : "") ||
+        "Untitled Entry";
+        
+      await updateJournal.mutateAsync({
+        id: editingJournal.id,
+        title,
+        content: editForm.content,
+        mood: editForm.mood || null,
+      });
+      toast.success("Journal updated");
+      setEditingJournal(null);
+    } catch (error) {
+      toast.error("Failed to update journal");
     }
   };
 
@@ -164,17 +214,30 @@ const Journals = () => {
                           {journal.content}
                         </p>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 flex-shrink-0"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDelete(journal.id);
-                        }}
-                      >
-                        <Trash2 className="w-4 h-4 text-muted-foreground" />
-                      </Button>
+                      <div className="flex gap-1 flex-shrink-0">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openEditDialog(journal);
+                          }}
+                        >
+                          <Edit2 className="w-4 h-4 text-muted-foreground" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDelete(journal.id);
+                          }}
+                        >
+                          <Trash2 className="w-4 h-4 text-muted-foreground" />
+                        </Button>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -218,9 +281,9 @@ const Journals = () => {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Title *</Label>
+              <Label>Title (optional)</Label>
               <Input
-                placeholder="Give your entry a title..."
+                placeholder="Auto-generated from content if left empty..."
                 value={newEntry.title}
                 onChange={(e) => setNewEntry({ ...newEntry, title: e.target.value })}
               />
@@ -274,6 +337,93 @@ const Journals = () => {
               disabled={addJournal.isPending}
             >
               {addJournal.isPending ? "Saving..." : "Save Entry"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Entry Dialog */}
+      <Dialog open={!!editingJournal} onOpenChange={() => setEditingJournal(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Journal Entry</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>How are you feeling?</Label>
+              <div className="flex gap-2">
+                {moods.map((mood) => (
+                  <button
+                    key={mood.value}
+                    onClick={() => setEditForm({ ...editForm, mood: mood.value })}
+                    className={`w-10 h-10 rounded-full flex items-center justify-center text-xl transition-all ${
+                      editForm.mood === mood.value
+                        ? "bg-primary/20 ring-2 ring-primary"
+                        : "bg-muted/50 hover:bg-muted"
+                    }`}
+                  >
+                    {mood.emoji}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Title (optional)</Label>
+              <Input
+                placeholder="Auto-generated from content if left empty..."
+                value={editForm.title}
+                onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>Content *</Label>
+                {isSupported && (
+                  <Button
+                    type="button"
+                    variant={isListening ? "destructive" : "outline"}
+                    size="sm"
+                    onClick={toggleVoiceInput}
+                    className="gap-2"
+                  >
+                    {isListening ? (
+                      <>
+                        <MicOff className="w-4 h-4" />
+                        Stop
+                      </>
+                    ) : (
+                      <>
+                        <Mic className="w-4 h-4" />
+                        Dictate
+                      </>
+                    )}
+                  </Button>
+                )}
+              </div>
+              <div className="relative">
+                <Textarea
+                  placeholder={isListening ? "Listening... speak now" : "What's on your mind today?"}
+                  value={editForm.content}
+                  onChange={(e) => setEditForm({ ...editForm, content: e.target.value })}
+                  rows={6}
+                  className={isListening ? "border-primary ring-2 ring-primary/20" : ""}
+                />
+                {isListening && (
+                  <div className="absolute top-2 right-2">
+                    <span className="relative flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive"></span>
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+            <Button 
+              className="w-full" 
+              onClick={handleUpdate}
+              disabled={updateJournal.isPending}
+            >
+              {updateJournal.isPending ? "Saving..." : "Save Changes"}
             </Button>
           </div>
         </DialogContent>

@@ -57,42 +57,44 @@ export function JournalSummariesList() {
               Generate Summary
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="max-h-[85vh] overflow-hidden flex flex-col">
             <DialogHeader>
               <DialogTitle>Generate Journal Summary</DialogTitle>
               <DialogDescription>
                 Select a date range to generate an AI summary of your journal entries.
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label>Start Date</Label>
-                <Calendar
-                  mode="single"
-                  selected={dateRange.from}
-                  onSelect={(date) => date && setDateRange((prev) => ({ ...prev, from: date }))}
-                  disabled={(date) => date > new Date()}
-                  className="rounded-md border"
-                />
-                <p className="text-sm text-muted-foreground">
-                  Selected: {format(dateRange.from, 'PPP')}
-                </p>
-              </div>
-              <div className="space-y-2">
-                <Label>End Date</Label>
-                <Calendar
-                  mode="single"
-                  selected={dateRange.to}
-                  onSelect={(date) => date && setDateRange((prev) => ({ ...prev, to: date }))}
-                  disabled={(date) => date > new Date() || date < dateRange.from}
-                  className="rounded-md border"
-                />
-                <p className="text-sm text-muted-foreground">
-                  Selected: {format(dateRange.to, 'PPP')}
-                </p>
+            <div className="flex-1 overflow-y-auto py-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Start Date</Label>
+                  <Calendar
+                    mode="single"
+                    selected={dateRange.from}
+                    onSelect={(date) => date && setDateRange((prev) => ({ ...prev, from: date }))}
+                    disabled={(date) => date > new Date()}
+                    className="rounded-md border w-full"
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    Selected: {format(dateRange.from, 'PPP')}
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label>End Date</Label>
+                  <Calendar
+                    mode="single"
+                    selected={dateRange.to}
+                    onSelect={(date) => date && setDateRange((prev) => ({ ...prev, to: date }))}
+                    disabled={(date) => date > new Date() || date < dateRange.from}
+                    className="rounded-md border w-full"
+                  />
+                  <p className="text-sm text-muted-foreground">
+                    Selected: {format(dateRange.to, 'PPP')}
+                  </p>
+                </div>
               </div>
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2 pt-4 border-t">
               <Button variant="outline" onClick={() => setShowGenerateDialog(false)}>
                 Cancel
               </Button>

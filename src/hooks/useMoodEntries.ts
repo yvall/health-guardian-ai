@@ -88,6 +88,27 @@ export function useAddMoodEntry() {
   });
 }
 
+export function useUpdateMoodEntry() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, ...updates }: { id: string; mood?: string; notes?: string | null }) => {
+      const { data, error } = await supabase
+        .from('mood_entries')
+        .update(updates)
+        .eq('id', id)
+        .select()
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['mood_entries'] });
+    },
+  });
+}
+
 export function useDeleteMoodEntry() {
   const queryClient = useQueryClient();
 

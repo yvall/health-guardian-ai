@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { useToast } from './use-toast';
+import { invokeWithSession } from './useSessionRefresh';
 
 export type SummaryFrequency = 'daily' | 'weekly' | 'biweekly' | 'monthly';
 
@@ -123,29 +124,18 @@ export function useGenerateJournalSummary() {
 
   return useMutation({
     mutationFn: async ({ periodStart, periodEnd }: { periodStart: string; periodEnd: string }) => {
-      // Get fresh session to ensure valid JWT
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      if (sessionError || !session) {
-        // Try to refresh the session
-        const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
-        if (refreshError || !refreshData.session) {
-          throw new Error('Not authenticated. Please log in again.');
-        }
-      }
-
-      const response = await supabase.functions.invoke('generate-journal-summary', {
+      const response = await invokeWithSession('generate-journal-summary', {
         body: { periodStart, periodEnd },
       });
 
-      if (response.error) throw response.error;
-      if (response.data?.error) {
-        if (response.data.noJournals) {
+      if (response?.error) {
+        if (response.noJournals) {
           throw new Error('No journals found in this period');
         }
-        throw new Error(response.data.error);
+        throw new Error(response.error);
       }
       
-      return response.data.summary;
+      return response?.summary;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['journal-summaries'] });

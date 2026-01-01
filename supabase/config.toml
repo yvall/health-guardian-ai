@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.generate-journal-summary]
 verify_jwt = true
+
+[functions.analyze-journal-patterns]
+verify_jwt = true
