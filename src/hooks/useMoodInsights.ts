@@ -67,7 +67,13 @@ export function useAnalyzePatterns() {
   return useMutation({
     mutationFn: async () => {
       const response = await invokeWithSession('analyze-journal-patterns', {});
-      if (response?.error) throw new Error(response.error);
+      if (response?.error) {
+        // Check for "not enough data" error and show a helpful toast instead
+        if (response.message?.includes('at least 3')) {
+          throw new Error('NOT_ENOUGH_DATA');
+        }
+        throw new Error(response.error);
+      }
       return response;
     },
     onSuccess: () => {
@@ -76,7 +82,13 @@ export function useAnalyzePatterns() {
       toast.success('Insights updated!');
     },
     onError: (error: Error) => {
-      toast.error(error.message || 'Failed to analyze patterns');
+      if (error.message === 'NOT_ENOUGH_DATA') {
+        toast.info('Need at least 3 journal entries or mood records for analysis', {
+          description: 'Keep journaling to unlock AI insights!',
+        });
+      } else {
+        toast.error(error.message || 'Failed to analyze patterns');
+      }
     },
   });
 }
