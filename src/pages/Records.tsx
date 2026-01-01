@@ -268,11 +268,28 @@ const Records = () => {
                 </div>
 
                 {/* Editable Medications */}
-                {editableMeds.length > 0 && (
-                  <div className="border-t pt-3">
-                    <p className="text-sm font-medium text-foreground mb-2">
+                <div className="border-t pt-3">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-medium text-foreground">
                       Medications to Add ({editableMeds.filter(m => m.included).length}):
                     </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1 h-6 text-xs"
+                      onClick={() => setEditableMeds(prev => [...prev, {
+                        name: '',
+                        dosage: '',
+                        frequency: '',
+                        instructions: '',
+                        included: true,
+                      }])}
+                    >
+                      <Plus className="w-3 h-3" />
+                      Add
+                    </Button>
+                  </div>
+                  {editableMeds.length > 0 ? (
                     <div className="space-y-2 max-h-40 overflow-y-auto">
                       {editableMeds.map((med, i) => (
                         <div 
@@ -322,8 +339,12 @@ const Records = () => {
                         </div>
                       ))}
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <p className="text-xs text-muted-foreground text-center py-2">
+                      No medications found. Click "Add" to add manually.
+                    </p>
+                  )}
+                </div>
 
                 {/* Diagnoses */}
                 {parsedData.diagnoses && parsedData.diagnoses.length > 0 && (

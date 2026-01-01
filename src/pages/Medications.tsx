@@ -241,8 +241,23 @@ const Medications = () => {
                       <h4 className="font-semibold text-foreground">
                         Edit Medications ({editableMeds.filter(m => m.included).length})
                       </h4>
-                      <p className="text-xs text-muted-foreground">From: {parsedData.title}</p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1 h-7 text-xs"
+                        onClick={() => setEditableMeds(prev => [...prev, {
+                          name: '',
+                          dosage: '',
+                          frequency: '',
+                          instructions: '',
+                          included: true,
+                        }])}
+                      >
+                        <Plus className="w-3 h-3" />
+                        Add
+                      </Button>
                     </div>
+                    <p className="text-xs text-muted-foreground">From: {parsedData.title}</p>
                     
                     {editableMeds.length > 0 ? (
                       <div className="space-y-3 max-h-[50vh] overflow-y-auto">
