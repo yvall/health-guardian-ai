@@ -20,6 +20,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useMedications, useAddMedication, useUpdateMedication } from "@/hooks/useMedications";
 import { useMedicationReminders } from "@/hooks/useMedicationReminders";
 import { useUnacknowledgedInteractions, useAcknowledgeInteraction, useDrugInteractions } from "@/hooks/useDrugInteractions";
+import { useDocumentParser, ParsedMedicalDocument } from "@/hooks/useDocumentParser";
 import { toast } from "sonner";
 
 const Medications = () => {
@@ -27,8 +28,7 @@ const Medications = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [showUploadDialog, setShowUploadDialog] = useState(false);
   const [showManualDialog, setShowManualDialog] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [isComplete, setIsComplete] = useState(false);
+  const [parsedData, setParsedData] = useState<ParsedMedicalDocument | null>(null);
   const [activeTab, setActiveTab] = useState("medications");
   
   // Form state for manual entry
@@ -50,6 +50,7 @@ const Medications = () => {
   const addMedication = useAddMedication();
   const updateMedication = useUpdateMedication();
   const { getNotificationState, requestPermission, setupReminders } = useMedicationReminders();
+  const { parseDocument, isProcessing, error: parseError } = useDocumentParser();
   
   const notificationState = getNotificationState();
 
@@ -63,13 +64,14 @@ const Medications = () => {
     }
   };
 
-  const handleUpload = (file: File) => {
-    console.log("Uploading file:", file.name);
-    setIsProcessing(true);
-    setTimeout(() => {
-      setIsProcessing(false);
-      setIsComplete(true);
-    }, 3000);
+  const handleUpload = async (file: File) => {
+    const result = await parseDocument(file);
+    if (result) {
+      setParsedData(result);
+      toast.success("Prescription analyzed successfully!");
+    } else if (parseError) {
+      toast.error(parseError);
+    }
   };
 
   const addReminderTime = () => {
@@ -163,35 +165,118 @@ const Medications = () => {
         subtitle={`${activeMeds.length} ${t("medications.activeMedications")}`}
         showBack
         action={
-          <Dialog open={showUploadDialog} onOpenChange={setShowUploadDialog}>
+          <Dialog open={showUploadDialog} onOpenChange={(open) => {
+            setShowUploadDialog(open);
+            if (!open) setParsedData(null);
+          }}>
             <DialogTrigger asChild>
               <Button size="sm" className="gap-2">
                 <Plus className="w-4 h-4" />
                 {t("common.add")}
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>Add Medication</DialogTitle>
               </DialogHeader>
-              <PrescriptionUpload
-                onUpload={handleUpload}
-                isProcessing={isProcessing}
-                isComplete={isComplete}
-              />
-              <div className="text-center">
-                <span className="text-sm text-muted-foreground">or</span>
-              </div>
-              <Button 
-                variant="outline" 
-                className="w-full"
-                onClick={() => {
-                  setShowUploadDialog(false);
-                  setShowManualDialog(true);
-                }}
-              >
-                Add Manually
-              </Button>
+              
+              {!parsedData ? (
+                <>
+                  <PrescriptionUpload
+                    onUpload={handleUpload}
+                    isProcessing={isProcessing}
+                  />
+                  {parseError && (
+                    <p className="text-sm text-destructive text-center">{parseError}</p>
+                  )}
+                  <div className="text-center">
+                    <span className="text-sm text-muted-foreground">or</span>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    className="w-full"
+                    onClick={() => {
+                      setShowUploadDialog(false);
+                      setShowManualDialog(true);
+                    }}
+                  >
+                    Add Manually
+                  </Button>
+                </>
+              ) : (
+                <div className="space-y-4">
+                  {/* Extracted Medications Preview */}
+                  <div className="p-4 bg-muted/50 rounded-lg space-y-3">
+                    <h4 className="font-semibold text-foreground">{parsedData.title}</h4>
+                    {parsedData.description && (
+                      <p className="text-sm text-muted-foreground">{parsedData.description}</p>
+                    )}
+                    
+                    {parsedData.medications && parsedData.medications.length > 0 ? (
+                      <div>
+                        <p className="text-sm font-medium text-foreground mb-2">
+                          Medications Found ({parsedData.medications.length}):
+                        </p>
+                        <div className="space-y-2">
+                          {parsedData.medications.map((med, i) => (
+                            <div key={i} className="p-2 bg-background rounded border">
+                              <p className="font-medium text-foreground">{med.name}</p>
+                              <div className="text-sm text-muted-foreground">
+                                {med.dosage && <span>{med.dosage}</span>}
+                                {med.frequency && <span> • {med.frequency}</span>}
+                              </div>
+                              {med.instructions && (
+                                <p className="text-xs text-muted-foreground mt-1">{med.instructions}</p>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No medications found in document</p>
+                    )}
+                  </div>
+
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => setParsedData(null)}
+                    >
+                      Scan Another
+                    </Button>
+                    <Button
+                      className="flex-1"
+                      onClick={async () => {
+                        if (!parsedData.medications || parsedData.medications.length === 0) {
+                          toast.error("No medications to save");
+                          return;
+                        }
+                        
+                        try {
+                          for (const med of parsedData.medications) {
+                            await addMedication.mutateAsync({
+                              name: med.name,
+                              dosage: med.dosage || null,
+                              frequency: med.frequency || null,
+                              instructions: med.instructions || null,
+                              is_active: true,
+                            });
+                          }
+                          toast.success(`Added ${parsedData.medications.length} medication(s) to your list`);
+                          setShowUploadDialog(false);
+                          setParsedData(null);
+                        } catch (error) {
+                          toast.error("Failed to save medications");
+                        }
+                      }}
+                      disabled={addMedication.isPending || !parsedData.medications?.length}
+                    >
+                      {addMedication.isPending ? "Saving..." : `Save ${parsedData.medications?.length || 0} Medication(s)`}
+                    </Button>
+                  </div>
+                </div>
+              )}
             </DialogContent>
           </Dialog>
         }
