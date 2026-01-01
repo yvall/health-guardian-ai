@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { MedicationReminderProvider } from "@/components/providers/MedicationReminderProvider";
+import { AppointmentReminderProvider } from "@/components/providers/AppointmentReminderProvider";
 import { PredictionNotificationProvider } from "@/components/providers/PredictionNotificationProvider";
 import { RTLProvider } from "@/components/providers/RTLProvider";
 import Index from "./pages/Index";
@@ -35,26 +36,28 @@ const App = () => (
         <AuthProvider>
           <RTLProvider>
             <MedicationReminderProvider>
-              <PredictionNotificationProvider>
-                <Routes>
-                <Route path="/auth" element={<Auth />} />
-                <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
-                <Route path="/medical" element={<ProtectedRoute><Medical /></ProtectedRoute>} />
-                <Route path="/medical/records" element={<ProtectedRoute><Records /></ProtectedRoute>} />
-                <Route path="/medical/medications" element={<ProtectedRoute><Medications /></ProtectedRoute>} />
-                <Route path="/mental" element={<ProtectedRoute><MentalWellness /></ProtectedRoute>} />
-                <Route path="/mental/mood" element={<ProtectedRoute><MoodTracking /></ProtectedRoute>} />
-                <Route path="/mental/journals" element={<ProtectedRoute><Journals /></ProtectedRoute>} />
-                <Route path="/mental/journals/all" element={<ProtectedRoute><AllJournals /></ProtectedRoute>} />
-                <Route path="/mental/journals/bin" element={<ProtectedRoute><JournalRecycleBin /></ProtectedRoute>} />
-                <Route path="/appointments" element={<ProtectedRoute><Appointments /></ProtectedRoute>} />
-                <Route path="/health-overview" element={<ProtectedRoute><HealthOverview /></ProtectedRoute>} />
-                <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-                <Route path="/chat" element={<ProtectedRoute><AIChat /></ProtectedRoute>} />
-                {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                  <Route path="*" element={<NotFound />} />
-                </Routes>
-              </PredictionNotificationProvider>
+              <AppointmentReminderProvider>
+                <PredictionNotificationProvider>
+                  <Routes>
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
+                  <Route path="/medical" element={<ProtectedRoute><Medical /></ProtectedRoute>} />
+                  <Route path="/medical/records" element={<ProtectedRoute><Records /></ProtectedRoute>} />
+                  <Route path="/medical/medications" element={<ProtectedRoute><Medications /></ProtectedRoute>} />
+                  <Route path="/mental" element={<ProtectedRoute><MentalWellness /></ProtectedRoute>} />
+                  <Route path="/mental/mood" element={<ProtectedRoute><MoodTracking /></ProtectedRoute>} />
+                  <Route path="/mental/journals" element={<ProtectedRoute><Journals /></ProtectedRoute>} />
+                  <Route path="/mental/journals/all" element={<ProtectedRoute><AllJournals /></ProtectedRoute>} />
+                  <Route path="/mental/journals/bin" element={<ProtectedRoute><JournalRecycleBin /></ProtectedRoute>} />
+                  <Route path="/appointments" element={<ProtectedRoute><Appointments /></ProtectedRoute>} />
+                  <Route path="/health-overview" element={<ProtectedRoute><HealthOverview /></ProtectedRoute>} />
+                  <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+                  <Route path="/chat" element={<ProtectedRoute><AIChat /></ProtectedRoute>} />
+                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                    <Route path="*" element={<NotFound />} />
+                  </Routes>
+                </PredictionNotificationProvider>
+              </AppointmentReminderProvider>
             </MedicationReminderProvider>
           </RTLProvider>
         </AuthProvider>
