@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Heart, TrendingUp, Calendar } from "lucide-react";
+import { Heart, TrendingUp, Calendar, Edit2, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -7,21 +7,29 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useNavigate } from "react-router-dom";
-import { useMoodEntries, useTodayMood, useAddMoodEntry } from "@/hooks/useMoodEntries";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Label } from "@/components/ui/label";
+import { useMoodEntries, useTodayMood, useAddMoodEntry, useUpdateMoodEntry, useDeleteMoodEntry } from "@/hooks/useMoodEntries";
 import { toast } from "sonner";
 import { format, subDays, startOfDay, endOfDay } from "date-fns";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
 const MoodTracking = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
+  
+  // Edit/Delete state
+  const [editingEntry, setEditingEntry] = useState<any>(null);
+  const [editForm, setEditForm] = useState({ mood: "", notes: "" });
+  const [deletingEntryId, setDeletingEntryId] = useState<string | null>(null);
   
   const { data: moodEntries, isLoading } = useMoodEntries();
   const { data: todayMood } = useTodayMood();
   const addMoodEntry = useAddMoodEntry();
+  const updateMoodEntry = useUpdateMoodEntry();
+  const deleteMoodEntry = useDeleteMoodEntry();
 
   const moods = [
     { emoji: "😊", label: "Great", value: "great", score: 5, color: "#22c55e" },
@@ -56,7 +64,6 @@ const MoodTracking = () => {
         return entryDate >= dayStart && entryDate <= dayEnd;
       }) || [];
       
-      // Get the average mood score for the day, or null if no entries
       const avgScore = dayEntries.length > 0
         ? dayEntries.reduce((sum, entry) => sum + getMoodScore(entry.mood), 0) / dayEntries.length
         : null;
@@ -90,10 +97,43 @@ const MoodTracking = () => {
     }
   };
 
+  const openEditDialog = (entry: any) => {
+    setEditingEntry(entry);
+    setEditForm({
+      mood: entry.mood,
+      notes: entry.notes || "",
+    });
+  };
+
+  const handleUpdateEntry = async () => {
+    if (!editingEntry) return;
+    try {
+      await updateMoodEntry.mutateAsync({
+        id: editingEntry.id,
+        mood: editForm.mood,
+        notes: editForm.notes || null,
+      });
+      toast.success("Mood entry updated");
+      setEditingEntry(null);
+    } catch (error) {
+      toast.error("Failed to update mood entry");
+    }
+  };
+
+  const handleDeleteEntry = async () => {
+    if (!deletingEntryId) return;
+    try {
+      await deleteMoodEntry.mutateAsync(deletingEntryId);
+      toast.success("Mood entry deleted");
+      setDeletingEntryId(null);
+    } catch (error) {
+      toast.error("Failed to delete mood entry");
+    }
+  };
+
   const chartData = getChartData();
   const recentEntries = moodEntries?.slice(0, 10) || [];
 
-  // Custom tooltip for chart
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length && payload[0].value !== null) {
       const moodValue = Math.round(payload[0].value);
@@ -252,6 +292,24 @@ const MoodTracking = () => {
                         </p>
                       )}
                     </div>
+                    <div className="flex gap-1 flex-shrink-0">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => openEditDialog(entry)}
+                      >
+                        <Edit2 className="w-4 h-4 text-muted-foreground" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => setDeletingEntryId(entry.id)}
+                      >
+                        <Trash2 className="w-4 h-4 text-muted-foreground" />
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -263,6 +321,73 @@ const MoodTracking = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editingEntry} onOpenChange={() => setEditingEntry(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Mood Entry</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Mood</Label>
+              <div className="flex justify-center gap-3">
+                {moods.map((mood) => (
+                  <button
+                    key={mood.value}
+                    onClick={() => setEditForm({ ...editForm, mood: mood.value })}
+                    className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
+                      editForm.mood === mood.value
+                        ? "bg-primary/20 ring-2 ring-primary scale-110"
+                        : "hover:bg-muted"
+                    }`}
+                  >
+                    <span className="text-3xl">{mood.emoji}</span>
+                    <span className="text-xs text-muted-foreground">{mood.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Notes (optional)</Label>
+              <Textarea
+                placeholder="Add a note about how you're feeling..."
+                value={editForm.notes}
+                onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                rows={3}
+              />
+            </div>
+            <Button 
+              className="w-full" 
+              onClick={handleUpdateEntry}
+              disabled={!editForm.mood || updateMoodEntry.isPending}
+            >
+              {updateMoodEntry.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation */}
+      <AlertDialog open={!!deletingEntryId} onOpenChange={() => setDeletingEntryId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Mood Entry?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete this mood entry.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteEntry}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppLayout>
   );
 };
