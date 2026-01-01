@@ -72,7 +72,7 @@ function MoodPredictionsToggle() {
   );
 }
 
-// Push Notifications Card Component
+// Push Notifications Card Component with Master Switch
 function PushNotificationsCard() {
   const { getNotificationState, requestPermission } = usePredictionNotifications();
   const { requestPermission: requestMedPermission } = useMedicationReminders();
@@ -86,84 +86,86 @@ function PushNotificationsCard() {
     setPermissionState(supported ? permission : "unsupported");
   }, [getNotificationState]);
 
-  const setEnabled = async (key: "mood_predictions_enabled" | "medication_reminders", checked: boolean) => {
+  const masterEnabled = !!settings?.notifications_enabled && permissionState === "granted";
+
+  const handleMasterToggle = async (checked: boolean) => {
     if (checked) {
-      // Ask browser permission (if needed) BEFORE enabling in DB
+      // Request browser permission when enabling master switch
       if (permissionState !== "granted") {
-        const granted = key === "medication_reminders" ? await requestMedPermission() : await requestPermission();
+        const granted = await requestPermission();
         const { permission } = getNotificationState();
         setPermissionState(permission);
         if (!granted) return;
       }
-
-      await updateSettings.mutateAsync({
-        notifications_enabled: true,
-        [key]: true,
-      });
+      await updateSettings.mutateAsync({ notifications_enabled: true });
     } else {
-      await updateSettings.mutateAsync({
-        [key]: false,
-      });
+      await updateSettings.mutateAsync({ notifications_enabled: false });
     }
+  };
+
+  const setSubEnabled = async (key: "mood_predictions_enabled" | "medication_reminders", checked: boolean) => {
+    await updateSettings.mutateAsync({ [key]: checked });
   };
 
   if (permissionState === "unsupported") return null;
 
-  const moodChecked = !!settings?.notifications_enabled && !!settings?.mood_predictions_enabled;
-  const medsChecked = !!settings?.notifications_enabled && !!settings?.medication_reminders;
+  const moodChecked = !!settings?.mood_predictions_enabled;
+  const medsChecked = !!settings?.medication_reminders;
 
   return (
     <Card>
       <CardContent className="p-4 space-y-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-            <Bell className="w-5 h-5 text-primary" />
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+              <Bell className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <Label className="font-medium">Push Notifications</Label>
+              <p className="text-sm text-muted-foreground">Receive browser notifications</p>
+            </div>
           </div>
-          <div>
-            <Label className="font-medium">Push Notifications</Label>
-            <p className="text-sm text-muted-foreground">Receive browser notifications</p>
-          </div>
+          {permissionState === "denied" ? (
+            <div className="flex items-center gap-1 text-sm text-amber-600 dark:text-amber-500">
+              <AlertCircle className="w-4 h-4" />
+              <span>Blocked</span>
+            </div>
+          ) : (
+            <Switch
+              checked={masterEnabled}
+              onCheckedChange={handleMasterToggle}
+              disabled={updateSettings.isPending}
+            />
+          )}
         </div>
 
-        <div className="ml-[52px] space-y-3">
-          <div className="flex items-center justify-between py-2 border-t border-border/50">
-            <div className="flex-1">
-              <p className="text-sm font-medium">Mood Predictions</p>
-              <p className="text-xs text-muted-foreground">AI mood forecast alerts</p>
-            </div>
-            {permissionState === "denied" ? (
-              <div className="flex items-center gap-1 text-sm text-amber-600 dark:text-amber-500">
-                <AlertCircle className="w-4 h-4" />
-                <span>Blocked</span>
+        {masterEnabled && (
+          <div className="ml-[52px] space-y-3">
+            <div className="flex items-center justify-between py-2 border-t border-border/50">
+              <div className="flex-1">
+                <p className="text-sm font-medium">Mood Predictions</p>
+                <p className="text-xs text-muted-foreground">AI mood forecast alerts</p>
               </div>
-            ) : (
               <Switch
                 checked={moodChecked}
-                onCheckedChange={(checked) => setEnabled("mood_predictions_enabled", checked)}
+                onCheckedChange={(checked) => setSubEnabled("mood_predictions_enabled", checked)}
                 disabled={updateSettings.isPending}
               />
-            )}
-          </div>
-
-          <div className="flex items-center justify-between py-2 border-t border-border/50">
-            <div className="flex-1">
-              <p className="text-sm font-medium">Medication Reminders</p>
-              <p className="text-xs text-muted-foreground">Daily medication alerts</p>
             </div>
-            {permissionState === "denied" ? (
-              <div className="flex items-center gap-1 text-sm text-amber-600 dark:text-amber-500">
-                <AlertCircle className="w-4 h-4" />
-                <span>Blocked</span>
+
+            <div className="flex items-center justify-between py-2 border-t border-border/50">
+              <div className="flex-1">
+                <p className="text-sm font-medium">Medication Reminders</p>
+                <p className="text-xs text-muted-foreground">Daily medication alerts</p>
               </div>
-            ) : (
               <Switch
                 checked={medsChecked}
-                onCheckedChange={(checked) => setEnabled("medication_reminders", checked)}
+                onCheckedChange={(checked) => setSubEnabled("medication_reminders", checked)}
                 disabled={updateSettings.isPending}
               />
-            )}
+            </div>
           </div>
-        </div>
+        )}
 
         {permissionState === "denied" && (
           <p className="text-xs text-muted-foreground ml-[52px]">
@@ -181,7 +183,6 @@ const Settings = () => {
   const [showQRDialog, setShowQRDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddAllergyDialog, setShowAddAllergyDialog] = useState(false);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [language, setLanguage] = useState(i18n.language || "en");
   
   // Sync language changes with i18n
@@ -457,10 +458,14 @@ END:VCARD`;
 
       <div className="px-4 py-4">
         <Tabs defaultValue="general" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-muted/50">
+          <TabsList className="grid w-full grid-cols-4 bg-muted/50">
             <TabsTrigger value="general" className="gap-1 text-xs sm:text-sm">
               <SettingsIcon className="w-4 h-4 hidden sm:block" />
               General
+            </TabsTrigger>
+            <TabsTrigger value="mental" className="gap-1 text-xs sm:text-sm">
+              <Sparkles className="w-4 h-4 hidden sm:block" />
+              Mental
             </TabsTrigger>
             <TabsTrigger value="profiles" className="gap-1 text-xs sm:text-sm">
               <Users className="w-4 h-4 hidden sm:block" />
@@ -505,30 +510,6 @@ END:VCARD`;
                 </div>
               </CardContent>
             </Card>
-
-            {/* Notifications */}
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                      <Bell className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <Label className="font-medium">Notifications</Label>
-                      <p className="text-sm text-muted-foreground">Medication reminders</p>
-                    </div>
-                  </div>
-                  <Switch
-                    checked={notificationsEnabled}
-                    onCheckedChange={setNotificationsEnabled}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Mood Predictions */}
-            <MoodPredictionsToggle />
 
             {/* Push Notifications */}
             <PushNotificationsCard />
@@ -594,6 +575,11 @@ END:VCARD`;
                 Log Out
               </Button>
             </div>
+          </TabsContent>
+
+          {/* Mental Wellness Tab */}
+          <TabsContent value="mental" className="mt-4 space-y-4">
+            <MoodPredictionsToggle />
           </TabsContent>
 
           {/* Profiles Tab */}
