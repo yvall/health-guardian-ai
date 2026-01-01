@@ -37,6 +37,7 @@ import { useActiveMedications } from "@/hooks/useMedications";
 import { useAuth } from "@/hooks/useAuth";
 import { useMoodPredictionsEnabled, useUpdateMoodPredictionsEnabled } from "@/hooks/useMoodInsights";
 import { usePredictionNotifications } from "@/hooks/usePredictionNotifications";
+import { useMedicationReminders } from "@/hooks/useMedicationReminders";
 import { toast } from "sonner";
 
 // Mood Predictions Toggle Component
@@ -73,20 +74,57 @@ function MoodPredictionsToggle() {
 // Push Notifications Card Component
 function PushNotificationsCard() {
   const { getNotificationState, requestPermission } = usePredictionNotifications();
+  const { 
+    getNotificationState: getMedNotificationState, 
+    requestPermission: requestMedPermission 
+  } = useMedicationReminders();
+  
   const [permissionState, setPermissionState] = useState<NotificationPermission | "unsupported">("default");
+  const [moodPredictionsEnabled, setMoodPredictionsEnabled] = useState(false);
+  const [medicationRemindersEnabled, setMedicationRemindersEnabled] = useState(false);
 
   useEffect(() => {
     const { supported, permission } = getNotificationState();
     setPermissionState(supported ? permission : "unsupported");
+    
+    // If permission is granted, set both switches to on
+    if (permission === "granted") {
+      setMoodPredictionsEnabled(true);
+      setMedicationRemindersEnabled(true);
+    }
   }, [getNotificationState]);
 
-  const handleRequestPermission = async () => {
-    const granted = await requestPermission();
-    if (granted) {
-      setPermissionState("granted");
+  const handleMoodPredictionsToggle = async (checked: boolean) => {
+    if (checked) {
+      // Request permission when enabling
+      if (permissionState !== "granted") {
+        const granted = await requestPermission();
+        if (granted) {
+          setPermissionState("granted");
+          setMoodPredictionsEnabled(true);
+        }
+      } else {
+        setMoodPredictionsEnabled(true);
+      }
     } else {
-      const { permission } = getNotificationState();
-      setPermissionState(permission);
+      setMoodPredictionsEnabled(false);
+    }
+  };
+
+  const handleMedicationRemindersToggle = async (checked: boolean) => {
+    if (checked) {
+      // Request permission when enabling
+      if (permissionState !== "granted") {
+        const granted = await requestMedPermission();
+        if (granted) {
+          setPermissionState("granted");
+          setMedicationRemindersEnabled(true);
+        }
+      } else {
+        setMedicationRemindersEnabled(true);
+      }
+    } else {
+      setMedicationRemindersEnabled(false);
     }
   };
 
@@ -107,29 +145,42 @@ function PushNotificationsCard() {
           </div>
         </div>
 
-        <div className="ml-[52px] space-y-2">
+        <div className="ml-[52px] space-y-3">
           {/* Mood Predictions Notification */}
           <div className="flex items-center justify-between py-2 border-t border-border/50">
-            <div>
+            <div className="flex-1">
               <p className="text-sm font-medium">Mood Predictions</p>
               <p className="text-xs text-muted-foreground">AI mood forecasts notifications</p>
             </div>
-            {permissionState === "granted" ? (
-              <div className="flex items-center gap-1 text-sm text-green-600 dark:text-green-500">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-                <span>Enabled</span>
-              </div>
-            ) : permissionState === "denied" ? (
+            {permissionState === "denied" ? (
               <div className="flex items-center gap-1 text-sm text-amber-600 dark:text-amber-500">
                 <AlertCircle className="w-4 h-4" />
                 <span>Blocked</span>
               </div>
             ) : (
-              <Button size="sm" variant="outline" onClick={handleRequestPermission}>
-                Enable
-              </Button>
+              <Switch
+                checked={moodPredictionsEnabled}
+                onCheckedChange={handleMoodPredictionsToggle}
+              />
+            )}
+          </div>
+
+          {/* Medication Reminders Notification */}
+          <div className="flex items-center justify-between py-2 border-t border-border/50">
+            <div className="flex-1">
+              <p className="text-sm font-medium">Medication Reminders</p>
+              <p className="text-xs text-muted-foreground">Daily medication alerts</p>
+            </div>
+            {permissionState === "denied" ? (
+              <div className="flex items-center gap-1 text-sm text-amber-600 dark:text-amber-500">
+                <AlertCircle className="w-4 h-4" />
+                <span>Blocked</span>
+              </div>
+            ) : (
+              <Switch
+                checked={medicationRemindersEnabled}
+                onCheckedChange={handleMedicationRemindersToggle}
+              />
             )}
           </div>
         </div>
