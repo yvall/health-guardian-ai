@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { useTodayMood, useAddMoodEntry } from "@/hooks/useMoodEntries";
 import { toast } from "sonner";
-import { JournalSummarySettings } from "@/components/journals/JournalSummarySettings";
+import { MentalWellnessSettings } from "@/components/mental/MentalWellnessSettings";
 import { JournalSummariesList } from "@/components/journals/JournalSummariesList";
 import { useSummaryDueCheck } from "@/hooks/useJournalSummaries";
 import { MoodPredictionBanner } from "@/components/journals/MoodPredictionBanner";
@@ -84,7 +84,7 @@ const MentalWellness = () => {
       <PageHeader
         title={t("mental.title")}
         subtitle={t("mental.subtitle")}
-        action={<JournalSummarySettings />}
+        action={<MentalWellnessSettings />}
       />
 
       <div className="px-4 py-6 space-y-6">

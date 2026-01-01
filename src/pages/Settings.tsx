@@ -75,7 +75,6 @@ function MoodPredictionsToggle() {
 // Push Notifications Card Component with Master Switch
 function PushNotificationsCard() {
   const { getNotificationState, requestPermission } = usePredictionNotifications();
-  const { requestPermission: requestMedPermission } = useMedicationReminders();
   const { data: settings } = useUserSettings();
   const updateSettings = useUpdateUserSettings();
 
@@ -86,30 +85,30 @@ function PushNotificationsCard() {
     setPermissionState(supported ? permission : "unsupported");
   }, [getNotificationState]);
 
-  const masterEnabled = !!settings?.notifications_enabled && permissionState === "granted";
+  // Option 2: masterEnabled is based on DB preference, independent of browser permission
+  const masterEnabled = !!settings?.notifications_enabled;
 
   const handleMasterToggle = async (checked: boolean) => {
     if (checked) {
-      // Request browser permission when enabling master switch
-      if (permissionState !== "granted") {
-        const granted = await requestPermission();
+      // Request browser permission when enabling master switch (if not already granted/denied)
+      if (permissionState === "default") {
+        await requestPermission();
         const { permission } = getNotificationState();
         setPermissionState(permission);
-        if (!granted) return;
       }
+      // Always save to DB regardless of browser permission result (Option 2)
       await updateSettings.mutateAsync({ notifications_enabled: true });
     } else {
       await updateSettings.mutateAsync({ notifications_enabled: false });
     }
   };
 
-  const setSubEnabled = async (key: "mood_predictions_enabled" | "medication_reminders", checked: boolean) => {
+  const setSubEnabled = async (key: "medication_reminders", checked: boolean) => {
     await updateSettings.mutateAsync({ [key]: checked });
   };
 
   if (permissionState === "unsupported") return null;
 
-  const moodChecked = !!settings?.mood_predictions_enabled;
   const medsChecked = !!settings?.medication_reminders;
 
   return (
@@ -125,34 +124,16 @@ function PushNotificationsCard() {
               <p className="text-sm text-muted-foreground">Receive browser notifications</p>
             </div>
           </div>
-          {permissionState === "denied" ? (
-            <div className="flex items-center gap-1 text-sm text-amber-600 dark:text-amber-500">
-              <AlertCircle className="w-4 h-4" />
-              <span>Blocked</span>
-            </div>
-          ) : (
-            <Switch
-              checked={masterEnabled}
-              onCheckedChange={handleMasterToggle}
-              disabled={updateSettings.isPending}
-            />
-          )}
+          <Switch
+            checked={masterEnabled}
+            onCheckedChange={handleMasterToggle}
+            disabled={updateSettings.isPending}
+          />
         </div>
 
+        {/* Sub-settings always visible when master is on */}
         {masterEnabled && (
           <div className="ml-[52px] space-y-3">
-            <div className="flex items-center justify-between py-2 border-t border-border/50">
-              <div className="flex-1">
-                <p className="text-sm font-medium">Mood Predictions</p>
-                <p className="text-xs text-muted-foreground">AI mood forecast alerts</p>
-              </div>
-              <Switch
-                checked={moodChecked}
-                onCheckedChange={(checked) => setSubEnabled("mood_predictions_enabled", checked)}
-                disabled={updateSettings.isPending}
-              />
-            </div>
-
             <div className="flex items-center justify-between py-2 border-t border-border/50">
               <div className="flex-1">
                 <p className="text-sm font-medium">Medication Reminders</p>
@@ -167,10 +148,22 @@ function PushNotificationsCard() {
           </div>
         )}
 
+        {/* Unblock instructions when browser has blocked notifications */}
         {permissionState === "denied" && (
-          <p className="text-xs text-muted-foreground ml-[52px]">
-            Notifications are blocked by your browser. Please enable them in browser site settings.
-          </p>
+          <div className="ml-[52px] p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-500 mt-0.5 shrink-0" />
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-amber-700 dark:text-amber-400">
+                  Notifications blocked by browser
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  To enable notifications, click the lock/info icon in your browser's address bar, 
+                  find "Notifications" and change it to "Allow", then refresh the page.
+                </p>
+              </div>
+            </div>
+          </div>
         )}
       </CardContent>
     </Card>
