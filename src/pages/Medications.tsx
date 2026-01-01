@@ -29,6 +29,13 @@ const Medications = () => {
   const [showUploadDialog, setShowUploadDialog] = useState(false);
   const [showManualDialog, setShowManualDialog] = useState(false);
   const [parsedData, setParsedData] = useState<ParsedMedicalDocument | null>(null);
+  const [editableMeds, setEditableMeds] = useState<Array<{
+    name: string;
+    dosage: string;
+    frequency: string;
+    instructions: string;
+    included: boolean;
+  }>>([]);
   const [activeTab, setActiveTab] = useState("medications");
   
   // Form state for manual entry
@@ -68,10 +75,30 @@ const Medications = () => {
     const result = await parseDocument(file);
     if (result) {
       setParsedData(result);
+      // Initialize editable medications from parsed data
+      setEditableMeds(
+        (result.medications || []).map(med => ({
+          name: med.name || '',
+          dosage: med.dosage || '',
+          frequency: med.frequency || '',
+          instructions: med.instructions || '',
+          included: true,
+        }))
+      );
       toast.success("Prescription analyzed successfully!");
     } else if (parseError) {
       toast.error(parseError);
     }
+  };
+
+  const updateEditableMed = (index: number, field: string, value: string | boolean) => {
+    setEditableMeds(prev => prev.map((med, i) => 
+      i === index ? { ...med, [field]: value } : med
+    ));
+  };
+
+  const removeEditableMed = (index: number) => {
+    setEditableMeds(prev => prev.filter((_, i) => i !== index));
   };
 
   const addReminderTime = () => {
@@ -167,7 +194,10 @@ const Medications = () => {
         action={
           <Dialog open={showUploadDialog} onOpenChange={(open) => {
             setShowUploadDialog(open);
-            if (!open) setParsedData(null);
+            if (!open) {
+              setParsedData(null);
+              setEditableMeds([]);
+            }
           }}>
             <DialogTrigger asChild>
               <Button size="sm" className="gap-2">
@@ -205,35 +235,77 @@ const Medications = () => {
                 </>
               ) : (
                 <div className="space-y-4">
-                  {/* Extracted Medications Preview */}
-                  <div className="p-4 bg-muted/50 rounded-lg space-y-3">
-                    <h4 className="font-semibold text-foreground">{parsedData.title}</h4>
-                    {parsedData.description && (
-                      <p className="text-sm text-muted-foreground">{parsedData.description}</p>
-                    )}
+                  {/* Editable Medications */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-semibold text-foreground">
+                        Edit Medications ({editableMeds.filter(m => m.included).length})
+                      </h4>
+                      <p className="text-xs text-muted-foreground">From: {parsedData.title}</p>
+                    </div>
                     
-                    {parsedData.medications && parsedData.medications.length > 0 ? (
-                      <div>
-                        <p className="text-sm font-medium text-foreground mb-2">
-                          Medications Found ({parsedData.medications.length}):
-                        </p>
-                        <div className="space-y-2">
-                          {parsedData.medications.map((med, i) => (
-                            <div key={i} className="p-2 bg-background rounded border">
-                              <p className="font-medium text-foreground">{med.name}</p>
-                              <div className="text-sm text-muted-foreground">
-                                {med.dosage && <span>{med.dosage}</span>}
-                                {med.frequency && <span> • {med.frequency}</span>}
+                    {editableMeds.length > 0 ? (
+                      <div className="space-y-3 max-h-[50vh] overflow-y-auto">
+                        {editableMeds.map((med, i) => (
+                          <div 
+                            key={i} 
+                            className={`p-3 rounded-lg border space-y-2 ${
+                              med.included ? 'bg-background' : 'bg-muted/30 opacity-60'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 flex-1">
+                                <Switch
+                                  checked={med.included}
+                                  onCheckedChange={(checked) => updateEditableMed(i, 'included', checked)}
+                                />
+                                <Input
+                                  value={med.name}
+                                  onChange={(e) => updateEditableMed(i, 'name', e.target.value)}
+                                  placeholder="Medication name"
+                                  className="font-medium"
+                                  disabled={!med.included}
+                                />
                               </div>
-                              {med.instructions && (
-                                <p className="text-xs text-muted-foreground mt-1">{med.instructions}</p>
-                              )}
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                onClick={() => removeEditableMed(i)}
+                              >
+                                <X className="w-4 h-4" />
+                              </Button>
                             </div>
-                          ))}
-                        </div>
+                            
+                            {med.included && (
+                              <div className="grid grid-cols-2 gap-2">
+                                <Input
+                                  value={med.dosage}
+                                  onChange={(e) => updateEditableMed(i, 'dosage', e.target.value)}
+                                  placeholder="Dosage (e.g., 10mg)"
+                                  className="text-sm"
+                                />
+                                <Input
+                                  value={med.frequency}
+                                  onChange={(e) => updateEditableMed(i, 'frequency', e.target.value)}
+                                  placeholder="Frequency"
+                                  className="text-sm"
+                                />
+                                <Input
+                                  value={med.instructions}
+                                  onChange={(e) => updateEditableMed(i, 'instructions', e.target.value)}
+                                  placeholder="Instructions"
+                                  className="text-sm col-span-2"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        ))}
                       </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground">No medications found in document</p>
+                      <p className="text-sm text-muted-foreground text-center py-4">
+                        No medications found in document
+                      </p>
                     )}
                   </div>
 
@@ -241,20 +313,24 @@ const Medications = () => {
                     <Button
                       variant="outline"
                       className="flex-1"
-                      onClick={() => setParsedData(null)}
+                      onClick={() => {
+                        setParsedData(null);
+                        setEditableMeds([]);
+                      }}
                     >
                       Scan Another
                     </Button>
                     <Button
                       className="flex-1"
                       onClick={async () => {
-                        if (!parsedData.medications || parsedData.medications.length === 0) {
+                        const medsToSave = editableMeds.filter(m => m.included && m.name.trim());
+                        if (medsToSave.length === 0) {
                           toast.error("No medications to save");
                           return;
                         }
                         
                         try {
-                          for (const med of parsedData.medications) {
+                          for (const med of medsToSave) {
                             await addMedication.mutateAsync({
                               name: med.name,
                               dosage: med.dosage || null,
@@ -263,16 +339,17 @@ const Medications = () => {
                               is_active: true,
                             });
                           }
-                          toast.success(`Added ${parsedData.medications.length} medication(s) to your list`);
+                          toast.success(`Added ${medsToSave.length} medication(s) to your list`);
                           setShowUploadDialog(false);
                           setParsedData(null);
+                          setEditableMeds([]);
                         } catch (error) {
                           toast.error("Failed to save medications");
                         }
                       }}
-                      disabled={addMedication.isPending || !parsedData.medications?.length}
+                      disabled={addMedication.isPending || editableMeds.filter(m => m.included && m.name.trim()).length === 0}
                     >
-                      {addMedication.isPending ? "Saving..." : `Save ${parsedData.medications?.length || 0} Medication(s)`}
+                      {addMedication.isPending ? "Saving..." : `Save ${editableMeds.filter(m => m.included && m.name.trim()).length} Medication(s)`}
                     </Button>
                   </div>
                 </div>

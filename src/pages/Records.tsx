@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles } from "lucide-react";
+import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
 import { useMedicalRecords, useAddMedicalRecord, useUpdateMedicalRecord, useDeleteMedicalRecord } from "@/hooks/useMedicalRecords";
 import { useDocumentParser, ParsedMedicalDocument } from "@/hooks/useDocumentParser";
@@ -35,6 +36,23 @@ const Records = () => {
   const { parseDocument, isProcessing: isParsingDocument, error: parseError } = useDocumentParser();
   const addMedication = useAddMedication();
   const [parsedData, setParsedData] = useState<ParsedMedicalDocument | null>(null);
+  const [editableMeds, setEditableMeds] = useState<Array<{
+    name: string;
+    dosage: string;
+    frequency: string;
+    instructions: string;
+    included: boolean;
+  }>>([]);
+
+  const updateEditableMed = (index: number, field: string, value: string | boolean) => {
+    setEditableMeds(prev => prev.map((med, i) => 
+      i === index ? { ...med, [field]: value } : med
+    ));
+  };
+
+  const removeEditableMed = (index: number) => {
+    setEditableMeds(prev => prev.filter((_, i) => i !== index));
+  };
 
   const [newRecord, setNewRecord] = useState({
     title: "",
@@ -176,7 +194,10 @@ const Records = () => {
       {/* Upload Dialog */}
       <Dialog open={showUploadDialog} onOpenChange={(open) => {
         setShowUploadDialog(open);
-        if (!open) setParsedData(null);
+        if (!open) {
+          setParsedData(null);
+          setEditableMeds([]);
+        }
       }}>
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
@@ -193,6 +214,16 @@ const Records = () => {
                   const result = await parseDocument(file);
                   if (result) {
                     setParsedData(result);
+                    // Initialize editable medications from parsed data
+                    setEditableMeds(
+                      (result.medications || []).map(med => ({
+                        name: med.name || '',
+                        dosage: med.dosage || '',
+                        frequency: med.frequency || '',
+                        instructions: med.instructions || '',
+                        included: true,
+                      }))
+                    );
                     toast.success("Document analyzed successfully!");
                   } else if (parseError) {
                     toast.error(parseError);
@@ -236,15 +267,59 @@ const Records = () => {
                   )}
                 </div>
 
-                {/* Medications */}
-                {parsedData.medications && parsedData.medications.length > 0 && (
-                  <div>
-                    <p className="text-sm font-medium text-foreground mb-1">Medications Found:</p>
-                    <div className="space-y-1">
-                      {parsedData.medications.map((med, i) => (
-                        <Badge key={i} variant="secondary" className="mr-1">
-                          {med.name} {med.dosage && `- ${med.dosage}`}
-                        </Badge>
+                {/* Editable Medications */}
+                {editableMeds.length > 0 && (
+                  <div className="border-t pt-3">
+                    <p className="text-sm font-medium text-foreground mb-2">
+                      Medications to Add ({editableMeds.filter(m => m.included).length}):
+                    </p>
+                    <div className="space-y-2 max-h-40 overflow-y-auto">
+                      {editableMeds.map((med, i) => (
+                        <div 
+                          key={i} 
+                          className={`p-2 rounded border space-y-2 ${
+                            med.included ? 'bg-background' : 'bg-muted/30 opacity-60'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={med.included}
+                              onCheckedChange={(checked) => updateEditableMed(i, 'included', checked)}
+                            />
+                            <Input
+                              value={med.name}
+                              onChange={(e) => updateEditableMed(i, 'name', e.target.value)}
+                              placeholder="Medication name"
+                              className="h-8 text-sm font-medium"
+                              disabled={!med.included}
+                            />
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6 text-muted-foreground hover:text-destructive flex-shrink-0"
+                              onClick={() => removeEditableMed(i)}
+                            >
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </div>
+                          
+                          {med.included && (
+                            <div className="grid grid-cols-2 gap-1 pl-10">
+                              <Input
+                                value={med.dosage}
+                                onChange={(e) => updateEditableMed(i, 'dosage', e.target.value)}
+                                placeholder="Dosage"
+                                className="h-7 text-xs"
+                              />
+                              <Input
+                                value={med.frequency}
+                                onChange={(e) => updateEditableMed(i, 'frequency', e.target.value)}
+                                placeholder="Frequency"
+                                className="h-7 text-xs"
+                              />
+                            </div>
+                          )}
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -284,7 +359,10 @@ const Records = () => {
                 <Button
                   variant="outline"
                   className="flex-1"
-                  onClick={() => setParsedData(null)}
+                  onClick={() => {
+                    setParsedData(null);
+                    setEditableMeds([]);
+                  }}
                 >
                   Scan Another
                 </Button>
@@ -304,9 +382,10 @@ const Records = () => {
                         extracted_data: parsedData as any,
                       });
 
-                      // Add extracted medications if any
-                      if (parsedData.medications && parsedData.medications.length > 0) {
-                        for (const med of parsedData.medications) {
+                      // Add included medications
+                      const medsToSave = editableMeds.filter(m => m.included && m.name.trim());
+                      if (medsToSave.length > 0) {
+                        for (const med of medsToSave) {
                           await addMedication.mutateAsync({
                             name: med.name,
                             dosage: med.dosage || null,
@@ -315,12 +394,13 @@ const Records = () => {
                             is_active: true,
                           });
                         }
-                        toast.success(`Added ${parsedData.medications.length} medication(s) to your list`);
+                        toast.success(`Added ${medsToSave.length} medication(s) to your list`);
                       }
 
                       toast.success("Record saved successfully");
                       setShowUploadDialog(false);
                       setParsedData(null);
+                      setEditableMeds([]);
                     } catch (error) {
                       toast.error("Failed to save record");
                     }
