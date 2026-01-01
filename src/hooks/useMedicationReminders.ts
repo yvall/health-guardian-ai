@@ -1,5 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useActiveMedications } from './useMedications';
+import { useUserSettings } from './useUserSettings';
 import { toast } from 'sonner';
 
 interface NotificationState {
@@ -7,8 +8,17 @@ interface NotificationState {
   supported: boolean;
 }
 
+function isEmbeddedPreview() {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
 export function useMedicationReminders() {
   const { data: medications } = useActiveMedications();
+  const { data: settings } = useUserSettings();
   const notificationTimersRef = useRef<Map<string, NodeJS.Timeout>>(new Map());
   const lastNotifiedRef = useRef<Map<string, string>>(new Map());
 
@@ -20,9 +30,15 @@ export function useMedicationReminders() {
 
   const requestPermission = useCallback(async (): Promise<boolean> => {
     const { supported } = getNotificationState();
-    
+
     if (!supported) {
       toast.error("Notifications are not supported in this browser");
+      return false;
+    }
+
+    // Browsers often block permission prompts inside embedded iframes (like the Lovable preview)
+    if (isEmbeddedPreview()) {
+      toast.info("To enable notifications, open the app in a new tab (preview iframes may block the permission prompt).");
       return false;
     }
 
@@ -43,8 +59,9 @@ export function useMedicationReminders() {
 
   const showNotification = useCallback((medName: string, dosage: string, time: string) => {
     const { permission } = getNotificationState();
-    
+
     if (permission !== 'granted') return;
+    if (settings?.medication_reminders === false) return;
 
     // Prevent duplicate notifications for the same med at the same time
     const notificationKey = `${medName}-${time}`;
@@ -70,7 +87,7 @@ export function useMedicationReminders() {
     toast.info(`Time to take ${medName}${dosage ? ` (${dosage})` : ''}`, {
       duration: 10000,
     });
-  }, [getNotificationState]);
+  }, [getNotificationState, settings?.medication_reminders]);
 
   const scheduleReminder = useCallback((
     medId: string,
@@ -109,6 +126,7 @@ export function useMedicationReminders() {
   const setupReminders = useCallback(() => {
     const { permission } = getNotificationState();
     if (permission !== 'granted') return;
+    if (settings?.medication_reminders === false) return;
 
     // Clear all existing timers
     notificationTimersRef.current.forEach((timer) => clearTimeout(timer));
@@ -126,15 +144,15 @@ export function useMedicationReminders() {
         scheduleReminder(med.id, med.name, med.dosage || '', time);
       });
     });
-  }, [medications, getNotificationState, scheduleReminder]);
+  }, [medications, getNotificationState, scheduleReminder, settings?.medication_reminders]);
 
   // Check for medications that should have been notified already today
   const checkMissedReminders = useCallback(() => {
     const { permission } = getNotificationState();
     if (permission !== 'granted') return;
+    if (settings?.medication_reminders === false) return;
 
     const now = new Date();
-    const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
     medications?.forEach((med) => {
       if (!med.reminder_enabled || !med.reminder_times) return;
@@ -148,16 +166,16 @@ export function useMedicationReminders() {
         const [hours, minutes] = time.split(':').map(Number);
         const reminderDate = new Date();
         reminderDate.setHours(hours, minutes, 0, 0);
-        
+
         const diffMs = now.getTime() - reminderDate.getTime();
         const diffMinutes = diffMs / (1000 * 60);
-        
+
         if (diffMinutes >= 0 && diffMinutes <= 5) {
           showNotification(med.name, med.dosage || '', time);
         }
       });
     });
-  }, [medications, getNotificationState, showNotification]);
+  }, [medications, getNotificationState, showNotification, settings?.medication_reminders]);
 
   // Set up reminders when medications change
   useEffect(() => {
