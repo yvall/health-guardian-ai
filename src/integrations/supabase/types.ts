@@ -613,6 +613,9 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          birth_location: string | null
+          birth_time: string | null
+          birth_timezone: string | null
           blood_type: string | null
           created_at: string
           date_of_birth: string | null
@@ -629,6 +632,9 @@ export type Database = {
         }
         Insert: {
           avatar_url?: string | null
+          birth_location?: string | null
+          birth_time?: string | null
+          birth_timezone?: string | null
           blood_type?: string | null
           created_at?: string
           date_of_birth?: string | null
@@ -645,6 +651,9 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          birth_location?: string | null
+          birth_time?: string | null
+          birth_timezone?: string | null
           blood_type?: string | null
           created_at?: string
           date_of_birth?: string | null
@@ -658,6 +667,48 @@ export type Database = {
           updated_at?: string
           user_id?: string
           weight?: number | null
+        }
+        Relationships: []
+      }
+      user_hd_profiles: {
+        Row: {
+          authority: string | null
+          calculated_at: string | null
+          created_at: string | null
+          definition: string | null
+          hd_type: string
+          id: string
+          profile: string | null
+          raw_chart: Json | null
+          strategy: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          authority?: string | null
+          calculated_at?: string | null
+          created_at?: string | null
+          definition?: string | null
+          hd_type: string
+          id?: string
+          profile?: string | null
+          raw_chart?: Json | null
+          strategy?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          authority?: string | null
+          calculated_at?: string | null
+          created_at?: string | null
+          definition?: string | null
+          hd_type?: string
+          id?: string
+          profile?: string | null
+          raw_chart?: Json | null
+          strategy?: string | null
+          updated_at?: string | null
+          user_id?: string
         }
         Relationships: []
       }

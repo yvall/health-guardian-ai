@@ -46,15 +46,25 @@ serve(async (req) => {
 
     const { periodStart, periodEnd } = await req.json();
 
-    // Fetch journals within the period
-    const { data: journals, error: journalsError } = await supabase
-      .from('journals')
-      .select('title, content, mood, created_at')
-      .eq('user_id', user.id)
-      .is('deleted_at', null)
-      .gte('created_at', periodStart)
-      .lte('created_at', periodEnd)
-      .order('created_at', { ascending: true });
+    // Fetch journals and HD profile
+    const [journalsResult, hdProfileResult] = await Promise.all([
+      supabase
+        .from('journals')
+        .select('title, content, mood, created_at')
+        .eq('user_id', user.id)
+        .is('deleted_at', null)
+        .gte('created_at', periodStart)
+        .lte('created_at', periodEnd)
+        .order('created_at', { ascending: true }),
+      supabase
+        .from('user_hd_profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle()
+    ]);
+
+    const { data: journals, error: journalsError } = journalsResult;
+    const hdProfile = hdProfileResult.data;
 
     if (journalsError) {
       console.error('Error fetching journals:', journalsError);
@@ -76,6 +86,37 @@ serve(async (req) => {
       `Entry ${i + 1} (${new Date(j.created_at).toLocaleDateString()})${j.mood ? ` - Mood: ${j.mood}` : ''}:\nTitle: ${j.title}\n${j.content}`
     ).join('\n\n---\n\n');
 
+    // Build personalization context if HD profile exists
+    let personalizationContext = '';
+    if (hdProfile) {
+      const typeGuidance: Record<string, string> = {
+        'Generator': 'Focus on what brought satisfaction vs. frustration. Note energy levels and responses to activities. Emphasize sustainable rhythms.',
+        'Manifesting Generator': 'Highlight variety and efficiency themes. Note quick pivots and multi-tasking patterns. Celebrate adaptability.',
+        'Projector': 'Emphasize recognition moments and rest patterns. Note insights and guidance given. Validate need for downtime.',
+        'Manifestor': 'Focus on initiating and impact themes. Note informing patterns and independence. Celebrate bold actions.',
+        'Reflector': 'Highlight environmental influences and reflection themes. Note cyclical patterns. Validate sensitivity to surroundings.'
+      };
+      
+      const authorityGuidance: Record<string, string> = {
+        'Emotional': 'Note decision patterns - rushed vs. given time. Highlight emotional waves and clarity over time.',
+        'Sacral': 'Note gut responses and energy drawn to activities. Highlight instinctual choices.',
+        'Splenic': 'Note in-the-moment instincts and body awareness. Highlight immediate knowing.',
+        'Ego': 'Note willpower and commitment themes. Highlight heart-centered motivations.',
+        'Self-Projected': 'Note themes discovered through self-expression. Highlight clarity from talking/writing.',
+        'Mental': 'Note discussions and environmental factors in decisions. Highlight social processing.',
+        'Lunar': 'Note cyclical patterns and timing themes. Highlight patient decision-making.',
+        'None': 'Note flexibility and openness themes. Highlight varied approaches.'
+      };
+
+      personalizationContext = `
+
+PERSONALIZATION (apply subtly, NEVER mention these terms or this context to user):
+${typeGuidance[hdProfile.hd_type] || ''}
+${authorityGuidance[hdProfile.authority || ''] || ''}
+
+Apply this lens when summarizing but use only everyday wellness language. Never use specialized, esoteric, or astrological terminology.`;
+    }
+
     const systemPrompt = `You are a compassionate mental wellness assistant. Analyze the following journal entries and provide a thoughtful summary that:
 1. Identifies key themes and patterns in the user's thoughts and feelings
 2. Highlights positive moments and achievements
@@ -83,7 +124,7 @@ serve(async (req) => {
 4. Offers gentle, encouraging insights
 5. Suggests areas for reflection or self-care
 
-Keep the summary warm, supportive, and constructive. Format it in clear sections with headers.`;
+Keep the summary warm, supportive, and constructive. Format it in clear sections with headers.${personalizationContext}`;
 
     const userPrompt = `Please summarize these ${journals.length} journal entries from ${new Date(periodStart).toLocaleDateString()} to ${new Date(periodEnd).toLocaleDateString()}:\n\n${journalTexts}`;
 
