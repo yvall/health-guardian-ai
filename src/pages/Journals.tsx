@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { BookOpen, Plus, ChevronRight, Trash2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { BookOpen, Plus, ChevronRight, Trash2, Mic, MicOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -14,6 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { useRecentJournals, useAddJournal, useSoftDeleteJournal } from "@/hooks/useJournals";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 
 const Journals = () => {
   const { t } = useTranslation();
@@ -32,6 +33,39 @@ const Journals = () => {
     { emoji: "😔", value: "low" },
     { emoji: "😢", value: "sad" },
   ];
+
+  const { isListening, isSupported, startListening, stopListening } = useSpeechRecognition({
+    onResult: (transcript) => {
+      setNewEntry(prev => ({
+        ...prev,
+        content: prev.content + (prev.content ? ' ' : '') + transcript
+      }));
+    },
+    onError: (error) => {
+      if (error === 'not-allowed') {
+        toast.error("Microphone access denied. Please enable it in your browser settings.");
+      } else {
+        toast.error("Voice input error. Please try again.");
+      }
+    },
+  });
+
+  // Stop listening when dialog closes
+  useEffect(() => {
+    if (!showNewDialog && isListening) {
+      stopListening();
+    }
+  }, [showNewDialog, isListening, stopListening]);
+
+  const toggleVoiceInput = () => {
+    if (isListening) {
+      stopListening();
+      toast.success("Voice input stopped");
+    } else {
+      startListening();
+      toast.info("Listening... Speak now");
+    }
+  };
 
   const handleCreate = async () => {
     if (!newEntry.title.trim() || !newEntry.content.trim()) {
@@ -192,13 +226,47 @@ const Journals = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Content *</Label>
-              <Textarea
-                placeholder="What's on your mind today?"
-                value={newEntry.content}
-                onChange={(e) => setNewEntry({ ...newEntry, content: e.target.value })}
-                rows={6}
-              />
+              <div className="flex items-center justify-between">
+                <Label>Content *</Label>
+                {isSupported && (
+                  <Button
+                    type="button"
+                    variant={isListening ? "destructive" : "outline"}
+                    size="sm"
+                    onClick={toggleVoiceInput}
+                    className="gap-2"
+                  >
+                    {isListening ? (
+                      <>
+                        <MicOff className="w-4 h-4" />
+                        Stop
+                      </>
+                    ) : (
+                      <>
+                        <Mic className="w-4 h-4" />
+                        Dictate
+                      </>
+                    )}
+                  </Button>
+                )}
+              </div>
+              <div className="relative">
+                <Textarea
+                  placeholder={isListening ? "Listening... speak now" : "What's on your mind today?"}
+                  value={newEntry.content}
+                  onChange={(e) => setNewEntry({ ...newEntry, content: e.target.value })}
+                  rows={6}
+                  className={isListening ? "border-primary ring-2 ring-primary/20" : ""}
+                />
+                {isListening && (
+                  <div className="absolute top-2 right-2">
+                    <span className="relative flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive"></span>
+                    </span>
+                  </div>
+                )}
+              </div>
             </div>
             <Button 
               className="w-full" 
