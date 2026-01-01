@@ -36,6 +36,7 @@ import { useAllergies, useAddAllergy } from "@/hooks/useAllergies";
 import { useActiveMedications } from "@/hooks/useMedications";
 import { useAuth } from "@/hooks/useAuth";
 import { useMoodPredictionsEnabled, useUpdateMoodPredictionsEnabled } from "@/hooks/useMoodInsights";
+import { usePredictionNotifications } from "@/hooks/usePredictionNotifications";
 import { toast } from "sonner";
 
 // Mood Predictions Toggle Component
@@ -64,6 +65,80 @@ function MoodPredictionsToggle() {
             disabled={updateEnabled.isPending}
           />
         </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// Push Notifications Card Component
+function PushNotificationsCard() {
+  const { getNotificationState, requestPermission } = usePredictionNotifications();
+  const [permissionState, setPermissionState] = useState<NotificationPermission | "unsupported">("default");
+
+  useEffect(() => {
+    const { supported, permission } = getNotificationState();
+    setPermissionState(supported ? permission : "unsupported");
+  }, [getNotificationState]);
+
+  const handleRequestPermission = async () => {
+    const granted = await requestPermission();
+    if (granted) {
+      setPermissionState("granted");
+    } else {
+      const { permission } = getNotificationState();
+      setPermissionState(permission);
+    }
+  };
+
+  if (permissionState === "unsupported") {
+    return null;
+  }
+
+  return (
+    <Card>
+      <CardContent className="p-4 space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <Bell className="w-5 h-5 text-primary" />
+          </div>
+          <div>
+            <Label className="font-medium">Push Notifications</Label>
+            <p className="text-sm text-muted-foreground">Receive browser notifications</p>
+          </div>
+        </div>
+
+        <div className="ml-[52px] space-y-2">
+          {/* Mood Predictions Notification */}
+          <div className="flex items-center justify-between py-2 border-t border-border/50">
+            <div>
+              <p className="text-sm font-medium">Mood Predictions</p>
+              <p className="text-xs text-muted-foreground">AI mood forecasts notifications</p>
+            </div>
+            {permissionState === "granted" ? (
+              <div className="flex items-center gap-1 text-sm text-green-600 dark:text-green-500">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Enabled</span>
+              </div>
+            ) : permissionState === "denied" ? (
+              <div className="flex items-center gap-1 text-sm text-amber-600 dark:text-amber-500">
+                <AlertCircle className="w-4 h-4" />
+                <span>Blocked</span>
+              </div>
+            ) : (
+              <Button size="sm" variant="outline" onClick={handleRequestPermission}>
+                Enable
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {permissionState === "denied" && (
+          <p className="text-xs text-muted-foreground ml-[52px]">
+            Please enable notifications in your browser settings
+          </p>
+        )}
       </CardContent>
     </Card>
   );
@@ -423,6 +498,9 @@ END:VCARD`;
 
             {/* Mood Predictions */}
             <MoodPredictionsToggle />
+
+            {/* Push Notifications */}
+            <PushNotificationsCard />
 
             {/* Emergency QR Code */}
             <Card className="cursor-pointer hover:bg-muted/30 transition-colors" onClick={() => setShowQRDialog(true)}>
