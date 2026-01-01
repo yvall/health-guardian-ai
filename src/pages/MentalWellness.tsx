@@ -1,18 +1,29 @@
-import { Brain, Smile, BookOpen, Wind, Moon, Heart, ChevronRight } from "lucide-react";
+import { useEffect } from "react";
+import { Brain, BookOpen, Wind, Moon, Heart, ChevronRight, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { useTodayMood, useAddMoodEntry } from "@/hooks/useMoodEntries";
 import { toast } from "sonner";
-
+import { JournalSummarySettings } from "@/components/journals/JournalSummarySettings";
+import { JournalSummariesList } from "@/components/journals/JournalSummariesList";
+import { useSummaryDueCheck } from "@/hooks/useJournalSummaries";
 const MentalWellness = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: todayMood } = useTodayMood();
   const addMoodEntry = useAddMoodEntry();
+  const { checkAndGenerateSummary } = useSummaryDueCheck();
+
+  // Check if a summary is due when the page loads
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      checkAndGenerateSummary();
+    }, 2000); // Delay to ensure settings are loaded
+    return () => clearTimeout(timer);
+  }, [checkAndGenerateSummary]);
 
   const moods = [
     { emoji: "😊", label: t("mood.great"), value: "great" },
@@ -71,6 +82,7 @@ const MentalWellness = () => {
       <PageHeader
         title={t("mental.title")}
         subtitle={t("mental.subtitle")}
+        action={<JournalSummarySettings />}
       />
 
       <div className="px-4 py-6 space-y-6">
@@ -139,6 +151,15 @@ const MentalWellness = () => {
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
           </CardContent>
         </Card>
+
+        {/* AI Journal Summaries Section */}
+        <div className="pt-2">
+          <div className="flex items-center gap-2 mb-3">
+            <Sparkles className="h-5 w-5 text-primary" />
+            <h2 className="font-semibold text-lg">AI Insights</h2>
+          </div>
+          <JournalSummariesList />
+        </div>
 
         {/* Footer Reminder */}
         <Card className="bg-muted/30 border-dashed">

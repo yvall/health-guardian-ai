@@ -2,3 +2,6 @@ project_id = "qqzeysevhnxyconudtib"
 
 [functions.parse-medical-document]
 verify_jwt = false
+
+[functions.generate-journal-summary]
+verify_jwt = true
