@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.analyze-journal-patterns]
 verify_jwt = false
+
+[functions.calculate-hd-profile]
+verify_jwt = false

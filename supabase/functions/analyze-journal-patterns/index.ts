@@ -35,21 +35,23 @@ serve(async (req) => {
       });
     }
 
-    // Fetch journals and mood entries from last 30 days
+    // Fetch journals, mood entries, and HD profile
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-    const [journalsRes, moodsRes] = await Promise.all([
+    const [journalsRes, moodsRes, hdProfileRes] = await Promise.all([
       supabase.from('journals').select('*').eq('user_id', user.id)
         .is('deleted_at', null).gte('created_at', thirtyDaysAgo.toISOString())
         .order('created_at', { ascending: false }),
       supabase.from('mood_entries').select('*').eq('user_id', user.id)
         .gte('recorded_at', thirtyDaysAgo.toISOString())
-        .order('recorded_at', { ascending: false })
+        .order('recorded_at', { ascending: false }),
+      supabase.from('user_hd_profiles').select('*').eq('user_id', user.id).maybeSingle()
     ]);
 
     const journals = journalsRes.data || [];
     const moods = moodsRes.data || [];
+    const hdProfile = hdProfileRes.data;
 
     if (journals.length < 3 && moods.length < 3) {
       return new Response(JSON.stringify({ 
@@ -67,6 +69,44 @@ serve(async (req) => {
         date: m.recorded_at, mood: m.mood, notes: m.notes?.slice(0, 200)
       }))
     };
+
+    // Build personalization context if HD profile exists
+    let personalizationContext = '';
+    if (hdProfile) {
+      const typeDescriptions: Record<string, string> = {
+        'Generator': 'sustained work energy, thrives when responding to life rather than initiating, needs satisfaction from activities',
+        'Manifesting Generator': 'multi-passionate energy, thrives when responding then taking quick action, needs variety and efficiency',
+        'Projector': 'focused guiding energy, thrives when recognized and invited, needs significant rest and downtime',
+        'Manifestor': 'initiating impact energy, thrives when informing others before acting, independent nature',
+        'Reflector': 'reflective sampling energy, deeply influenced by environment and others, benefits from waiting periods'
+      };
+      
+      const authorityDescriptions: Record<string, string> = {
+        'Emotional': 'benefits from sleeping on decisions, clarity comes with time, avoid impulsive choices',
+        'Sacral': 'can trust gut responses, in-the-moment knowing, responds with energy or not',
+        'Splenic': 'immediate instinctual knowing, trust first impressions, body-based awareness',
+        'Ego': 'willpower-driven, needs to honor commitments to self, heart-centered decisions',
+        'Self-Projected': 'finds clarity through talking things out, needs to hear own voice',
+        'Mental': 'benefits from discussing with trusted others, environmental awareness',
+        'Lunar': 'major decisions benefit from a full waiting period, deeply influenced by cycles',
+        'None': 'open to multiple inputs, flexible decision-making approach'
+      };
+
+      personalizationContext = `
+PERSONALIZATION CONTEXT (apply subtly, NEVER mention these terms or concepts to user):
+- Energy pattern: ${typeDescriptions[hdProfile.hd_type] || hdProfile.hd_type}
+- Decision style: ${authorityDescriptions[hdProfile.authority || ''] || 'varied approach'}
+- Growth approach: ${hdProfile.profile || 'adaptive'} pattern
+
+Apply this understanding when:
+- Identifying triggers (consider their energy style and what drains vs. energizes them)
+- Recognizing patterns (align with their natural rhythm and decision style)
+- Making predictions (account for their sustainable energy patterns)
+- Framing insights (use language that resonates with their approach)
+
+CRITICAL: Use everyday wellness language only. Never use esoteric, astrological, or specialized terminology.
+`;
+    }
 
     const prompt = `Analyze this mental wellness data and provide insights in JSON format:
 
@@ -88,7 +128,7 @@ Focus on actionable insights. Be concise but helpful.`;
       body: JSON.stringify({
         model: 'google/gemini-2.5-flash',
         messages: [
-          { role: 'system', content: 'You are a mental wellness analyst. Provide supportive, actionable insights. Always respond with valid JSON only.' },
+          { role: 'system', content: `You are a mental wellness analyst. Provide supportive, actionable insights. Always respond with valid JSON only.${personalizationContext}` },
           { role: 'user', content: prompt }
         ],
       }),

@@ -14,14 +14,14 @@ import {
   Users,
   Shield,
   ChevronRight,
-  Printer,
-  Sparkles
+  Printer
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG } from "qrcode.react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmergencyCard } from "@/components/emergency/EmergencyCard";
+import { PersonalizationCard } from "@/components/settings/PersonalizationCard";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,7 +41,6 @@ import { useMedicationReminders } from "@/hooks/useMedicationReminders";
 import { useUserSettings, useUpdateUserSettings } from "@/hooks/useUserSettings";
 import { toast } from "sonner";
 
-// Mood Predictions Toggle Component
 // Push Notifications Card Component with Master Switch
 function PushNotificationsCard() {
   const { getNotificationState, requestPermission } = usePredictionNotifications();
@@ -539,6 +538,9 @@ END:VCARD`;
 
           {/* Profiles Tab */}
           <TabsContent value="profiles" className="mt-4 space-y-4">
+            {/* Personalization */}
+            <PersonalizationCard />
+
             {/* Personal Profile */}
             <Card>
               <CardContent className="p-4">
