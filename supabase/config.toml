@@ -4,7 +4,7 @@ project_id = "qqzeysevhnxyconudtib"
 verify_jwt = false
 
 [functions.generate-journal-summary]
-verify_jwt = true
+verify_jwt = false
 
 [functions.analyze-journal-patterns]
-verify_jwt = true
+verify_jwt = false
