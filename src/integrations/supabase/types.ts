@@ -406,6 +406,59 @@ export type Database = {
           },
         ]
       }
+      medical_record_shares: {
+        Row: {
+          access_count: number
+          created_at: string
+          expires_at: string
+          id: string
+          is_revoked: boolean
+          last_accessed_at: string | null
+          max_accesses: number | null
+          recipient_email: string | null
+          recipient_name: string | null
+          record_id: string
+          share_token: string
+          user_id: string
+        }
+        Insert: {
+          access_count?: number
+          created_at?: string
+          expires_at: string
+          id?: string
+          is_revoked?: boolean
+          last_accessed_at?: string | null
+          max_accesses?: number | null
+          recipient_email?: string | null
+          recipient_name?: string | null
+          record_id: string
+          share_token: string
+          user_id: string
+        }
+        Update: {
+          access_count?: number
+          created_at?: string
+          expires_at?: string
+          id?: string
+          is_revoked?: boolean
+          last_accessed_at?: string | null
+          max_accesses?: number | null
+          recipient_email?: string | null
+          recipient_name?: string | null
+          record_id?: string
+          share_token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medical_record_shares_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "medical_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       medical_records: {
         Row: {
           category: string | null

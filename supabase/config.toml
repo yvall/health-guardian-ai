@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.cleanup-expired-journals]
 verify_jwt = false
+
+[functions.access-shared-record]
+verify_jwt = false

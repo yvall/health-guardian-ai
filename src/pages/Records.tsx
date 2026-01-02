@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage } from "lucide-react";
+import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -31,6 +31,7 @@ import { useDocumentParser, ParsedMedicalDocument } from "@/hooks/useDocumentPar
 import { useAddMedication } from "@/hooks/useMedications";
 import { useFileUpload } from "@/hooks/useFileUpload";
 import { toast } from "sonner";
+import { ShareRecordDialog } from "@/components/records/ShareRecordDialog";
 
 const Records = () => {
   const { t } = useTranslation();
@@ -42,6 +43,7 @@ const Records = () => {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [editingRecord, setEditingRecord] = useState<any>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [shareRecord, setShareRecord] = useState<{ id: string; title: string } | null>(null);
 
   const { data: records, isLoading } = useMedicalRecords();
   const addRecord = useAddMedicalRecord();
@@ -806,6 +808,14 @@ const Records = () => {
                         variant="ghost" 
                         size="icon" 
                         className="h-8 w-8"
+                        onClick={() => setShareRecord({ id: record.id, title: record.title })}
+                      >
+                        <Share2 className="w-4 h-4" />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-8 w-8"
                         onClick={() => openEditDialog(record)}
                       >
                         <Edit2 className="w-4 h-4" />
@@ -917,6 +927,13 @@ const Records = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Share Dialog */}
+      <ShareRecordDialog
+        open={!!shareRecord}
+        onOpenChange={(open) => !open && setShareRecord(null)}
+        record={shareRecord}
+      />
 
       {/* FAB */}
       <button className="fab" onClick={() => setShowManualDialog(true)}>

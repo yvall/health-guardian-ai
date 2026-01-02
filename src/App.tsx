@@ -14,6 +14,7 @@ import Medical from "./pages/Medical";
 import Medications from "./pages/Medications";
 import Records from "./pages/Records";
 import RecordsRecycleBin from "./pages/RecordsRecycleBin";
+import SharedRecord from "./pages/SharedRecord";
 import Appointments from "./pages/Appointments";
 import Settings from "./pages/Settings";
 import MentalWellness from "./pages/MentalWellness";
@@ -55,6 +56,7 @@ const App = () => (
                   <Route path="/health-overview" element={<ProtectedRoute><HealthOverview /></ProtectedRoute>} />
                   <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                   <Route path="/chat" element={<ProtectedRoute><AIChat /></ProtectedRoute>} />
+                  <Route path="/shared-record/:token" element={<SharedRecord />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>
