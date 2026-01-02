@@ -773,8 +773,8 @@ const Records = () => {
             filteredRecords.map((record) => (
               <Card key={record.id} className="overflow-hidden">
                 <CardContent className="p-0">
-                  <div className="flex">
-                    <div className="flex-1" onClick={() => openEditDialog(record)}>
+                  <div className="flex overflow-hidden">
+                    <div className="flex-1 min-w-0" onClick={() => openEditDialog(record)}>
                       <RecordCard
                         title={record.title}
                         type={getRecordTypeDisplay(record.record_type)}
@@ -783,7 +783,7 @@ const Records = () => {
                         hasFile={!!record.file_url}
                       />
                     </div>
-                    <div className="flex flex-col justify-center px-2 border-l gap-1">
+                    <div className="flex flex-col justify-center px-2 border-l gap-1 shrink-0">
                       {record.file_url && (
                         <>
                           <Button 
