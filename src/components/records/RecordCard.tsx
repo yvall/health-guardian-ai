@@ -53,7 +53,7 @@ export function RecordCard({
       </div>
 
       <div className="flex-1 min-w-0">
-        <h3 className="font-semibold text-foreground line-clamp-2">{title}</h3>
+        <h3 className="font-semibold text-foreground break-words">{title}</h3>
         <div className="flex items-center gap-2 mt-1">
           <Calendar className="w-3 h-3 text-muted-foreground" />
           <span className="text-sm text-muted-foreground">{date}</span>
