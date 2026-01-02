@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Trash2, RotateCcw, AlertCircle, Search, CheckSquare, Square } from "lucide-react";
+import { Trash2, RotateCcw, AlertCircle, Search, CheckSquare, Square, Download, FileText, FileDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -18,9 +18,26 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useDeletedJournals, useRestoreJournal, usePermanentDeleteJournal } from "@/hooks/useJournals";
 import { toast } from "sonner";
 import { format, differenceInDays } from "date-fns";
+import { jsPDF } from "jspdf";
+
+interface Journal {
+  id: string;
+  title: string;
+  content: string;
+  mood: string | null;
+  tags: string[] | null;
+  created_at: string;
+  deleted_at: string | null;
+}
 
 const JournalRecycleBin = () => {
   const { t } = useTranslation();
@@ -29,7 +46,7 @@ const JournalRecycleBin = () => {
   const permanentDelete = usePermanentDeleteJournal();
 
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
-  const [deletingJournal, setDeletingJournal] = useState<any>(null);
+  const [deletingJournal, setDeletingJournal] = useState<Journal | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false);
@@ -81,7 +98,7 @@ const JournalRecycleBin = () => {
     }
   };
 
-  const openDeleteConfirm = (journal: any) => {
+  const openDeleteConfirm = (journal: Journal) => {
     setDeletingJournal(journal);
     setDeleteConfirmId(journal.id);
   };
@@ -147,6 +164,143 @@ const JournalRecycleBin = () => {
     toast.success(`Permanently deleted ${deleted} journals`);
   };
 
+  // Export functions
+  const getJournalsToExport = (): Journal[] => {
+    if (someSelected) {
+      return filteredJournals.filter(j => selectedIds.has(j.id));
+    }
+    return filteredJournals;
+  };
+
+  const exportAsText = () => {
+    const journals = getJournalsToExport();
+    if (journals.length === 0) {
+      toast.error("No journals to export");
+      return;
+    }
+
+    let content = "DELETED JOURNALS EXPORT\n";
+    content += `Exported on: ${format(new Date(), "MMMM d, yyyy 'at' h:mm a")}\n`;
+    content += `Total journals: ${journals.length}\n`;
+    content += "=".repeat(50) + "\n\n";
+
+    journals.forEach((journal, index) => {
+      content += `[${index + 1}] ${journal.title}\n`;
+      content += `-`.repeat(40) + "\n";
+      content += `Date: ${format(new Date(journal.created_at), "MMMM d, yyyy 'at' h:mm a")}\n`;
+      if (journal.mood) content += `Mood: ${journal.mood}\n`;
+      if (journal.tags && journal.tags.length > 0) content += `Tags: ${journal.tags.join(", ")}\n`;
+      content += `Deleted: ${format(new Date(journal.deleted_at!), "MMMM d, yyyy")}\n`;
+      content += `Days remaining: ${getDaysRemaining(journal.deleted_at!)}\n\n`;
+      content += journal.content + "\n\n";
+      content += "=".repeat(50) + "\n\n";
+    });
+
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `deleted-journals-${format(new Date(), "yyyy-MM-dd")}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    toast.success(`Exported ${journals.length} journals as text`);
+  };
+
+  const exportAsPdf = () => {
+    const journals = getJournalsToExport();
+    if (journals.length === 0) {
+      toast.error("No journals to export");
+      return;
+    }
+
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 20;
+    const maxWidth = pageWidth - margin * 2;
+    let yPos = 20;
+
+    // Title
+    doc.setFontSize(18);
+    doc.setFont("helvetica", "bold");
+    doc.text("Deleted Journals Export", margin, yPos);
+    yPos += 10;
+
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Exported on: ${format(new Date(), "MMMM d, yyyy 'at' h:mm a")}`, margin, yPos);
+    yPos += 5;
+    doc.text(`Total journals: ${journals.length}`, margin, yPos);
+    yPos += 10;
+
+    // Line separator
+    doc.setDrawColor(200);
+    doc.line(margin, yPos, pageWidth - margin, yPos);
+    yPos += 10;
+
+    journals.forEach((journal, index) => {
+      // Check if we need a new page
+      if (yPos > 250) {
+        doc.addPage();
+        yPos = 20;
+      }
+
+      // Journal title
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      const titleLines = doc.splitTextToSize(`${index + 1}. ${journal.title}`, maxWidth);
+      doc.text(titleLines, margin, yPos);
+      yPos += titleLines.length * 6 + 2;
+
+      // Metadata
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "italic");
+      doc.setTextColor(100);
+      doc.text(`Created: ${format(new Date(journal.created_at), "MMM d, yyyy")}`, margin, yPos);
+      if (journal.mood) {
+        doc.text(`Mood: ${journal.mood}`, margin + 60, yPos);
+      }
+      yPos += 5;
+      doc.text(`Deleted: ${format(new Date(journal.deleted_at!), "MMM d, yyyy")} (${getDaysRemaining(journal.deleted_at!)} days left)`, margin, yPos);
+      yPos += 5;
+      if (journal.tags && journal.tags.length > 0) {
+        doc.text(`Tags: ${journal.tags.join(", ")}`, margin, yPos);
+        yPos += 5;
+      }
+      yPos += 3;
+
+      // Content
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(0);
+      const contentLines = doc.splitTextToSize(journal.content, maxWidth);
+      
+      // Handle page breaks within content
+      for (const line of contentLines) {
+        if (yPos > 280) {
+          doc.addPage();
+          yPos = 20;
+        }
+        doc.text(line, margin, yPos);
+        yPos += 5;
+      }
+
+      yPos += 8;
+      
+      // Separator between journals
+      if (index < journals.length - 1) {
+        doc.setDrawColor(220);
+        doc.line(margin, yPos, pageWidth - margin, yPos);
+        yPos += 10;
+      }
+    });
+
+    doc.save(`deleted-journals-${format(new Date(), "yyyy-MM-dd")}.pdf`);
+    toast.success(`Exported ${journals.length} journals as PDF`);
+  };
+
   const allSelected = filteredJournals.length > 0 && selectedIds.size === filteredJournals.length;
   const someSelected = selectedIds.size > 0;
 
@@ -165,7 +319,7 @@ const JournalRecycleBin = () => {
             <AlertCircle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
             <p className="text-sm text-muted-foreground">
               Deleted journals are kept for 90 days before being permanently removed.
-              You can restore them anytime before that.
+              Export your journals before they expire to keep a backup.
             </p>
           </CardContent>
         </Card>
@@ -221,6 +375,26 @@ const JournalRecycleBin = () => {
                 </Button>
               </>
             )}
+
+            {/* Export Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-1.5 ml-auto">
+                  <Download className="w-3.5 h-3.5" />
+                  Export {someSelected ? "Selected" : "All"}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={exportAsText} className="gap-2">
+                  <FileText className="w-4 h-4" />
+                  Export as Text (.txt)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={exportAsPdf} className="gap-2">
+                  <FileDown className="w-4 h-4" />
+                  Export as PDF
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         )}
 
