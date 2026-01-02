@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import { useMedicalRecords } from "@/hooks/useMedicalRecords";
 import { useMedications } from "@/hooks/useMedications";
+import { format } from "date-fns";
 
 const Medical = () => {
   const { t } = useTranslation();
@@ -109,7 +110,7 @@ const Medical = () => {
                       <div>
                         <p className="text-sm font-medium text-foreground">{record.title}</p>
                         <p className="text-xs text-muted-foreground">
-                          {record.record_date ? new Date(record.record_date).toLocaleDateString() : 'No date'}
+                          {record.created_at ? format(new Date(record.created_at), "MMM d, h:mm a") : 'No date'}
                         </p>
                       </div>
                     </div>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X } from "lucide-react";
+import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -18,6 +18,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useMedicalRecords, useAddMedicalRecord, useUpdateMedicalRecord, useDeleteMedicalRecord } from "@/hooks/useMedicalRecords";
 import { useDocumentParser, ParsedMedicalDocument } from "@/hooks/useDocumentParser";
 import { useAddMedication } from "@/hooks/useMedications";
+import { useFileUpload } from "@/hooks/useFileUpload";
 import { toast } from "sonner";
 
 const Records = () => {
@@ -35,7 +36,12 @@ const Records = () => {
   const deleteRecord = useDeleteMedicalRecord();
   const { parseDocument, isProcessing: isParsingDocument, error: parseError } = useDocumentParser();
   const addMedication = useAddMedication();
+  const { uploadFile, getSignedUrl, downloadFile, isUploading } = useFileUpload();
   const [parsedData, setParsedData] = useState<ParsedMedicalDocument | null>(null);
+  const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [showViewDialog, setShowViewDialog] = useState(false);
+  const [viewingRecord, setViewingRecord] = useState<any>(null);
+  const [viewUrl, setViewUrl] = useState<string | null>(null);
   const [editableMeds, setEditableMeds] = useState<Array<{
     name: string;
     dosage: string;
@@ -161,6 +167,45 @@ const Records = () => {
     setShowEditDialog(true);
   };
 
+  const openViewDialog = async (record: any) => {
+    setViewingRecord(record);
+    setShowViewDialog(true);
+    
+    // Get signed URL for viewing
+    if (record.file_url) {
+      const url = await getSignedUrl(record.file_url);
+      setViewUrl(url);
+    } else {
+      setViewUrl(null);
+    }
+  };
+
+  const handleDownload = async (record: any) => {
+    if (!record.file_url) {
+      toast.error("No file attached to this record");
+      return;
+    }
+
+    try {
+      const blob = await downloadFile(record.file_url);
+      if (blob) {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = record.title + '.' + record.file_url.split('.').pop();
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        toast.success("File downloaded");
+      } else {
+        toast.error("Failed to download file");
+      }
+    } catch (error) {
+      toast.error("Failed to download file");
+    }
+  };
+
   const filteredRecords = records?.filter((record) => {
     const matchesSearch = record.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       record.description?.toLowerCase().includes(searchQuery.toLowerCase());
@@ -197,6 +242,7 @@ const Records = () => {
         if (!open) {
           setParsedData(null);
           setEditableMeds([]);
+          setUploadedFile(null);
         }
       }}>
         <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
@@ -211,6 +257,7 @@ const Records = () => {
             <div className="space-y-4">
               <PrescriptionUpload
                 onUpload={async (file) => {
+                  setUploadedFile(file);
                   const result = await parseDocument(file);
                   if (result) {
                     setParsedData(result);
@@ -383,6 +430,7 @@ const Records = () => {
                   onClick={() => {
                     setParsedData(null);
                     setEditableMeds([]);
+                    setUploadedFile(null);
                   }}
                 >
                   Scan Another
@@ -391,7 +439,17 @@ const Records = () => {
                   className="flex-1"
                   onClick={async () => {
                     try {
-                      // Add the medical record
+                      let fileUrl: string | null = null;
+                      
+                      // Upload the file to storage first
+                      if (uploadedFile) {
+                        const uploadResult = await uploadFile(uploadedFile);
+                        if (uploadResult) {
+                          fileUrl = uploadResult.path;
+                        }
+                      }
+
+                      // Add the medical record with file URL
                       await addRecord.mutateAsync({
                         title: parsedData.title,
                         description: parsedData.description || null,
@@ -401,6 +459,7 @@ const Records = () => {
                         doctor_name: parsedData.doctor_name || null,
                         facility_name: parsedData.facility_name || null,
                         extracted_data: parsedData as any,
+                        file_url: fileUrl,
                       });
 
                       // Add included medications
@@ -418,17 +477,19 @@ const Records = () => {
                         toast.success(`Added ${medsToSave.length} medication(s) to your list`);
                       }
 
-                      toast.success("Record saved successfully");
+                      toast.success("Record saved with file");
                       setShowUploadDialog(false);
                       setParsedData(null);
                       setEditableMeds([]);
+                      setUploadedFile(null);
                     } catch (error) {
+                      console.error('Save error:', error);
                       toast.error("Failed to save record");
                     }
                   }}
-                  disabled={addRecord.isPending}
+                  disabled={addRecord.isPending || isUploading}
                 >
-                  {addRecord.isPending ? "Saving..." : "Save Record"}
+                  {isUploading ? "Uploading..." : addRecord.isPending ? "Saving..." : "Save Record"}
                 </Button>
               </div>
             </div>
@@ -704,6 +765,26 @@ const Records = () => {
                       />
                     </div>
                     <div className="flex flex-col justify-center px-2 border-l gap-1">
+                      {record.file_url && (
+                        <>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8"
+                            onClick={() => openViewDialog(record)}
+                          >
+                            <Eye className="w-4 h-4" />
+                          </Button>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8"
+                            onClick={() => handleDownload(record)}
+                          >
+                            <Download className="w-4 h-4" />
+                          </Button>
+                        </>
+                      )}
                       <Button 
                         variant="ghost" 
                         size="icon" 
@@ -741,6 +822,50 @@ const Records = () => {
           )}
         </div>
       </div>
+
+      {/* View File Dialog */}
+      <Dialog open={showViewDialog} onOpenChange={(open) => {
+        setShowViewDialog(open);
+        if (!open) {
+          setViewingRecord(null);
+          setViewUrl(null);
+        }
+      }}>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileImage className="w-5 h-5" />
+              {viewingRecord?.title}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            {viewUrl ? (
+              <div className="flex flex-col items-center">
+                <img 
+                  src={viewUrl} 
+                  alt={viewingRecord?.title}
+                  className="max-w-full max-h-[60vh] object-contain rounded-lg border"
+                />
+                <div className="flex gap-2 mt-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => handleDownload(viewingRecord)}
+                    className="gap-2"
+                  >
+                    <Download className="w-4 h-4" />
+                    Download
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                <FileImage className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                <p>No file attached to this record</p>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* FAB */}
       <button className="fab" onClick={() => setShowManualDialog(true)}>
