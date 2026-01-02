@@ -22,6 +22,7 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EmergencyCard } from "@/components/emergency/EmergencyCard";
 import { PersonalizationCard } from "@/components/settings/PersonalizationCard";
+import { SharedLinksManager } from "@/components/settings/SharedLinksManager";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
@@ -624,6 +625,8 @@ END:VCARD`;
 
           {/* Privacy Tab */}
           <TabsContent value="privacy" className="mt-4 space-y-4">
+            {/* Shared Medical Records Manager */}
+            <SharedLinksManager />
             <Card>
               <CardContent className="p-4 space-y-4">
                 <div className="flex items-center justify-between">
