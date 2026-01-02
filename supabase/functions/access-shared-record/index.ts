@@ -74,30 +74,79 @@ serve(async (req) => {
       );
     }
 
-    // Fetch the medical record
-    const { data: record, error: recordError } = await supabase
+    // Determine which records to fetch - support both single and bundle
+    const recordIds: string[] = share.record_ids && share.record_ids.length > 0 
+      ? share.record_ids 
+      : [share.record_id];
+
+    // Fetch all medical records
+    const { data: records, error: recordError } = await supabase
       .from("medical_records")
       .select("id, title, record_type, record_date, description, doctor_name, facility_name, file_url, category, tags")
-      .eq("id", share.record_id)
-      .maybeSingle();
+      .in("id", recordIds);
 
-    if (recordError || !record) {
-      console.error("Error fetching record:", recordError);
+    if (recordError || !records || records.length === 0) {
+      console.error("Error fetching records:", recordError);
       return new Response(
-        JSON.stringify({ error: "Medical record not found" }),
+        JSON.stringify({ error: "Medical record(s) not found" }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Generate signed URL if file exists
-    let signedFileUrl = null;
-    if (record.file_url) {
-      const { data: signedData, error: signedError } = await supabase.storage
-        .from("medical-records")
-        .createSignedUrl(record.file_url, 3600); // 1 hour validity
+    // Generate signed URLs for all files
+    const recordsWithSignedUrls = await Promise.all(
+      records.map(async (record) => {
+        let signedFileUrl = null;
+        if (record.file_url) {
+          const { data: signedData, error: signedError } = await supabase.storage
+            .from("medical-records")
+            .createSignedUrl(record.file_url, 3600); // 1 hour validity
 
-      if (!signedError && signedData) {
-        signedFileUrl = signedData.signedUrl;
+          if (!signedError && signedData) {
+            signedFileUrl = signedData.signedUrl;
+          }
+        }
+        return {
+          ...record,
+          signed_file_url: signedFileUrl,
+        };
+      })
+    );
+
+    // Check if this is the first access and send notification
+    const isFirstAccess = share.access_count === 0;
+    if (isFirstAccess && share.owner_email) {
+      console.log("First access detected, sending notification to owner:", share.owner_email);
+      
+      try {
+        // Call the notification edge function
+        const notificationResponse = await fetch(
+          `${supabaseUrl}/functions/v1/send-share-notification`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${supabaseServiceKey}`,
+            },
+            body: JSON.stringify({
+              type: "first_access",
+              recipientEmail: share.recipient_email || "",
+              recipientName: share.recipient_name || "Someone",
+              shareUrl: "",
+              recordTitles: records.map(r => r.title),
+              ownerEmail: share.owner_email,
+            }),
+          }
+        );
+
+        if (!notificationResponse.ok) {
+          console.error("Failed to send first access notification:", await notificationResponse.text());
+        } else {
+          console.log("First access notification sent successfully");
+        }
+      } catch (notifError) {
+        console.error("Error sending first access notification:", notifError);
+        // Don't fail the request if notification fails
       }
     }
 
@@ -112,12 +161,16 @@ serve(async (req) => {
 
     console.log(`Share token ${token} accessed successfully. Access count: ${share.access_count + 1}`);
 
+    // Return response - support both single record (backward compat) and bundle
+    const isBundle = recordsWithSignedUrls.length > 1;
+    
     return new Response(
       JSON.stringify({
-        record: {
-          ...record,
-          signed_file_url: signedFileUrl,
-        },
+        // For backward compatibility
+        record: recordsWithSignedUrls[0],
+        // New: array of all records for bundles
+        records: recordsWithSignedUrls,
+        is_bundle: isBundle,
         share_info: {
           recipient_name: share.recipient_name,
           expires_at: share.expires_at,
