@@ -410,6 +410,7 @@ export type Database = {
         Row: {
           category: string | null
           created_at: string
+          deleted_at: string | null
           description: string | null
           doctor_name: string | null
           extracted_data: Json | null
@@ -427,6 +428,7 @@ export type Database = {
         Insert: {
           category?: string | null
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           doctor_name?: string | null
           extracted_data?: Json | null
@@ -444,6 +446,7 @@ export type Database = {
         Update: {
           category?: string | null
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           doctor_name?: string | null
           extracted_data?: Json | null

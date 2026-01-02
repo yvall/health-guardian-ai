@@ -1,4 +1,4 @@
-import { FileText, Image, Calendar, ChevronRight } from "lucide-react";
+import { FileText, Image, Calendar, ChevronRight, Paperclip } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 interface RecordCardProps {
@@ -6,6 +6,7 @@ interface RecordCardProps {
   type: "blood_test" | "mri" | "prescription" | "xray" | "report";
   date: string;
   category?: string;
+  hasFile?: boolean;
   onClick?: () => void;
 }
 
@@ -30,6 +31,7 @@ export function RecordCard({
   type,
   date,
   category,
+  hasFile,
   onClick,
 }: RecordCardProps) {
   const Icon = typeIcons[type];
@@ -40,9 +42,14 @@ export function RecordCard({
       className="flex items-center gap-3 p-4 bg-card rounded-xl border border-border/50 cursor-pointer hover:shadow-[var(--shadow-soft)] transition-all group"
     >
       <div
-        className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${typeColors[type]}`}
+        className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 relative ${typeColors[type]}`}
       >
         <Icon className="w-6 h-6" />
+        {hasFile && (
+          <div className="absolute -top-1 -right-1 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
+            <Paperclip className="w-2.5 h-2.5 text-primary-foreground" />
+          </div>
+        )}
       </div>
 
       <div className="flex-1 min-w-0">
