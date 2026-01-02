@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { RecordCard } from "@/components/records/RecordCard";
@@ -9,13 +10,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
-import { useMedicalRecords, useAddMedicalRecord, useUpdateMedicalRecord, useDeleteMedicalRecord } from "@/hooks/useMedicalRecords";
+import { useMedicalRecords, useAddMedicalRecord, useUpdateMedicalRecord, useSoftDeleteMedicalRecord } from "@/hooks/useMedicalRecords";
 import { useDocumentParser, ParsedMedicalDocument } from "@/hooks/useDocumentParser";
 import { useAddMedication } from "@/hooks/useMedications";
 import { useFileUpload } from "@/hooks/useFileUpload";
@@ -23,17 +34,19 @@ import { toast } from "sonner";
 
 const Records = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [showUploadDialog, setShowUploadDialog] = useState(false);
   const [showManualDialog, setShowManualDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [editingRecord, setEditingRecord] = useState<any>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   const { data: records, isLoading } = useMedicalRecords();
   const addRecord = useAddMedicalRecord();
   const updateRecord = useUpdateMedicalRecord();
-  const deleteRecord = useDeleteMedicalRecord();
+  const softDeleteRecord = useSoftDeleteMedicalRecord();
   const { parseDocument, isProcessing: isParsingDocument, error: parseError } = useDocumentParser();
   const addMedication = useAddMedication();
   const { uploadFile, getSignedUrl, downloadFile, isUploading } = useFileUpload();
@@ -153,12 +166,15 @@ const Records = () => {
     }
   };
 
-  const handleDeleteRecord = async (id: string) => {
+  const handleDeleteRecord = async () => {
+    if (!deleteConfirmId) return;
     try {
-      await deleteRecord.mutateAsync(id);
-      toast.success("Record deleted");
+      await softDeleteRecord.mutateAsync(deleteConfirmId);
+      toast.success("Record moved to recycle bin");
     } catch (error) {
       toast.error("Failed to delete record");
+    } finally {
+      setDeleteConfirmId(null);
     }
   };
 
@@ -762,6 +778,7 @@ const Records = () => {
                         type={getRecordTypeDisplay(record.record_type)}
                         date={record.record_date ? new Date(record.record_date).toLocaleDateString() : "No date"}
                         category={record.category || "General"}
+                        hasFile={!!record.file_url}
                       />
                     </div>
                     <div className="flex flex-col justify-center px-2 border-l gap-1">
@@ -797,7 +814,7 @@ const Records = () => {
                         variant="ghost" 
                         size="icon" 
                         className="h-8 w-8 text-destructive hover:text-destructive"
-                        onClick={() => handleDeleteRecord(record.id)}
+                        onClick={() => setDeleteConfirmId(record.id)}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -820,6 +837,18 @@ const Records = () => {
               </Button>
             </div>
           )}
+        </div>
+
+        {/* Recycle Bin Link */}
+        <div className="pt-4">
+          <Button
+            variant="ghost"
+            className="w-full text-muted-foreground"
+            onClick={() => navigate('/medical/records/bin')}
+          >
+            <Trash2 className="w-4 h-4 mr-2" />
+            View Recycle Bin
+          </Button>
         </div>
       </div>
 
@@ -866,6 +895,28 @@ const Records = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!deleteConfirmId} onOpenChange={(open) => !open && setDeleteConfirmId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Move to Recycle Bin?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This record will be moved to the recycle bin and kept for 90 days before permanent deletion.
+              You can restore it anytime from the recycle bin.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction 
+              onClick={handleDeleteRecord}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Move to Recycle Bin
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* FAB */}
       <button className="fab" onClick={() => setShowManualDialog(true)}>

@@ -13,6 +13,7 @@ import Index from "./pages/Index";
 import Medical from "./pages/Medical";
 import Medications from "./pages/Medications";
 import Records from "./pages/Records";
+import RecordsRecycleBin from "./pages/RecordsRecycleBin";
 import Appointments from "./pages/Appointments";
 import Settings from "./pages/Settings";
 import MentalWellness from "./pages/MentalWellness";
@@ -43,6 +44,7 @@ const App = () => (
                   <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
                   <Route path="/medical" element={<ProtectedRoute><Medical /></ProtectedRoute>} />
                   <Route path="/medical/records" element={<ProtectedRoute><Records /></ProtectedRoute>} />
+                  <Route path="/medical/records/bin" element={<ProtectedRoute><RecordsRecycleBin /></ProtectedRoute>} />
                   <Route path="/medical/medications" element={<ProtectedRoute><Medications /></ProtectedRoute>} />
                   <Route path="/mental" element={<ProtectedRoute><MentalWellness /></ProtectedRoute>} />
                   <Route path="/mental/mood" element={<ProtectedRoute><MoodTracking /></ProtectedRoute>} />

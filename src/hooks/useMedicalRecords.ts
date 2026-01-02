@@ -3,6 +3,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
 import { Tables, TablesInsert } from '@/integrations/supabase/types';
 
+// Extended type to include deleted_at which may not be in generated types yet
+type MedicalRecord = Tables<'medical_records'> & { deleted_at?: string | null };
+
 export function useMedicalRecords() {
   const { user } = useAuth();
 
@@ -14,10 +17,32 @@ export function useMedicalRecords() {
         .from('medical_records')
         .select('*')
         .eq('user_id', user.id)
+        .is('deleted_at', null)
         .order('record_date', { ascending: false });
       
       if (error) throw error;
-      return data as Tables<'medical_records'>[];
+      return data as MedicalRecord[];
+    },
+    enabled: !!user,
+  });
+}
+
+export function useDeletedMedicalRecords() {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ['medical_records', 'deleted', user?.id],
+    queryFn: async () => {
+      if (!user) return [];
+      const { data, error } = await supabase
+        .from('medical_records')
+        .select('*')
+        .eq('user_id', user.id)
+        .not('deleted_at', 'is', null)
+        .order('deleted_at', { ascending: false });
+      
+      if (error) throw error;
+      return data as MedicalRecord[];
     },
     enabled: !!user,
   });
@@ -67,7 +92,52 @@ export function useUpdateMedicalRecord() {
   });
 }
 
-export function useDeleteMedicalRecord() {
+// Soft delete - moves to recycle bin
+export function useSoftDeleteMedicalRecord() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase
+        .from('medical_records')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', id)
+        .select()
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['medical_records'] });
+    },
+  });
+}
+
+// Restore from recycle bin
+export function useRestoreMedicalRecord() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase
+        .from('medical_records')
+        .update({ deleted_at: null })
+        .eq('id', id)
+        .select()
+        .single();
+      
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['medical_records'] });
+    },
+  });
+}
+
+// Permanent delete
+export function usePermanentDeleteMedicalRecord() {
   const queryClient = useQueryClient();
 
   return useMutation({
