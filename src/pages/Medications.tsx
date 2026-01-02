@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Search, Filter, AlertTriangle, Pill, Clock, Bell, ChevronDown, ChevronUp, X, BellRing } from "lucide-react";
+import { Plus, Search, Filter, AlertTriangle, Pill, Clock, Bell, ChevronDown, ChevronUp, X, BellRing, Edit2, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
-import { useMedications, useAddMedication, useUpdateMedication } from "@/hooks/useMedications";
+import { useMedications, useAddMedication, useUpdateMedication, useDeleteMedication } from "@/hooks/useMedications";
 import { useMedicationReminders } from "@/hooks/useMedicationReminders";
 import { useUnacknowledgedInteractions, useAcknowledgeInteraction, useDrugInteractions } from "@/hooks/useDrugInteractions";
 import { useDocumentParser, ParsedMedicalDocument } from "@/hooks/useDocumentParser";
@@ -28,6 +28,8 @@ const Medications = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [showUploadDialog, setShowUploadDialog] = useState(false);
   const [showManualDialog, setShowManualDialog] = useState(false);
+  const [showEditDialog, setShowEditDialog] = useState(false);
+  const [editingMed, setEditingMed] = useState<any>(null);
   const [parsedData, setParsedData] = useState<ParsedMedicalDocument | null>(null);
   const [editableMeds, setEditableMeds] = useState<Array<{
     name: string;
@@ -48,6 +50,17 @@ const Medications = () => {
     reminder_times: [] as string[],
   });
 
+  // Form state for editing
+  const [editForm, setEditForm] = useState({
+    name: "",
+    dosage: "",
+    frequency: "",
+    instructions: "",
+    reminder_enabled: false,
+    reminder_times: [] as string[],
+    is_active: true,
+  });
+
   const [newReminderTime, setNewReminderTime] = useState("08:00");
 
   const { data: medications, isLoading } = useMedications();
@@ -56,8 +69,24 @@ const Medications = () => {
   const acknowledgeInteraction = useAcknowledgeInteraction();
   const addMedication = useAddMedication();
   const updateMedication = useUpdateMedication();
+  const deleteMedication = useDeleteMedication();
   const { getNotificationState, requestPermission, setupReminders } = useMedicationReminders();
   const { parseDocument, isProcessing, error: parseError } = useDocumentParser();
+
+  // Update editForm when editingMed changes
+  useEffect(() => {
+    if (editingMed) {
+      setEditForm({
+        name: editingMed.name || "",
+        dosage: editingMed.dosage || "",
+        frequency: editingMed.frequency || "",
+        instructions: editingMed.instructions || "",
+        reminder_enabled: editingMed.reminder_enabled || false,
+        reminder_times: Array.isArray(editingMed.reminder_times) ? editingMed.reminder_times : [],
+        is_active: editingMed.is_active ?? true,
+      });
+    }
+  }, [editingMed]);
   
   const notificationState = getNotificationState();
 
@@ -146,6 +175,42 @@ const Medications = () => {
     } catch (error) {
       toast.error("Failed to add medication");
     }
+  };
+
+  const handleEditMedication = async () => {
+    if (!editingMed) return;
+
+    try {
+      await updateMedication.mutateAsync({
+        id: editingMed.id,
+        name: editForm.name,
+        dosage: editForm.dosage || null,
+        frequency: editForm.frequency || null,
+        instructions: editForm.instructions || null,
+        reminder_enabled: editForm.reminder_enabled,
+        reminder_times: editForm.reminder_times.length > 0 ? editForm.reminder_times : null,
+        is_active: editForm.is_active,
+      });
+      toast.success("Medication updated successfully");
+      setShowEditDialog(false);
+      setEditingMed(null);
+    } catch (error) {
+      toast.error("Failed to update medication");
+    }
+  };
+
+  const handleDeleteMedication = async (id: string) => {
+    try {
+      await deleteMedication.mutateAsync(id);
+      toast.success("Medication deleted");
+    } catch (error) {
+      toast.error("Failed to delete medication");
+    }
+  };
+
+  const openEditDialog = (med: any) => {
+    setEditingMed(med);
+    setShowEditDialog(true);
   };
 
   const toggleMedicationReminder = async (med: any) => {
@@ -489,6 +554,149 @@ const Medications = () => {
         </DialogContent>
       </Dialog>
 
+      {/* Edit Medication Dialog */}
+      <Dialog open={showEditDialog} onOpenChange={(open) => {
+        setShowEditDialog(open);
+        if (!open) setEditingMed(null);
+      }}>
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Edit Medication</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Medication Name *</Label>
+              <Input 
+                placeholder="e.g., Lisinopril" 
+                value={editForm.name}
+                onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Dosage</Label>
+              <Input 
+                placeholder="e.g., 10mg" 
+                value={editForm.dosage}
+                onChange={(e) => setEditForm({ ...editForm, dosage: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Frequency</Label>
+              <Select 
+                value={editForm.frequency} 
+                onValueChange={(value) => setEditForm({ ...editForm, frequency: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select frequency" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Once daily">Once daily</SelectItem>
+                  <SelectItem value="Twice daily">Twice daily (every 12 hours)</SelectItem>
+                  <SelectItem value="Three times daily">Three times daily (every 8 hours)</SelectItem>
+                  <SelectItem value="Four times daily">Four times daily (every 6 hours)</SelectItem>
+                  <SelectItem value="Once weekly">Once weekly</SelectItem>
+                  <SelectItem value="As needed">As needed (PRN)</SelectItem>
+                  <SelectItem value="Before meals">Before meals</SelectItem>
+                  <SelectItem value="After meals">After meals</SelectItem>
+                  <SelectItem value="At bedtime">At bedtime</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Instructions</Label>
+              <Input 
+                placeholder="e.g., Take with food" 
+                value={editForm.instructions}
+                onChange={(e) => setEditForm({ ...editForm, instructions: e.target.value })}
+              />
+            </div>
+
+            {/* Status */}
+            <div className="flex items-center justify-between pt-2 border-t">
+              <div className="flex items-center gap-2">
+                <Pill className="w-4 h-4 text-primary" />
+                <Label>Active Medication</Label>
+              </div>
+              <Switch
+                checked={editForm.is_active}
+                onCheckedChange={(checked) => setEditForm({ ...editForm, is_active: checked })}
+              />
+            </div>
+
+            {/* Reminder Section */}
+            <div className="space-y-3 pt-2 border-t">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Bell className="w-4 h-4 text-primary" />
+                  <Label>Enable Reminders</Label>
+                </div>
+                <Switch
+                  checked={editForm.reminder_enabled}
+                  onCheckedChange={(checked) => setEditForm({ ...editForm, reminder_enabled: checked })}
+                />
+              </div>
+
+              {editForm.reminder_enabled && (
+                <div className="space-y-3 pl-6">
+                  <Label className="text-sm text-muted-foreground">Reminder Times</Label>
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input 
+                        type="time"
+                        value={newReminderTime}
+                        onChange={(e) => setNewReminderTime(e.target.value)}
+                        className="pl-10"
+                      />
+                    </div>
+                    <Button 
+                      type="button" 
+                      onClick={() => {
+                        if (!editForm.reminder_times.includes(newReminderTime)) {
+                          setEditForm({
+                            ...editForm,
+                            reminder_times: [...editForm.reminder_times, newReminderTime].sort(),
+                          });
+                        }
+                      }}
+                    >
+                      Add
+                    </Button>
+                  </div>
+                  {editForm.reminder_times.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {editForm.reminder_times.map((time) => (
+                        <Badge key={time} variant="secondary" className="gap-1">
+                          <Clock className="w-3 h-3" />
+                          {time}
+                          <button 
+                            onClick={() => setEditForm({
+                              ...editForm,
+                              reminder_times: editForm.reminder_times.filter(t => t !== time),
+                            })}
+                            className="ml-1 hover:text-destructive"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <Button 
+              className="w-full" 
+              onClick={handleEditMedication}
+              disabled={updateMedication.isPending}
+            >
+              {updateMedication.isPending ? "Saving..." : "Save Changes"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <div className="px-4 py-4 space-y-4">
         {/* Notification Permission Banner */}
         {notificationState.supported && notificationState.permission !== 'granted' && medications?.some(m => m.reminder_enabled) && (
@@ -582,27 +790,29 @@ const Medications = () => {
                     <Card key={med.id}>
                       <CardContent className="p-0">
                         <div className="flex items-center">
-                          <div className="flex-1">
+                          <div className="flex-1" onClick={() => openEditDialog(med)}>
                             <MedicationCard 
                               name={med.name}
                               dosage={med.dosage || ""}
                               frequency={med.frequency || ""}
                             />
                           </div>
-                          <div className="pr-3 flex items-center gap-2 border-l pl-3">
-                            {med.reminder_times && Array.isArray(med.reminder_times) && med.reminder_times.length > 0 && (
-                              <div className="text-xs text-muted-foreground">
-                                <Clock className="w-3 h-3 inline mr-1" />
-                                {(med.reminder_times as string[]).join(", ")}
-                              </div>
-                            )}
+                          <div className="pr-2 flex flex-col justify-center gap-1 border-l pl-2">
                             <Button
                               variant="ghost"
                               size="icon"
-                              className={`h-8 w-8 ${med.reminder_enabled ? 'text-primary' : 'text-muted-foreground'}`}
-                              onClick={() => toggleMedicationReminder(med)}
+                              className="h-8 w-8"
+                              onClick={() => openEditDialog(med)}
                             >
-                              <Bell className="w-4 h-4" />
+                              <Edit2 className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                              onClick={() => handleDeleteMedication(med.id)}
+                            >
+                              <Trash2 className="w-4 h-4" />
                             </Button>
                           </div>
                         </div>
@@ -625,12 +835,37 @@ const Medications = () => {
                   <Skeleton className="h-20 rounded-xl" />
                 ) : filteredPastMeds.length > 0 ? (
                   filteredPastMeds.map((med) => (
-                    <MedicationCard 
-                      key={med.id} 
-                      name={med.name}
-                      dosage={med.dosage || ""}
-                      frequency={med.frequency || ""}
-                    />
+                    <Card key={med.id}>
+                      <CardContent className="p-0">
+                        <div className="flex items-center">
+                          <div className="flex-1" onClick={() => openEditDialog(med)}>
+                            <MedicationCard 
+                              name={med.name}
+                              dosage={med.dosage || ""}
+                              frequency={med.frequency || ""}
+                            />
+                          </div>
+                          <div className="pr-2 flex flex-col justify-center gap-1 border-l pl-2">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => openEditDialog(med)}
+                            >
+                              <Edit2 className="w-4 h-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                              onClick={() => handleDeleteMedication(med.id)}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
                   ))
                 ) : (
                   <div className="text-center py-8">
