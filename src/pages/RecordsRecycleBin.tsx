@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
-import { Trash2, RotateCcw, AlertCircle, Paperclip, Search, CheckSquare, Square } from "lucide-react";
+import { Trash2, RotateCcw, AlertCircle, Paperclip, Search, CheckSquare, Square, Download, FileText, ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { jsPDF } from "jspdf";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
@@ -8,6 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/shared/EmptyState";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -157,6 +164,129 @@ const RecordsRecycleBin = () => {
   const allSelected = filteredRecords.length > 0 && selectedIds.size === filteredRecords.length;
   const someSelected = selectedIds.size > 0;
 
+  // Export functions
+  const getRecordsToExport = () => {
+    if (selectedIds.size > 0) {
+      return filteredRecords.filter(r => selectedIds.has(r.id));
+    }
+    return filteredRecords;
+  };
+
+  const formatRecordForExport = (record: any) => {
+    const lines = [
+      `Title: ${record.title}`,
+      `Type: ${record.record_type.replace('_', ' ')}`,
+      record.description ? `Description: ${record.description}` : null,
+      record.doctor_name ? `Doctor: ${record.doctor_name}` : null,
+      record.facility_name ? `Facility: ${record.facility_name}` : null,
+      record.record_date ? `Record Date: ${format(new Date(record.record_date), "MMMM d, yyyy")}` : null,
+      record.category ? `Category: ${record.category}` : null,
+      record.tags?.length ? `Tags: ${record.tags.join(', ')}` : null,
+      `Deleted: ${format(new Date(record.deleted_at!), "MMMM d, yyyy")}`,
+      record.file_url ? `Has Attachment: Yes` : null,
+    ].filter(Boolean);
+    return lines.join('\n');
+  };
+
+  const exportAsText = () => {
+    const records = getRecordsToExport();
+    if (records.length === 0) {
+      toast.error("No records to export");
+      return;
+    }
+
+    const content = records.map((record, index) => {
+      return `--- Record ${index + 1} ---\n${formatRecordForExport(record)}`;
+    }).join('\n\n');
+
+    const header = `Medical Records Export\nExported: ${format(new Date(), "MMMM d, yyyy 'at' h:mm a")}\nTotal Records: ${records.length}\n\n`;
+    const fullContent = header + content;
+
+    const blob = new Blob([fullContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `medical-records-backup-${format(new Date(), "yyyy-MM-dd")}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${records.length} records as text`);
+  };
+
+  const exportAsPDF = () => {
+    const records = getRecordsToExport();
+    if (records.length === 0) {
+      toast.error("No records to export");
+      return;
+    }
+
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const margin = 20;
+    const maxWidth = pageWidth - margin * 2;
+    let yPos = 20;
+
+    // Title
+    doc.setFontSize(18);
+    doc.setFont("helvetica", "bold");
+    doc.text("Medical Records Backup", margin, yPos);
+    yPos += 10;
+
+    // Export info
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Exported: ${format(new Date(), "MMMM d, yyyy 'at' h:mm a")}`, margin, yPos);
+    yPos += 5;
+    doc.text(`Total Records: ${records.length}`, margin, yPos);
+    yPos += 15;
+
+    records.forEach((record, index) => {
+      // Check if we need a new page
+      if (yPos > 250) {
+        doc.addPage();
+        yPos = 20;
+      }
+
+      // Record header
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "bold");
+      doc.text(`Record ${index + 1}: ${record.title}`, margin, yPos);
+      yPos += 7;
+
+      // Record details
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+
+      const details = [
+        `Type: ${record.record_type.replace('_', ' ')}`,
+        record.description ? `Description: ${record.description}` : null,
+        record.doctor_name ? `Doctor: ${record.doctor_name}` : null,
+        record.facility_name ? `Facility: ${record.facility_name}` : null,
+        record.record_date ? `Record Date: ${format(new Date(record.record_date), "MMMM d, yyyy")}` : null,
+        record.category ? `Category: ${record.category}` : null,
+        record.tags?.length ? `Tags: ${record.tags.join(', ')}` : null,
+        `Deleted: ${format(new Date(record.deleted_at!), "MMMM d, yyyy")}`,
+        record.file_url ? `Has Attachment: Yes` : null,
+      ].filter(Boolean);
+
+      details.forEach(detail => {
+        if (yPos > 280) {
+          doc.addPage();
+          yPos = 20;
+        }
+        const lines = doc.splitTextToSize(detail as string, maxWidth);
+        doc.text(lines, margin, yPos);
+        yPos += lines.length * 5;
+      });
+
+      yPos += 10;
+    });
+
+    doc.save(`medical-records-backup-${format(new Date(), "yyyy-MM-dd")}.pdf`);
+    toast.success(`Exported ${records.length} records as PDF`);
+  };
+
   return (
     <AppLayout>
       <PageHeader
@@ -228,6 +358,27 @@ const RecordsRecycleBin = () => {
                 </Button>
               </>
             )}
+
+            {/* Export Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-1.5 ms-auto">
+                  <Download className="w-3.5 h-3.5" />
+                  Export {selectedIds.size > 0 ? `(${selectedIds.size})` : "All"}
+                  <ChevronDown className="w-3 h-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={exportAsText} className="gap-2">
+                  <FileText className="w-4 h-4" />
+                  Export as Text (.txt)
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={exportAsPDF} className="gap-2">
+                  <FileText className="w-4 h-4" />
+                  Export as PDF
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         )}
 
