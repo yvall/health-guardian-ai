@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.calculate-hd-profile]
 verify_jwt = false
+
+[functions.cleanup-expired-records]
+verify_jwt = false
