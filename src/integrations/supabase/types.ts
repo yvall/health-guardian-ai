@@ -415,9 +415,11 @@ export type Database = {
           is_revoked: boolean
           last_accessed_at: string | null
           max_accesses: number | null
+          owner_email: string | null
           recipient_email: string | null
           recipient_name: string | null
           record_id: string
+          record_ids: string[] | null
           share_token: string
           user_id: string
         }
@@ -429,9 +431,11 @@ export type Database = {
           is_revoked?: boolean
           last_accessed_at?: string | null
           max_accesses?: number | null
+          owner_email?: string | null
           recipient_email?: string | null
           recipient_name?: string | null
           record_id: string
+          record_ids?: string[] | null
           share_token: string
           user_id: string
         }
@@ -443,9 +447,11 @@ export type Database = {
           is_revoked?: boolean
           last_accessed_at?: string | null
           max_accesses?: number | null
+          owner_email?: string | null
           recipient_email?: string | null
           recipient_name?: string | null
           record_id?: string
+          record_ids?: string[] | null
           share_token?: string
           user_id?: string
         }
