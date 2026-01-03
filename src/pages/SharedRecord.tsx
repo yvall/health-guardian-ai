@@ -48,8 +48,9 @@ export default function SharedRecord() {
       }
 
       try {
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
         const response = await fetch(
-          `https://qqzeysevhnxyconudtib.supabase.co/functions/v1/access-shared-record?token=${token}`
+          `${supabaseUrl}/functions/v1/access-shared-record?token=${token}`
         );
         const result = await response.json();
 
