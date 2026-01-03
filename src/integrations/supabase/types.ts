@@ -732,6 +732,44 @@ export type Database = {
         }
         Relationships: []
       }
+      suggestion_followups: {
+        Row: {
+          completed: boolean
+          created_at: string
+          id: string
+          response: string | null
+          scheduled_for: string
+          suggestion_id: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          created_at?: string
+          id?: string
+          response?: string | null
+          scheduled_for: string
+          suggestion_id: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean
+          created_at?: string
+          id?: string
+          response?: string | null
+          scheduled_for?: string
+          suggestion_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suggestion_followups_suggestion_id_fkey"
+            columns: ["suggestion_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_suggestions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_hd_profiles: {
         Row: {
           authority: string | null
@@ -889,6 +927,124 @@ export type Database = {
             columns: ["family_profile_id"]
             isOneToOne: false
             referencedRelation: "family_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_conversations: {
+        Row: {
+          created_at: string
+          id: string
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wellness_messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          metadata: Json | null
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_suggestions: {
+        Row: {
+          accepted_at: string | null
+          category: string
+          completed_at: string | null
+          conversation_id: string | null
+          created_at: string
+          decline_reason: string | null
+          declined_at: string | null
+          feedback_comment: string | null
+          id: string
+          rating: number | null
+          status: string
+          suggestion_text: string
+          user_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          category: string
+          completed_at?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          decline_reason?: string | null
+          declined_at?: string | null
+          feedback_comment?: string | null
+          id?: string
+          rating?: number | null
+          status?: string
+          suggestion_text: string
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          category?: string
+          completed_at?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          decline_reason?: string | null
+          declined_at?: string | null
+          feedback_comment?: string | null
+          id?: string
+          rating?: number | null
+          status?: string
+          suggestion_text?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_suggestions_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_conversations"
             referencedColumns: ["id"]
           },
         ]

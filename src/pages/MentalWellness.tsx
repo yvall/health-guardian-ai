@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Brain, BookOpen, Wind, Moon, Heart, ChevronRight, Sparkles } from "lucide-react";
+import { Brain, BookOpen, Wind, Moon, Heart, ChevronRight, Sparkles, Bot } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -134,6 +134,25 @@ const MentalWellness = () => {
             </Card>
           ))}
         </div>
+
+        {/* AI Wellness Assistant Card */}
+        <Card 
+          className="bg-gradient-to-br from-primary/10 to-purple-500/10 border-primary/20 cursor-pointer hover:shadow-md transition-all"
+          onClick={() => navigate("/mental/chat")}
+        >
+          <CardContent className="p-4">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center flex-shrink-0">
+                <Sparkles className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-semibold text-foreground">AI Wellness Assistant</h3>
+                <p className="text-sm text-muted-foreground">Personalized support and suggestions</p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-muted-foreground" />
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Stress Management Card */}
         <Card 

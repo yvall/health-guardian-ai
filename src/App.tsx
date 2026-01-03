@@ -8,6 +8,7 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { MedicationReminderProvider } from "@/components/providers/MedicationReminderProvider";
 import { AppointmentReminderProvider } from "@/components/providers/AppointmentReminderProvider";
 import { PredictionNotificationProvider } from "@/components/providers/PredictionNotificationProvider";
+import { SuggestionFollowupProvider } from "@/components/providers/SuggestionFollowupProvider";
 import { RTLProvider } from "@/components/providers/RTLProvider";
 import Index from "./pages/Index";
 import Medical from "./pages/Medical";
@@ -22,6 +23,7 @@ import MoodTracking from "./pages/MoodTracking";
 import Journals from "./pages/Journals";
 import AllJournals from "./pages/AllJournals";
 import JournalRecycleBin from "./pages/JournalRecycleBin";
+import WellnessChat from "./pages/WellnessChat";
 import HealthOverview from "./pages/HealthOverview";
 import AIChat from "./pages/AIChat";
 import Auth from "./pages/Auth";
@@ -40,6 +42,7 @@ const App = () => (
             <MedicationReminderProvider>
               <AppointmentReminderProvider>
                 <PredictionNotificationProvider>
+                  <SuggestionFollowupProvider>
                   <Routes>
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
@@ -52,6 +55,7 @@ const App = () => (
                   <Route path="/mental/journals" element={<ProtectedRoute><Journals /></ProtectedRoute>} />
                   <Route path="/mental/journals/all" element={<ProtectedRoute><AllJournals /></ProtectedRoute>} />
                   <Route path="/mental/journals/bin" element={<ProtectedRoute><JournalRecycleBin /></ProtectedRoute>} />
+                  <Route path="/mental/chat" element={<ProtectedRoute><WellnessChat /></ProtectedRoute>} />
                   <Route path="/appointments" element={<ProtectedRoute><Appointments /></ProtectedRoute>} />
                   <Route path="/health-overview" element={<ProtectedRoute><HealthOverview /></ProtectedRoute>} />
                   <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
@@ -60,6 +64,7 @@ const App = () => (
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>
+                  </SuggestionFollowupProvider>
                 </PredictionNotificationProvider>
               </AppointmentReminderProvider>
             </MedicationReminderProvider>

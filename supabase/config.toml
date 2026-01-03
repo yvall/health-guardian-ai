@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.send-share-notification]
 verify_jwt = false
+
+[functions.wellness-chat]
+verify_jwt = false
