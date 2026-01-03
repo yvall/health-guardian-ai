@@ -13,6 +13,8 @@ import { useSummaryDueCheck } from "@/hooks/useJournalSummaries";
 import { MoodPredictionBanner } from "@/components/journals/MoodPredictionBanner";
 import { InsightsCard } from "@/components/journals/InsightsCard";
 import { useSuggestionHistory } from "@/hooks/useWellnessSuggestions";
+import { ActiveSuggestionsWidget } from "@/components/wellness-chat/ActiveSuggestionsWidget";
+import { ProgressReportCard } from "@/components/wellness-chat/ProgressReportCard";
 const MentalWellness = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -159,6 +161,12 @@ const MentalWellness = () => {
             </div>
           </CardContent>
         </Card>
+
+        {/* Active Suggestions Widget */}
+        <ActiveSuggestionsWidget />
+
+        {/* Weekly Progress Report */}
+        <ProgressReportCard period="weekly" />
 
         {/* My Progress Card */}
         <Card 

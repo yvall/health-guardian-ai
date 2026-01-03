@@ -1,5 +1,5 @@
-import { useState, useRef, useEffect } from "react";
-import { Sparkles, RefreshCw } from "lucide-react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Sparkles, RefreshCw, Mic, MicOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -13,6 +13,7 @@ import {
   useSendWellnessMessage,
   useCreateWellnessConversation,
 } from "@/hooks/useWellnessChat";
+import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { toast } from "sonner";
 
 interface DisplayMessage {
@@ -23,13 +24,36 @@ interface DisplayMessage {
   isStreaming?: boolean;
 }
 
-const suggestedQuestions = [
+// Diverse prompts with categories for variety
+const allPrompts = [
+  // Stress & Relaxation
   "I'm feeling stressed today",
   "Help me relax",
+  "I need some calm right now",
+  // Mood
   "I need a mood boost",
+  "I'm feeling anxious",
+  "Help me feel more positive",
+  // Sleep
   "What can I do to sleep better?",
+  "I'm having trouble winding down",
+  // Mindfulness
   "Give me a mindfulness exercise",
+  "Help me practice gratitude",
+  "Guide me through deep breathing",
+  // Energy
+  "I need more energy",
+  "I'm feeling unmotivated",
+  // Reflection
+  "Help me reflect on my day",
+  "I want to set an intention",
 ];
+
+// Get 5 random prompts for variety
+const getRandomPrompts = () => {
+  const shuffled = [...allPrompts].sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, 5);
+};
 
 const WellnessChat = () => {
   const { t } = useTranslation();
@@ -43,6 +67,20 @@ const WellnessChat = () => {
   const [streamingContent, setStreamingContent] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [localMessages, setLocalMessages] = useState<DisplayMessage[]>([]);
+  const [suggestedPrompts] = useState(() => getRandomPrompts());
+  
+  // Speech recognition for voice input
+  const { isListening, isSupported: voiceSupported, startListening, stopListening } = useSpeechRecognition({
+    onResult: (transcript) => {
+      if (transcript.trim() && conversation?.id && !isStreaming) {
+        handleSend(transcript.trim());
+      }
+    },
+    onError: (error) => {
+      toast.error(`Voice recognition error: ${error}`);
+    },
+    continuous: false,
+  });
 
   // Sync database messages to local state
   useEffect(() => {
@@ -166,7 +204,7 @@ const WellnessChat = () => {
                 
                 {/* Suggested questions */}
                 <div className="flex flex-wrap gap-2 justify-center max-w-sm">
-                  {suggestedQuestions.map((question) => (
+                  {suggestedPrompts.map((question) => (
                     <Button
                       key={question}
                       variant="outline"
@@ -214,16 +252,56 @@ const WellnessChat = () => {
                     </div>
                   </div>
                 )}
+                
+                {/* Quick prompts when conversation has messages */}
+                {!isStreaming && (
+                  <div className="py-4 border-t border-border/50 mt-4">
+                    <p className="text-xs text-muted-foreground mb-2 text-center">Try asking:</p>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                      {suggestedPrompts.slice(0, 3).map((question) => (
+                        <Button
+                          key={question}
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleSend(question)}
+                          className="text-xs"
+                        >
+                          {question}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </>
             )}
           </div>
         </ScrollArea>
 
-        <ChatInput
-          onSend={handleSend}
-          placeholder="Share how you're feeling..."
-          disabled={isLoading || isStreaming}
-        />
+        {/* Voice input button and chat input */}
+        <div className="flex items-center gap-2 px-4 pb-2">
+          {voiceSupported && (
+            <Button
+              variant={isListening ? "destructive" : "outline"}
+              size="icon"
+              className="w-10 h-10 rounded-full flex-shrink-0"
+              onClick={isListening ? stopListening : startListening}
+              disabled={isLoading || isStreaming}
+            >
+              {isListening ? (
+                <MicOff className="w-5 h-5" />
+              ) : (
+                <Mic className="w-5 h-5" />
+              )}
+            </Button>
+          )}
+          <div className="flex-1">
+            <ChatInput
+              onSend={handleSend}
+              placeholder={isListening ? "Listening..." : "Share how you're feeling..."}
+              disabled={isLoading || isStreaming || isListening}
+            />
+          </div>
+        </div>
       </div>
     </AppLayout>
   );

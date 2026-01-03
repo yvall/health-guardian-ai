@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Trophy, Star, Filter, ChevronRight, CheckCircle, XCircle, Clock, Sparkles } from "lucide-react";
+import { Trophy, Star, ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -7,8 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSuggestionHistory, WellnessSuggestion } from "@/hooks/useWellnessSuggestions";
+import { useSuggestionHistory, useCompleteSuggestion, useDeclineSuggestion, WellnessSuggestion } from "@/hooks/useWellnessSuggestions";
+import { SuggestionFeedbackDialog } from "@/components/wellness-chat/SuggestionFeedbackDialog";
 import { format } from "date-fns";
+import { toast } from "sonner";
 
 const categoryColors: Record<string, { bg: string; text: string }> = {
   mindfulness: { bg: "bg-green-500/10", text: "text-green-600" },
@@ -29,7 +31,12 @@ const statusIcons = {
 const SuggestionHistory = () => {
   const { t } = useTranslation();
   const { data: suggestions = [], isLoading } = useSuggestionHistory();
+  const completeSuggestion = useCompleteSuggestion();
+  const declineSuggestion = useDeclineSuggestion();
   const [activeTab, setActiveTab] = useState<string>("all");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
+  const [selectedSuggestion, setSelectedSuggestion] = useState<WellnessSuggestion | null>(null);
 
   // Calculate stats
   const stats = useMemo(() => {
@@ -81,14 +88,50 @@ const SuggestionHistory = () => {
     );
   };
 
+  const handleComplete = (suggestion: WellnessSuggestion) => {
+    setSelectedSuggestion(suggestion);
+    setFeedbackDialogOpen(true);
+  };
+
+  const handleFeedbackSubmit = async (rating: number, comment?: string) => {
+    if (!selectedSuggestion) return;
+    
+    try {
+      await completeSuggestion.mutateAsync({
+        suggestionId: selectedSuggestion.id,
+        rating,
+        feedbackComment: comment,
+      });
+      toast.success("Great job completing this suggestion!");
+      setFeedbackDialogOpen(false);
+      setSelectedSuggestion(null);
+    } catch (error) {
+      toast.error("Failed to complete suggestion");
+    }
+  };
+
+  const handleSkip = async (suggestionId: string) => {
+    try {
+      await declineSuggestion.mutateAsync({ suggestionId, reason: "Skipped" });
+      toast.success("Suggestion skipped");
+    } catch (error) {
+      toast.error("Failed to skip suggestion");
+    }
+  };
+
   const SuggestionItem = ({ suggestion }: { suggestion: WellnessSuggestion }) => {
     const StatusIcon = statusIcons[suggestion.status];
     const colors = categoryColors[suggestion.category] || categoryColors.other;
+    const isExpanded = expandedId === suggestion.id;
+    const isActive = suggestion.status === "accepted";
 
     return (
       <Card className="mb-3">
         <CardContent className="p-4">
-          <div className="flex items-start gap-3">
+          <div 
+            className="flex items-start gap-3 cursor-pointer"
+            onClick={() => setExpandedId(isExpanded ? null : suggestion.id)}
+          >
             <div className={`w-8 h-8 rounded-lg ${colors.bg} flex items-center justify-center flex-shrink-0`}>
               <StatusIcon className={`w-4 h-4 ${
                 suggestion.status === "completed" ? "text-green-600" :
@@ -97,7 +140,9 @@ const SuggestionHistory = () => {
               }`} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-foreground line-clamp-2">{suggestion.suggestion_text}</p>
+              <p className={`text-sm text-foreground ${isExpanded ? '' : 'line-clamp-2'}`}>
+                {suggestion.suggestion_text}
+              </p>
               <div className="flex items-center gap-2 mt-2 flex-wrap">
                 <Badge variant="secondary" className={`text-xs ${colors.bg} ${colors.text} border-0`}>
                   {suggestion.category}
@@ -107,18 +152,75 @@ const SuggestionHistory = () => {
                 </span>
                 {suggestion.rating && renderStars(suggestion.rating)}
               </div>
+            </div>
+            <Button variant="ghost" size="icon" className="w-6 h-6 flex-shrink-0">
+              {isExpanded ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </Button>
+          </div>
+          
+          {isExpanded && (
+            <div className="mt-4 pt-4 border-t border-border/50 space-y-3">
               {suggestion.feedback_comment && (
-                <p className="text-xs text-muted-foreground mt-2 italic">
+                <p className="text-sm text-muted-foreground italic bg-muted/30 rounded-lg p-3">
                   "{suggestion.feedback_comment}"
                 </p>
               )}
               {suggestion.decline_reason && (
-                <p className="text-xs text-muted-foreground mt-2">
-                  Declined: {suggestion.decline_reason}
+                <p className="text-sm text-muted-foreground bg-muted/30 rounded-lg p-3">
+                  <span className="font-medium">Reason:</span> {suggestion.decline_reason}
                 </p>
               )}
+              
+              {/* Quick actions for active suggestions */}
+              {isActive && (
+                <div className="flex gap-2 pt-2">
+                  <Button
+                    size="sm"
+                    variant="default"
+                    className="flex-1"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleComplete(suggestion);
+                    }}
+                    disabled={completeSuggestion.isPending}
+                  >
+                    <CheckCircle className="w-4 h-4 mr-1" />
+                    Mark Complete
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="flex-1"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSkip(suggestion.id);
+                    }}
+                    disabled={declineSuggestion.isPending}
+                  >
+                    <XCircle className="w-4 h-4 mr-1" />
+                    Skip
+                  </Button>
+                </div>
+              )}
+              
+              {/* Timestamps */}
+              <div className="text-xs text-muted-foreground space-y-1">
+                {suggestion.accepted_at && (
+                  <p>Accepted: {format(new Date(suggestion.accepted_at), "MMM d, yyyy 'at' h:mm a")}</p>
+                )}
+                {suggestion.completed_at && (
+                  <p>Completed: {format(new Date(suggestion.completed_at), "MMM d, yyyy 'at' h:mm a")}</p>
+                )}
+                {suggestion.declined_at && (
+                  <p>Skipped: {format(new Date(suggestion.declined_at), "MMM d, yyyy 'at' h:mm a")}</p>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </CardContent>
       </Card>
     );
@@ -223,6 +325,13 @@ const SuggestionHistory = () => {
           </Tabs>
         </div>
       </div>
+
+      <SuggestionFeedbackDialog
+        open={feedbackDialogOpen}
+        onOpenChange={setFeedbackDialogOpen}
+        onSubmit={handleFeedbackSubmit}
+        suggestionText={selectedSuggestion?.suggestion_text}
+      />
     </AppLayout>
   );
 };
