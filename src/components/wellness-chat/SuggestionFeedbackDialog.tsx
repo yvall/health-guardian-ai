@@ -17,7 +17,7 @@ interface SuggestionFeedbackDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (rating: number, comment?: string) => void;
-  suggestionText: string;
+  suggestionText?: string;
 }
 
 export function SuggestionFeedbackDialog({
@@ -49,9 +49,11 @@ export function SuggestionFeedbackDialog({
         </DialogHeader>
         
         <div className="space-y-4 py-4">
-          <div className="p-3 bg-muted/50 rounded-lg">
-            <p className="text-sm text-muted-foreground">{suggestionText}</p>
-          </div>
+          {suggestionText && (
+            <div className="p-3 bg-muted/50 rounded-lg">
+              <p className="text-sm text-muted-foreground">{suggestionText}</p>
+            </div>
+          )}
           
           {/* Star Rating */}
           <div className="flex flex-col items-center gap-2">
