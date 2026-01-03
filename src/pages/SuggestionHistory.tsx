@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef } from "react";
-import { Trophy, Star, ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Sparkles, Download, Share2, TrendingUp, TrendingDown, Minus, Calendar, Flame, BarChart3, ChevronRight } from "lucide-react";
+import { Trophy, Star, ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Sparkles, Download, Share2, TrendingUp, TrendingDown, Minus, Calendar, Flame, BarChart3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -7,12 +7,11 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSuggestionHistory, useCompleteSuggestion, useDeclineSuggestion, WellnessSuggestion } from "@/hooks/useWellnessSuggestions";
+import { useSuggestionHistory, useActiveSuggestions, useCompleteSuggestion, useDeclineSuggestion, WellnessSuggestion } from "@/hooks/useWellnessSuggestions";
 import { useMoodEntries } from "@/hooks/useMoodEntries";
 import { SuggestionFeedbackDialog } from "@/components/wellness-chat/SuggestionFeedbackDialog";
 import { GamificationWidget } from "@/components/wellness/GamificationWidget";
-import { GoalsWidget } from "@/components/wellness/GoalsWidget";
+import { UnifiedGoalsSuggestions } from "@/components/wellness/UnifiedGoalsSuggestions";
 import { format, subDays, subMonths, eachWeekOfInterval, endOfWeek, isSameDay, startOfDay } from "date-fns";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
@@ -45,10 +44,10 @@ const SuggestionHistory = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: suggestions = [], isLoading } = useSuggestionHistory();
+  const { data: activeSuggestions = [], isLoading: activeLoading } = useActiveSuggestions();
   const { data: moodEntries = [] } = useMoodEntries();
   const completeSuggestion = useCompleteSuggestion();
   const declineSuggestion = useDeclineSuggestion();
-  const [activeTab, setActiveTab] = useState<string>("accepted");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
   const [selectedSuggestion, setSelectedSuggestion] = useState<WellnessSuggestion | null>(null);
@@ -106,10 +105,6 @@ const SuggestionHistory = () => {
     });
   }, [suggestions, moodEntries]);
 
-  // Filter suggestions based on active tab (no "all" option here)
-  const filteredSuggestions = useMemo(() => {
-    return suggestions.filter(s => s.status === activeTab);
-  }, [suggestions, activeTab]);
 
   // Streak tracking
   const streakData = useMemo(() => {
@@ -423,52 +418,11 @@ const SuggestionHistory = () => {
         {/* Gamification Widget */}
         <GamificationWidget />
 
-        {/* Suggestions with Tabs - Active/Done/Skipped + View All link */}
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-semibold text-base">Suggestions</h3>
-            <Button variant="ghost" size="sm" onClick={() => navigate("/mental/progress/all")}>
-              View All <ChevronRight className="w-4 h-4 ml-1" />
-            </Button>
-          </div>
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="accepted" className="text-xs">Active ({stats.accepted})</TabsTrigger>
-              <TabsTrigger value="completed" className="text-xs">Done ({stats.completed})</TabsTrigger>
-              <TabsTrigger value="declined" className="text-xs">Skipped ({stats.declined})</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value={activeTab} className="mt-4">
-              {isLoading ? (
-                <div className="text-center py-8 text-muted-foreground">Loading...</div>
-              ) : filteredSuggestions.length === 0 ? (
-                <Card className="bg-muted/30 border-dashed">
-                  <CardContent className="p-6 text-center">
-                    <Sparkles className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
-                    <p className="text-sm text-muted-foreground">
-                      No {activeTab === "accepted" ? "active" : activeTab} suggestions.
-                    </p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div>
-                  {filteredSuggestions.slice(0, 5).map((suggestion) => (
-                    <SuggestionItem key={suggestion.id} suggestion={suggestion} />
-                  ))}
-                  {filteredSuggestions.length > 5 && (
-                    <Button 
-                      variant="outline" 
-                      className="w-full mt-2"
-                      onClick={() => navigate("/mental/progress/all")}
-                    >
-                      View all {filteredSuggestions.length} suggestions
-                    </Button>
-                  )}
-                </div>
-              )}
-            </TabsContent>
-          </Tabs>
-        </div>
+        {/* Unified Goals & Suggestions */}
+        <UnifiedGoalsSuggestions 
+          activeSuggestions={activeSuggestions} 
+          isLoading={activeLoading} 
+        />
 
         {/* Streak Tracker */}
         <Card className="bg-gradient-to-br from-orange-500/10 to-amber-500/5 border-orange-500/20">
@@ -591,8 +545,6 @@ const SuggestionHistory = () => {
           </Card>
         )}
 
-        {/* Goals Widget */}
-        <GoalsWidget />
 
         {/* Monthly Trends */}
         <Card ref={reportRef}>
