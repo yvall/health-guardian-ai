@@ -25,6 +25,9 @@ import AllJournals from "./pages/AllJournals";
 import JournalRecycleBin from "./pages/JournalRecycleBin";
 import WellnessChat from "./pages/WellnessChat";
 import SuggestionHistory from "./pages/SuggestionHistory";
+import AllSuggestions from "./pages/AllSuggestions";
+import AIInsights from "./pages/AIInsights";
+import AllJournalSummaries from "./pages/AllJournalSummaries";
 import HealthOverview from "./pages/HealthOverview";
 import AIChat from "./pages/AIChat";
 import Auth from "./pages/Auth";
@@ -58,6 +61,9 @@ const App = () => (
                   <Route path="/mental/journals/bin" element={<ProtectedRoute><JournalRecycleBin /></ProtectedRoute>} />
                   <Route path="/mental/chat" element={<ProtectedRoute><WellnessChat /></ProtectedRoute>} />
                   <Route path="/mental/progress" element={<ProtectedRoute><SuggestionHistory /></ProtectedRoute>} />
+                  <Route path="/mental/progress/all" element={<ProtectedRoute><AllSuggestions /></ProtectedRoute>} />
+                  <Route path="/mental/insights" element={<ProtectedRoute><AIInsights /></ProtectedRoute>} />
+                  <Route path="/mental/summaries" element={<ProtectedRoute><AllJournalSummaries /></ProtectedRoute>} />
                   <Route path="/appointments" element={<ProtectedRoute><Appointments /></ProtectedRoute>} />
                   <Route path="/health-overview" element={<ProtectedRoute><HealthOverview /></ProtectedRoute>} />
                   <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />

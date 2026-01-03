@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef } from "react";
-import { Trophy, Star, ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Sparkles, Download, Share2, TrendingUp, TrendingDown, Minus, Calendar, Flame, BarChart3 } from "lucide-react";
+import { Trophy, Star, ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Sparkles, Download, Share2, TrendingUp, TrendingDown, Minus, Calendar, Flame, BarChart3, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +11,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSuggestionHistory, useCompleteSuggestion, useDeclineSuggestion, WellnessSuggestion } from "@/hooks/useWellnessSuggestions";
 import { useMoodEntries } from "@/hooks/useMoodEntries";
 import { SuggestionFeedbackDialog } from "@/components/wellness-chat/SuggestionFeedbackDialog";
-import { format, subDays, subMonths, startOfMonth, endOfMonth, eachWeekOfInterval, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, startOfDay } from "date-fns";
+import { GamificationWidget } from "@/components/wellness/GamificationWidget";
+import { GoalsWidget } from "@/components/wellness/GoalsWidget";
+import { format, subDays, subMonths, eachWeekOfInterval, endOfWeek, isSameDay, startOfDay } from "date-fns";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
 
@@ -40,11 +43,12 @@ const moodValues: Record<string, number> = {
 
 const SuggestionHistory = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { data: suggestions = [], isLoading } = useSuggestionHistory();
   const { data: moodEntries = [] } = useMoodEntries();
   const completeSuggestion = useCompleteSuggestion();
   const declineSuggestion = useDeclineSuggestion();
-  const [activeTab, setActiveTab] = useState<string>("all");
+  const [activeTab, setActiveTab] = useState<string>("accepted");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
   const [selectedSuggestion, setSelectedSuggestion] = useState<WellnessSuggestion | null>(null);
@@ -83,7 +87,6 @@ const SuggestionHistory = () => {
       const total = weekSuggestions.length;
       const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
       
-      // Mood for this week
       const weekMoods = moodEntries.filter(m => {
         const date = new Date(m.recorded_at);
         return date >= weekStart && date <= weekEnd;
@@ -103,13 +106,12 @@ const SuggestionHistory = () => {
     });
   }, [suggestions, moodEntries]);
 
-  // Filter suggestions based on active tab
+  // Filter suggestions based on active tab (no "all" option here)
   const filteredSuggestions = useMemo(() => {
-    if (activeTab === "all") return suggestions;
     return suggestions.filter(s => s.status === activeTab);
   }, [suggestions, activeTab]);
 
-  // Streak tracking - consecutive days with completed suggestions
+  // Streak tracking
   const streakData = useMemo(() => {
     const completedSuggestions = suggestions
       .filter(s => s.status === "completed" && s.completed_at)
@@ -119,12 +121,10 @@ const SuggestionHistory = () => {
       return { currentStreak: 0, longestStreak: 0, streakDays: [] as Date[] };
     }
     
-    // Get unique completion dates
     const completionDates = [...new Set(
       completedSuggestions.map(s => startOfDay(new Date(s.completed_at!)).getTime())
     )].map(ts => new Date(ts)).sort((a, b) => b.getTime() - a.getTime());
     
-    // Calculate current streak
     let currentStreak = 0;
     const today = startOfDay(new Date());
     const yesterday = startOfDay(subDays(new Date(), 1));
@@ -144,7 +144,6 @@ const SuggestionHistory = () => {
       }
     }
     
-    // Calculate longest streak
     let longestStreak = 0;
     let tempStreak = 1;
     for (let i = 1; i < completionDates.length; i++) {
@@ -171,9 +170,7 @@ const SuggestionHistory = () => {
       const total = categorySuggestions.length;
       const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
       
-      const ratings = categorySuggestions
-        .filter(s => s.rating)
-        .map(s => s.rating!);
+      const ratings = categorySuggestions.filter(s => s.rating).map(s => s.rating!);
       const avgRating = ratings.length > 0 
         ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1)
         : null;
@@ -182,7 +179,7 @@ const SuggestionHistory = () => {
     }).filter(c => c.total > 0).sort((a, b) => b.rate - a.rate);
   }, [suggestions]);
 
-  // Achievement badges based on completion + streaks
+  // Achievement badges
   const achievements = useMemo(() => {
     const badges = [];
     if (stats.completed >= 1) badges.push({ label: "First Step", icon: "🌱", desc: "Completed your first suggestion" });
@@ -190,7 +187,6 @@ const SuggestionHistory = () => {
     if (stats.completed >= 10) badges.push({ label: "Wellness Warrior", icon: "🏆", desc: "Completed 10 suggestions" });
     if (stats.completed >= 25) badges.push({ label: "Master", icon: "👑", desc: "Completed 25 suggestions" });
     if (stats.avgRating && parseFloat(stats.avgRating) >= 4) badges.push({ label: "High Standards", icon: "⭐", desc: "Average rating of 4+ stars" });
-    // Streak badges
     if (streakData.currentStreak >= 3) badges.push({ label: "On Fire", icon: "🔥", desc: "3+ day streak" });
     if (streakData.currentStreak >= 7) badges.push({ label: "Week Warrior", icon: "💫", desc: "7+ day streak" });
     if (streakData.longestStreak >= 14) badges.push({ label: "Unstoppable", icon: "🚀", desc: "14+ day streak achieved" });
@@ -204,9 +200,7 @@ const SuggestionHistory = () => {
         {[1, 2, 3, 4, 5].map((star) => (
           <Star
             key={star}
-            className={`w-3 h-3 ${
-              star <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"
-            }`}
+            className={`w-3 h-3 ${star <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`}
           />
         ))}
       </div>
@@ -220,7 +214,6 @@ const SuggestionHistory = () => {
 
   const handleFeedbackSubmit = async (rating: number, comment?: string) => {
     if (!selectedSuggestion) return;
-    
     try {
       await completeSuggestion.mutateAsync({
         suggestionId: selectedSuggestion.id,
@@ -248,14 +241,11 @@ const SuggestionHistory = () => {
     const doc = new jsPDF();
     const pageWidth = doc.internal.pageSize.getWidth();
     
-    // Title
     doc.setFontSize(20);
     doc.text("Wellness Progress Report", pageWidth / 2, 20, { align: "center" });
-    
     doc.setFontSize(12);
     doc.text(format(new Date(), "MMMM d, yyyy"), pageWidth / 2, 28, { align: "center" });
     
-    // Stats
     doc.setFontSize(14);
     doc.text("Summary", 20, 45);
     doc.setFontSize(11);
@@ -264,7 +254,6 @@ const SuggestionHistory = () => {
     doc.text(`In Progress: ${stats.accepted}`, 20, 69);
     doc.text(`Average Rating: ${stats.avgRating || "N/A"}`, 20, 76);
     
-    // Achievements
     if (achievements.length > 0) {
       doc.setFontSize(14);
       doc.text("Achievements", 20, 92);
@@ -273,17 +262,6 @@ const SuggestionHistory = () => {
         doc.text(`${badge.icon} ${badge.label} - ${badge.desc}`, 20, 102 + index * 7);
       });
     }
-    
-    // Monthly trends
-    let yPos = achievements.length > 0 ? 102 + achievements.length * 7 + 15 : 92;
-    doc.setFontSize(14);
-    doc.text("Monthly Trends", 20, yPos);
-    doc.setFontSize(11);
-    yPos += 10;
-    monthlyTrends.forEach((week) => {
-      doc.text(`${week.label}: ${week.completed}/${week.total} completed (${week.rate}%)`, 20, yPos);
-      yPos += 7;
-    });
     
     doc.save("wellness-report.pdf");
     toast.success("Report downloaded!");
@@ -294,21 +272,14 @@ const SuggestionHistory = () => {
     
     try {
       if (navigator.share) {
-        await navigator.share({
-          title: "My Wellness Progress",
-          text: shareText,
-        });
+        await navigator.share({ title: "My Wellness Progress", text: shareText });
         toast.success("Shared successfully!");
       } else {
         await navigator.clipboard.writeText(shareText);
         toast.success("Progress copied to clipboard!");
       }
     } catch (error) {
-      if ((error as Error).name === "AbortError") {
-        // User cancelled - do nothing
-        return;
-      }
-      // Try clipboard as fallback
+      if ((error as Error).name === "AbortError") return;
       try {
         await navigator.clipboard.writeText(shareText);
         toast.success("Progress copied to clipboard!");
@@ -353,11 +324,7 @@ const SuggestionHistory = () => {
               </div>
             </div>
             <Button variant="ghost" size="icon" className="w-6 h-6 flex-shrink-0">
-              {isExpanded ? (
-                <ChevronUp className="w-4 h-4" />
-              ) : (
-                <ChevronDown className="w-4 h-4" />
-              )}
+              {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </Button>
           </div>
           
@@ -374,30 +341,23 @@ const SuggestionHistory = () => {
                 </p>
               )}
               
-              {/* Quick actions for active suggestions */}
               {isActive && (
                 <div className="flex gap-2 pt-2">
                   <Button
                     size="sm"
                     variant="default"
                     className="flex-1"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleComplete(suggestion);
-                    }}
+                    onClick={(e) => { e.stopPropagation(); handleComplete(suggestion); }}
                     disabled={completeSuggestion.isPending}
                   >
                     <CheckCircle className="w-4 h-4 mr-1" />
-                    Mark Complete
+                    Complete
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
                     className="flex-1"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleSkip(suggestion.id);
-                    }}
+                    onClick={(e) => { e.stopPropagation(); handleSkip(suggestion.id); }}
                     disabled={declineSuggestion.isPending}
                   >
                     <XCircle className="w-4 h-4 mr-1" />
@@ -406,7 +366,6 @@ const SuggestionHistory = () => {
                 </div>
               )}
               
-              {/* Timestamps */}
               <div className="text-xs text-muted-foreground space-y-1">
                 {suggestion.accepted_at && (
                   <p>Accepted: {format(new Date(suggestion.accepted_at), "MMM d, yyyy 'at' h:mm a")}</p>
@@ -430,7 +389,7 @@ const SuggestionHistory = () => {
       <PageHeader title="My Progress" subtitle="Track your wellness journey" showBack />
 
       <div className="px-4 py-6 space-y-6">
-        {/* Stats Overview */}
+        {/* Stats Overview - 4 tiles */}
         <div className="grid grid-cols-2 gap-3">
           <Card className="bg-gradient-to-br from-green-500/10 to-green-500/5 border-green-500/20">
             <CardContent className="p-4 text-center">
@@ -461,6 +420,151 @@ const SuggestionHistory = () => {
           </Card>
         </div>
 
+        {/* Gamification Widget */}
+        <GamificationWidget />
+
+        {/* Suggestions with Tabs - Active/Done/Skipped + View All link */}
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-semibold text-base">Suggestions</h3>
+            <Button variant="ghost" size="sm" onClick={() => navigate("/mental/progress/all")}>
+              View All <ChevronRight className="w-4 h-4 ml-1" />
+            </Button>
+          </div>
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="accepted" className="text-xs">Active ({stats.accepted})</TabsTrigger>
+              <TabsTrigger value="completed" className="text-xs">Done ({stats.completed})</TabsTrigger>
+              <TabsTrigger value="declined" className="text-xs">Skipped ({stats.declined})</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value={activeTab} className="mt-4">
+              {isLoading ? (
+                <div className="text-center py-8 text-muted-foreground">Loading...</div>
+              ) : filteredSuggestions.length === 0 ? (
+                <Card className="bg-muted/30 border-dashed">
+                  <CardContent className="p-6 text-center">
+                    <Sparkles className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm text-muted-foreground">
+                      No {activeTab === "accepted" ? "active" : activeTab} suggestions.
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div>
+                  {filteredSuggestions.slice(0, 5).map((suggestion) => (
+                    <SuggestionItem key={suggestion.id} suggestion={suggestion} />
+                  ))}
+                  {filteredSuggestions.length > 5 && (
+                    <Button 
+                      variant="outline" 
+                      className="w-full mt-2"
+                      onClick={() => navigate("/mental/progress/all")}
+                    >
+                      View all {filteredSuggestions.length} suggestions
+                    </Button>
+                  )}
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* Streak Tracker */}
+        <Card className="bg-gradient-to-br from-orange-500/10 to-amber-500/5 border-orange-500/20">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Flame className="w-4 h-4 text-orange-500" />
+              Streak Tracker
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-orange-600 flex items-center justify-center gap-1">
+                  {streakData.currentStreak}
+                  {streakData.currentStreak >= 3 && <Flame className="w-5 h-5 text-orange-500" />}
+                </div>
+                <div className="text-xs text-muted-foreground">Current Streak</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-amber-600">{streakData.longestStreak}</div>
+                <div className="text-xs text-muted-foreground">Best Streak</div>
+              </div>
+            </div>
+            {streakData.currentStreak > 0 && (
+              <div className="mt-4 pt-3 border-t border-orange-500/20">
+                <p className="text-xs text-muted-foreground mb-2">Last 7 days:</p>
+                <div className="flex justify-center gap-1">
+                  {[...Array(7)].map((_, i) => {
+                    const day = subDays(new Date(), 6 - i);
+                    const hasActivity = streakData.streakDays.some(d => isSameDay(d, day));
+                    return (
+                      <div
+                        key={i}
+                        className={`w-8 h-8 rounded-md flex items-center justify-center text-xs ${
+                          hasActivity ? "bg-orange-500 text-white" : "bg-muted/50 text-muted-foreground"
+                        }`}
+                        title={format(day, "MMM d")}
+                      >
+                        {format(day, "d")}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Category Analytics */}
+        {categoryAnalytics.length > 0 && (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-primary" />
+                Category Performance
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="space-y-3">
+                {categoryAnalytics.map((cat) => {
+                  const colors = categoryColors[cat.category] || categoryColors.other;
+                  return (
+                    <div key={cat.category} className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Badge variant="secondary" className={`${colors.bg} ${colors.text} border-0 capitalize text-xs`}>
+                            {cat.category}
+                          </Badge>
+                          <span className="text-xs text-muted-foreground">{cat.completed}/{cat.total}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium">{cat.rate}%</span>
+                          {cat.avgRating && (
+                            <div className="flex items-center gap-0.5">
+                              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                              <span className="text-xs text-muted-foreground">{cat.avgRating}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="h-2 bg-muted/50 rounded-full overflow-hidden">
+                        <div 
+                          className={`h-full rounded-full transition-all ${
+                            cat.rate >= 70 ? "bg-green-500" : cat.rate >= 40 ? "bg-amber-500" : "bg-red-400"
+                          }`}
+                          style={{ width: `${cat.rate}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Achievements */}
         {achievements.length > 0 && (
           <Card>
@@ -486,6 +590,9 @@ const SuggestionHistory = () => {
             </CardContent>
           </Card>
         )}
+
+        {/* Goals Widget */}
+        <GoalsWidget />
 
         {/* Monthly Trends */}
         <Card ref={reportRef}>
@@ -521,10 +628,7 @@ const SuggestionHistory = () => {
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-medium text-muted-foreground w-16">{week.label}</span>
                         <div className="flex-1 h-2 w-24 bg-muted rounded-full overflow-hidden">
-                          <div 
-                            className="h-full bg-primary rounded-full transition-all" 
-                            style={{ width: `${week.rate}%` }}
-                          />
+                          <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${week.rate}%` }} />
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -547,149 +651,6 @@ const SuggestionHistory = () => {
             )}
           </CardContent>
         </Card>
-
-        {/* Streak Tracker */}
-        <Card className="bg-gradient-to-br from-orange-500/10 to-amber-500/5 border-orange-500/20">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base flex items-center gap-2">
-              <Flame className="w-4 h-4 text-orange-500" />
-              Streak Tracker
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="text-center">
-                <div className="text-3xl font-bold text-orange-600 flex items-center justify-center gap-1">
-                  {streakData.currentStreak}
-                  {streakData.currentStreak >= 3 && <Flame className="w-5 h-5 text-orange-500" />}
-                </div>
-                <div className="text-xs text-muted-foreground">Current Streak</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl font-bold text-amber-600">{streakData.longestStreak}</div>
-                <div className="text-xs text-muted-foreground">Best Streak</div>
-              </div>
-            </div>
-            {streakData.currentStreak > 0 && (
-              <div className="mt-4 pt-3 border-t border-orange-500/20">
-                <p className="text-xs text-muted-foreground mb-2">Last 7 active days:</p>
-                <div className="flex justify-center gap-1">
-                  {[...Array(7)].map((_, i) => {
-                    const day = subDays(new Date(), 6 - i);
-                    const hasActivity = streakData.streakDays.some(d => isSameDay(d, day));
-                    return (
-                      <div
-                        key={i}
-                        className={`w-8 h-8 rounded-md flex items-center justify-center text-xs ${
-                          hasActivity 
-                            ? "bg-orange-500 text-white" 
-                            : "bg-muted/50 text-muted-foreground"
-                        }`}
-                        title={format(day, "MMM d")}
-                      >
-                        {format(day, "d")}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-            {streakData.currentStreak === 0 && (
-              <p className="text-xs text-muted-foreground text-center mt-3">
-                Complete a suggestion today to start your streak!
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Category Analytics */}
-        {categoryAnalytics.length > 0 && (
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-primary" />
-                Category Performance
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-0">
-              <div className="space-y-3">
-                {categoryAnalytics.map((cat) => {
-                  const colors = categoryColors[cat.category] || categoryColors.other;
-                  return (
-                    <div key={cat.category} className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Badge variant="secondary" className={`${colors.bg} ${colors.text} border-0 capitalize text-xs`}>
-                            {cat.category}
-                          </Badge>
-                          <span className="text-xs text-muted-foreground">
-                            {cat.completed}/{cat.total}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium">{cat.rate}%</span>
-                          {cat.avgRating && (
-                            <div className="flex items-center gap-0.5">
-                              <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                              <span className="text-xs text-muted-foreground">{cat.avgRating}</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <div className="h-2 bg-muted/50 rounded-full overflow-hidden">
-                        <div 
-                          className={`h-full rounded-full transition-all ${
-                            cat.rate >= 70 ? "bg-green-500" : 
-                            cat.rate >= 40 ? "bg-amber-500" : 
-                            "bg-red-400"
-                          }`}
-                          style={{ width: `${cat.rate}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Suggestion List with Tabs */}
-        <div>
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-4">
-              <TabsTrigger value="all" className="text-xs">All</TabsTrigger>
-              <TabsTrigger value="completed" className="text-xs">Done</TabsTrigger>
-              <TabsTrigger value="accepted" className="text-xs">Active</TabsTrigger>
-              <TabsTrigger value="declined" className="text-xs">Skipped</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value={activeTab} className="mt-4">
-              {isLoading ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  Loading...
-                </div>
-              ) : filteredSuggestions.length === 0 ? (
-                <Card className="bg-muted/30 border-dashed">
-                  <CardContent className="p-8 text-center">
-                    <Sparkles className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-                    <p className="text-sm text-muted-foreground">
-                      {activeTab === "all" 
-                        ? "No suggestions yet. Start chatting with your AI Wellness Assistant!"
-                        : `No ${activeTab} suggestions found.`}
-                    </p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div>
-                  {filteredSuggestions.map((suggestion) => (
-                    <SuggestionItem key={suggestion.id} suggestion={suggestion} />
-                  ))}
-                </div>
-              )}
-            </TabsContent>
-          </Tabs>
-        </div>
       </div>
 
       <SuggestionFeedbackDialog

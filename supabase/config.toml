@@ -26,3 +26,6 @@ verify_jwt = false
 
 [functions.wellness-chat]
 verify_jwt = false
+
+[functions.send-weekly-digest]
+verify_jwt = false
