@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Brain, BookOpen, Wind, Moon, Heart, ChevronRight, Sparkles, Bot, Trophy } from "lucide-react";
+import { Brain, BookOpen, Wind, Moon, Heart, ChevronRight, Sparkles, Trophy } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -8,13 +8,15 @@ import { useNavigate } from "react-router-dom";
 import { useTodayMood, useAddMoodEntry } from "@/hooks/useMoodEntries";
 import { toast } from "sonner";
 import { MentalWellnessSettings } from "@/components/mental/MentalWellnessSettings";
-import { JournalSummariesList } from "@/components/journals/JournalSummariesList";
 import { useSummaryDueCheck } from "@/hooks/useJournalSummaries";
 import { MoodPredictionBanner } from "@/components/journals/MoodPredictionBanner";
-import { InsightsCard } from "@/components/journals/InsightsCard";
+import { CompactInsightsCard } from "@/components/journals/CompactInsightsCard";
+import { CompactSummariesCard } from "@/components/journals/CompactSummariesCard";
 import { useSuggestionHistory } from "@/hooks/useWellnessSuggestions";
 import { ActiveSuggestionsWidget } from "@/components/wellness-chat/ActiveSuggestionsWidget";
 import { ProgressReportCard } from "@/components/wellness-chat/ProgressReportCard";
+import { GamificationWidget } from "@/components/wellness/GamificationWidget";
+
 const MentalWellness = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -23,15 +25,13 @@ const MentalWellness = () => {
   const { checkAndGenerateSummary } = useSummaryDueCheck();
   const { data: suggestions = [] } = useSuggestionHistory();
 
-  // Calculate completion stats for the tile
   const completedCount = suggestions.filter(s => s.status === "completed").length;
   const activeCount = suggestions.filter(s => s.status === "accepted").length;
 
-  // Check if a summary is due when the page loads
   useEffect(() => {
     const timer = setTimeout(() => {
       checkAndGenerateSummary();
-    }, 2000); // Delay to ensure settings are loaded
+    }, 2000);
     return () => clearTimeout(timer);
   }, [checkAndGenerateSummary]);
 
@@ -63,15 +63,15 @@ const MentalWellness = () => {
     {
       icon: Wind,
       label: "Mindfulness",
-      subtitle: "Guided meditation and breathing exercises",
+      subtitle: "Guided exercises",
       color: "text-green-500",
       bgColor: "bg-green-500/10",
       path: "/mental/mindfulness",
     },
     {
       icon: Moon,
-      label: "Sleep Tracking",
-      subtitle: "Monitor your sleep patterns",
+      label: "Sleep",
+      subtitle: "Track patterns",
       color: "text-purple-500",
       bgColor: "bg-purple-500/10",
       path: "/mental/sleep",
@@ -95,7 +95,7 @@ const MentalWellness = () => {
         action={<MentalWellnessSettings />}
       />
 
-      <div className="px-4 py-6 space-y-6">
+      <div className="px-4 py-6 space-y-4">
         {/* AI Prediction Banner */}
         <MoodPredictionBanner />
 
@@ -162,10 +162,13 @@ const MentalWellness = () => {
           </CardContent>
         </Card>
 
+        {/* Gamification Widget */}
+        <GamificationWidget />
+
         {/* Active Suggestions Widget */}
         <ActiveSuggestionsWidget />
 
-        {/* Weekly Progress Report */}
+        {/* Weekly Progress Report - Compact */}
         <ProgressReportCard period="weekly" />
 
         {/* My Progress Card */}
@@ -208,15 +211,11 @@ const MentalWellness = () => {
           </CardContent>
         </Card>
 
-        {/* AI Insights Section */}
-        <div className="pt-2 space-y-4">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
-            <h2 className="font-semibold text-lg">AI Insights</h2>
-          </div>
-          <InsightsCard />
-          <JournalSummariesList />
-        </div>
+        {/* Compact AI Insights - navigates to sub-page */}
+        <CompactInsightsCard />
+
+        {/* Compact Summaries - shows last summary, generates new, or navigates to all */}
+        <CompactSummariesCard />
 
         {/* Footer Reminder */}
         <Card className="bg-muted/30 border-dashed">

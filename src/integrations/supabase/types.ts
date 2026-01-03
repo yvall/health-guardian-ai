@@ -846,6 +846,9 @@ export type Database = {
           notifications_enabled: boolean | null
           updated_at: string
           user_id: string
+          weekly_email_digest: boolean | null
+          wellness_level: number | null
+          wellness_points: number | null
         }
         Insert: {
           appointment_reminders?: boolean | null
@@ -859,6 +862,9 @@ export type Database = {
           notifications_enabled?: boolean | null
           updated_at?: string
           user_id: string
+          weekly_email_digest?: boolean | null
+          wellness_level?: number | null
+          wellness_points?: number | null
         }
         Update: {
           appointment_reminders?: boolean | null
@@ -872,6 +878,9 @@ export type Database = {
           notifications_enabled?: boolean | null
           updated_at?: string
           user_id?: string
+          weekly_email_digest?: boolean | null
+          wellness_level?: number | null
+          wellness_points?: number | null
         }
         Relationships: []
       }
@@ -950,6 +959,51 @@ export type Database = {
           created_at?: string
           id?: string
           title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      wellness_goals: {
+        Row: {
+          category: string
+          created_at: string
+          current_count: number
+          end_date: string | null
+          id: string
+          is_completed: boolean
+          period: string
+          start_date: string
+          target_count: number
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          current_count?: number
+          end_date?: string | null
+          id?: string
+          is_completed?: boolean
+          period?: string
+          start_date?: string
+          target_count?: number
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          current_count?: number
+          end_date?: string | null
+          id?: string
+          is_completed?: boolean
+          period?: string
+          start_date?: string
+          target_count?: number
+          title?: string
           updated_at?: string
           user_id?: string
         }
