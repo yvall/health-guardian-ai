@@ -606,9 +606,25 @@ export function UnifiedGoalsSuggestions({ activeSuggestions, isLoading }: Unifie
               </TabsList>
               <TabsContent value={suggestionTab} className="mt-3 space-y-2">
                 {filteredSuggestions.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-4">
-                    No {suggestionTab} suggestions.
-                  </p>
+                  suggestionTab === "active" ? (
+                    <div className="text-center py-4">
+                      <p className="text-sm text-muted-foreground mb-3">
+                        Speak to AI Wellness Assistant to get a new suggestion
+                      </p>
+                      <Button
+                        size="sm"
+                        variant="default"
+                        onClick={() => navigate("/mental/chat")}
+                      >
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        Get Suggestion
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center py-4">
+                      No {suggestionTab} suggestions.
+                    </p>
+                  )
                 ) : (
                   <>
                     {filteredSuggestions.slice(0, 3).map(suggestion => (

@@ -9,12 +9,59 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useSuggestionHistory, useActiveSuggestions, useCompleteSuggestion, useDeclineSuggestion, WellnessSuggestion } from "@/hooks/useWellnessSuggestions";
 import { useMoodEntries } from "@/hooks/useMoodEntries";
+import { useGoalHistory, useActiveGoals } from "@/hooks/useWellnessGamification";
 import { SuggestionFeedbackDialog } from "@/components/wellness-chat/SuggestionFeedbackDialog";
 import { GamificationWidget } from "@/components/wellness/GamificationWidget";
 import { UnifiedGoalsSuggestions } from "@/components/wellness/UnifiedGoalsSuggestions";
 import { format, subDays, subMonths, eachWeekOfInterval, endOfWeek, isSameDay, startOfDay } from "date-fns";
 import { toast } from "sonner";
 import jsPDF from "jspdf";
+
+// Goals Stats Tiles Component
+function GoalsStatsTiles() {
+  const navigate = useNavigate();
+  const { data: goals = [] } = useGoalHistory();
+  const { data: activeGoals = [] } = useActiveGoals();
+
+  const goalStats = useMemo(() => {
+    const completed = goals.filter(g => g.is_completed).length;
+    const expired = goals.filter(g => !g.is_completed && g.end_date && new Date(g.end_date) < new Date()).length;
+    const active = activeGoals.length;
+    const total = goals.length;
+    const successRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+    return { completed, expired, active, total, successRate };
+  }, [goals, activeGoals]);
+
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      <Card className="bg-gradient-to-br from-blue-500/10 to-blue-500/5 border-blue-500/20">
+        <CardContent className="p-2.5 text-center">
+          <div className="text-lg font-bold text-blue-600">{goalStats.completed}</div>
+          <div className="text-[10px] text-muted-foreground">Goals Done</div>
+        </CardContent>
+      </Card>
+      <Card className="bg-gradient-to-br from-purple-500/10 to-purple-500/5 border-purple-500/20">
+        <CardContent className="p-2.5 text-center">
+          <div className="text-lg font-bold text-purple-600">{goalStats.successRate}%</div>
+          <div className="text-[10px] text-muted-foreground">Goal Success</div>
+        </CardContent>
+      </Card>
+      <Card 
+        className="cursor-pointer hover:shadow-md transition-all"
+        onClick={() => navigate("/mental/goals/history")}
+      >
+        <CardContent className="p-2.5 text-center">
+          <div className="text-lg font-bold text-foreground flex items-center justify-center gap-0.5">
+            {goalStats.active}
+            <Target className="w-3 h-3 text-primary" />
+          </div>
+          <div className="text-[10px] text-muted-foreground">Active Goals</div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
 const categoryColors: Record<string, { bg: string; text: string }> = {
   mindfulness: { bg: "bg-green-500/10", text: "text-green-600" },
@@ -384,30 +431,33 @@ const SuggestionHistory = () => {
       <PageHeader title="My Progress" subtitle="Track your wellness journey" showBack />
 
       <div className="px-4 py-6 space-y-6">
-        {/* Stats Overview - 3 tiles focused on suggestions */}
-        <div className="grid grid-cols-3 gap-3">
+        {/* Stats Overview - Suggestion tiles (smaller) */}
+        <div className="grid grid-cols-3 gap-2">
           <Card className="bg-gradient-to-br from-green-500/10 to-green-500/5 border-green-500/20">
-            <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-green-600">{stats.completed}</div>
-              <div className="text-xs text-muted-foreground">Suggestions Done</div>
+            <CardContent className="p-2.5 text-center">
+              <div className="text-lg font-bold text-green-600">{stats.completed}</div>
+              <div className="text-[10px] text-muted-foreground">Suggestions Done</div>
             </CardContent>
           </Card>
           <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
-            <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-primary">{stats.completionRate}%</div>
-              <div className="text-xs text-muted-foreground">Success Rate</div>
+            <CardContent className="p-2.5 text-center">
+              <div className="text-lg font-bold text-primary">{stats.completionRate}%</div>
+              <div className="text-[10px] text-muted-foreground">Success Rate</div>
             </CardContent>
           </Card>
           <Card>
-            <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-foreground flex items-center justify-center gap-1">
+            <CardContent className="p-2.5 text-center">
+              <div className="text-lg font-bold text-foreground flex items-center justify-center gap-0.5">
                 {stats.avgRating || "-"}
-                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
               </div>
-              <div className="text-xs text-muted-foreground">Avg Rating</div>
+              <div className="text-[10px] text-muted-foreground">Avg Rating</div>
             </CardContent>
           </Card>
         </div>
+
+        {/* Goals Stats tiles */}
+        <GoalsStatsTiles />
 
 
         {/* Unified Goals & Suggestions */}

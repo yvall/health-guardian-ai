@@ -1,9 +1,27 @@
-import { ChevronRight, Target, Plus, Clock } from "lucide-react";
+import { useState } from "react";
+import { ChevronRight, Target, Plus, Clock, Sparkles, Zap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { useActiveGoals, useUpdateGoalProgress, WellnessGoal } from "@/hooks/useWellnessGamification";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { useActiveGoals, useUpdateGoalProgress, useCreateGoal, WellnessGoal } from "@/hooks/useWellnessGamification";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { differenceInDays, differenceInHours } from "date-fns";
@@ -18,16 +36,39 @@ const categoryColors: Record<string, { bg: string; text: string }> = {
   other: { bg: "bg-muted", text: "text-muted-foreground" },
 };
 
+const quickStartGoals = [
+  { title: "5 minutes of deep breathing", category: "mindfulness", target_count: 3, period: "weekly" },
+  { title: "Take a 15-min walk", category: "activity", target_count: 3, period: "weekly" },
+  { title: "Connect with a friend", category: "social", target_count: 2, period: "weekly" },
+];
+
+const categoryOptions = [
+  { value: "mindfulness", label: "Mindfulness" },
+  { value: "activity", label: "Physical Activity" },
+  { value: "social", label: "Social Connection" },
+  { value: "rest", label: "Rest & Recovery" },
+  { value: "reflection", label: "Reflection" },
+];
+
+const periodOptions = [
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly", label: "Monthly" },
+];
+
 export function ActiveGoalsWidget() {
   const navigate = useNavigate();
   const { data: activeGoals = [], isLoading } = useActiveGoals();
   const updateGoalProgress = useUpdateGoalProgress();
+  const createGoal = useCreateGoal();
+  const [customGoalOpen, setCustomGoalOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    title: "",
+    category: "mindfulness",
+    target_count: 3,
+    period: "weekly",
+  });
 
   if (isLoading) {
-    return null;
-  }
-
-  if (activeGoals.length === 0) {
     return null;
   }
 
@@ -42,6 +83,30 @@ export function ActiveGoalsWidget() {
       }
     } catch (error) {
       toast.error("Failed to update progress");
+    }
+  };
+
+  const handleQuickStart = async (goal: typeof quickStartGoals[0]) => {
+    try {
+      await createGoal.mutateAsync(goal);
+      toast.success(`Goal "${goal.title}" created!`);
+    } catch (error) {
+      toast.error("Failed to create goal");
+    }
+  };
+
+  const handleCreateCustomGoal = async () => {
+    if (!formData.title.trim()) {
+      toast.error("Please enter a goal title");
+      return;
+    }
+    try {
+      await createGoal.mutateAsync(formData);
+      toast.success("Goal created!");
+      setCustomGoalOpen(false);
+      setFormData({ title: "", category: "mindfulness", target_count: 3, period: "weekly" });
+    } catch (error) {
+      toast.error("Failed to create goal");
     }
   };
 
@@ -70,16 +135,119 @@ export function ActiveGoalsWidget() {
         </div>
       </CardHeader>
       <CardContent className="pt-0 space-y-2">
-          {displayedGoals.map((goal) => (
+        {activeGoals.length === 0 ? (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground text-center">
+              Start with a quick goal or create your own
+            </p>
+            <div className="space-y-2">
+              {quickStartGoals.map((goal, index) => (
+                <Button
+                  key={index}
+                  variant="outline"
+                  size="sm"
+                  className="w-full justify-start text-left h-auto py-2"
+                  onClick={() => handleQuickStart(goal)}
+                  disabled={createGoal.isPending}
+                >
+                  <Zap className="w-3 h-3 mr-2 text-amber-500 flex-shrink-0" />
+                  <span className="truncate">{goal.title}</span>
+                </Button>
+              ))}
+            </div>
+            <Dialog open={customGoalOpen} onOpenChange={setCustomGoalOpen}>
+              <DialogTrigger asChild>
+                <Button variant="default" size="sm" className="w-full">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create Custom Goal
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Create Custom Goal</DialogTitle>
+                  <DialogDescription>
+                    Set a personal wellness goal to track your progress
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label>Goal Title</Label>
+                    <Input
+                      placeholder="e.g., Complete 3 mindfulness activities"
+                      value={formData.title}
+                      onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Category</Label>
+                      <Select
+                        value={formData.category}
+                        onValueChange={(value) => setFormData({ ...formData, category: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {categoryOptions.map((cat) => (
+                            <SelectItem key={cat.value} value={cat.value}>
+                              {cat.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Period</Label>
+                      <Select
+                        value={formData.period}
+                        onValueChange={(value) => setFormData({ ...formData, period: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {periodOptions.map((p) => (
+                            <SelectItem key={p.value} value={p.value}>
+                              {p.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Target Count</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={30}
+                      value={formData.target_count}
+                      onChange={(e) => setFormData({ ...formData, target_count: parseInt(e.target.value) || 1 })}
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button variant="outline" onClick={() => setCustomGoalOpen(false)}>Cancel</Button>
+                  <Button onClick={handleCreateCustomGoal} disabled={createGoal.isPending}>
+                    Create Goal
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        ) : (
+          displayedGoals.map((goal) => (
             <GoalItem
               key={goal.id}
               goal={goal}
               onIncrement={() => handleIncrement(goal.id)}
               isIncrementing={updateGoalProgress.isPending}
             />
-          ))}
-        </CardContent>
-      </Card>
+          ))
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

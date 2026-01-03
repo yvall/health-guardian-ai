@@ -21,10 +21,6 @@ export function ActiveSuggestionsWidget() {
     return null;
   }
 
-  if (activeSuggestions.length === 0) {
-    return null;
-  }
-
   const handleComplete = (suggestionId: string) => {
     setSelectedSuggestionId(suggestionId);
     setFeedbackDialogOpen(true);
@@ -82,16 +78,32 @@ export function ActiveSuggestionsWidget() {
           </div>
         </CardHeader>
         <CardContent className="pt-0 space-y-2">
-          {displayedSuggestions.map((suggestion) => (
-            <SuggestionItem
-              key={suggestion.id}
-              suggestion={suggestion}
-              onComplete={() => handleComplete(suggestion.id)}
-              onSkip={() => handleSkip(suggestion.id)}
-              isCompleting={completeSuggestion.isPending && selectedSuggestionId === suggestion.id}
-              isSkipping={declineSuggestion.isPending}
-            />
-          ))}
+          {activeSuggestions.length === 0 ? (
+            <div className="text-center py-4">
+              <p className="text-sm text-muted-foreground mb-3">
+                Speak to AI Wellness Assistant to get a new suggestion
+              </p>
+              <Button
+                size="sm"
+                variant="default"
+                onClick={() => navigate("/mental/chat")}
+              >
+                <Sparkles className="w-4 h-4 mr-2" />
+                Get Suggestion
+              </Button>
+            </div>
+          ) : (
+            displayedSuggestions.map((suggestion) => (
+              <SuggestionItem
+                key={suggestion.id}
+                suggestion={suggestion}
+                onComplete={() => handleComplete(suggestion.id)}
+                onSkip={() => handleSkip(suggestion.id)}
+                isCompleting={completeSuggestion.isPending && selectedSuggestionId === suggestion.id}
+                isSkipping={declineSuggestion.isPending}
+              />
+            ))
+          )}
         </CardContent>
       </Card>
 
