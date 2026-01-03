@@ -14,6 +14,7 @@ import { CompactInsightsCard } from "@/components/journals/CompactInsightsCard";
 import { CompactSummariesCard } from "@/components/journals/CompactSummariesCard";
 import { useSuggestionHistory } from "@/hooks/useWellnessSuggestions";
 import { ActiveSuggestionsWidget } from "@/components/wellness-chat/ActiveSuggestionsWidget";
+import { ActiveGoalsWidget } from "@/components/wellness/ActiveGoalsWidget";
 import { ProgressReportCard } from "@/components/wellness-chat/ProgressReportCard";
 import { GamificationWidget } from "@/components/wellness/GamificationWidget";
 
@@ -168,7 +169,10 @@ const MentalWellness = () => {
         {/* Active Suggestions Widget */}
         <ActiveSuggestionsWidget />
 
-        {/* Weekly Progress Report - Compact */}
+        {/* Active Goals Widget */}
+        <ActiveGoalsWidget />
+
+        {/* Weekly Suggestion Progress Report - Compact */}
         <ProgressReportCard period="weekly" />
 
         {/* My Progress Card */}

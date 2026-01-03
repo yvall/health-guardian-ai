@@ -840,6 +840,7 @@ export type Database = {
           created_at: string
           dark_mode: boolean | null
           data_sharing_consent: boolean | null
+          goal_deadline_reminders: boolean | null
           id: string
           medication_reminders: boolean | null
           mood_predictions_enabled: boolean | null
@@ -856,6 +857,7 @@ export type Database = {
           created_at?: string
           dark_mode?: boolean | null
           data_sharing_consent?: boolean | null
+          goal_deadline_reminders?: boolean | null
           id?: string
           medication_reminders?: boolean | null
           mood_predictions_enabled?: boolean | null
@@ -872,6 +874,7 @@ export type Database = {
           created_at?: string
           dark_mode?: boolean | null
           data_sharing_consent?: boolean | null
+          goal_deadline_reminders?: boolean | null
           id?: string
           medication_reminders?: boolean | null
           mood_predictions_enabled?: boolean | null

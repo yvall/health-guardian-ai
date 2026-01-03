@@ -9,6 +9,7 @@ import { MedicationReminderProvider } from "@/components/providers/MedicationRem
 import { AppointmentReminderProvider } from "@/components/providers/AppointmentReminderProvider";
 import { PredictionNotificationProvider } from "@/components/providers/PredictionNotificationProvider";
 import { SuggestionFollowupProvider } from "@/components/providers/SuggestionFollowupProvider";
+import { GoalDeadlineReminderProvider } from "@/components/providers/GoalDeadlineReminderProvider";
 import { RTLProvider } from "@/components/providers/RTLProvider";
 import Index from "./pages/Index";
 import Medical from "./pages/Medical";
@@ -48,6 +49,7 @@ const App = () => (
               <AppointmentReminderProvider>
                 <PredictionNotificationProvider>
                   <SuggestionFollowupProvider>
+                    <GoalDeadlineReminderProvider />
                   <Routes>
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />

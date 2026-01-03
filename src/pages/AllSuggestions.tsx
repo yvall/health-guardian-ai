@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Star, Sparkles, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Star, Sparkles, Calendar } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSuggestionHistory, useCompleteSuggestion, useDeclineSuggestion, WellnessSuggestion } from "@/hooks/useWellnessSuggestions";
 import { SuggestionFeedbackDialog } from "@/components/wellness-chat/SuggestionFeedbackDialog";
-import { format } from "date-fns";
+import { format, subDays, subMonths, isAfter } from "date-fns";
 import { toast } from "sonner";
 
 const categoryColors: Record<string, { bg: string; text: string }> = {
@@ -27,13 +27,27 @@ const statusIcons = {
   completed: CheckCircle,
 };
 
+type TimePeriod = "week" | "month" | "all";
+
 const AllSuggestions = () => {
-  const { data: suggestions = [], isLoading } = useSuggestionHistory();
+  const { data: allSuggestions = [], isLoading } = useSuggestionHistory();
   const completeSuggestion = useCompleteSuggestion();
   const declineSuggestion = useDeclineSuggestion();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
   const [selectedSuggestion, setSelectedSuggestion] = useState<WellnessSuggestion | null>(null);
+  const [timePeriod, setTimePeriod] = useState<TimePeriod>("all");
+
+  // Filter suggestions by time period
+  const suggestions = useMemo(() => {
+    if (timePeriod === "all") return allSuggestions;
+    
+    const cutoffDate = timePeriod === "week" 
+      ? subDays(new Date(), 7) 
+      : subMonths(new Date(), 1);
+    
+    return allSuggestions.filter(s => isAfter(new Date(s.created_at), cutoffDate));
+  }, [allSuggestions, timePeriod]);
 
   // Calculate stats like GoalHistory
   const stats = useMemo(() => {
@@ -230,6 +244,40 @@ const AllSuggestions = () => {
       <PageHeader title="Suggestion History" subtitle="Track your wellness suggestion journey" showBack />
 
       <div className="px-4 py-6 space-y-6">
+        {/* Time Period Toggle */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 text-primary" />
+            <span className="text-sm font-medium">Time Period</span>
+          </div>
+          <div className="flex rounded-lg border border-border overflow-hidden">
+            <Button
+              variant={timePeriod === "week" ? "default" : "ghost"}
+              size="sm"
+              className="h-7 rounded-none text-xs"
+              onClick={() => setTimePeriod("week")}
+            >
+              Week
+            </Button>
+            <Button
+              variant={timePeriod === "month" ? "default" : "ghost"}
+              size="sm"
+              className="h-7 rounded-none text-xs border-x border-border"
+              onClick={() => setTimePeriod("month")}
+            >
+              Month
+            </Button>
+            <Button
+              variant={timePeriod === "all" ? "default" : "ghost"}
+              size="sm"
+              className="h-7 rounded-none text-xs"
+              onClick={() => setTimePeriod("all")}
+            >
+              All Time
+            </Button>
+          </div>
+        </div>
+
         {/* Stats Overview - Match GoalHistory style */}
         <div className="grid grid-cols-2 gap-3">
           <Card className="bg-gradient-to-br from-green-500/10 to-green-500/5 border-green-500/20">
@@ -263,7 +311,7 @@ const AllSuggestions = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-primary" />
-              All Suggestions
+              {timePeriod === "week" ? "This Week's" : timePeriod === "month" ? "This Month's" : "All"} Suggestions
             </CardTitle>
           </CardHeader>
           <CardContent className="pt-0">
