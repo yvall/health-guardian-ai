@@ -5,8 +5,6 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
-import { useTodayMood, useAddMoodEntry } from "@/hooks/useMoodEntries";
-import { toast } from "sonner";
 import { MentalWellnessSettings } from "@/components/mental/MentalWellnessSettings";
 import { useSummaryDueCheck } from "@/hooks/useJournalSummaries";
 import { MoodPredictionBanner } from "@/components/journals/MoodPredictionBanner";
@@ -15,14 +13,13 @@ import { CompactSummariesCard } from "@/components/journals/CompactSummariesCard
 import { useSuggestionHistory } from "@/hooks/useWellnessSuggestions";
 import { ActiveSuggestionsWidget } from "@/components/wellness-chat/ActiveSuggestionsWidget";
 import { ActiveGoalsWidget } from "@/components/wellness/ActiveGoalsWidget";
+import { ProgressDashboardWidget } from "@/components/wellness/ProgressDashboardWidget";
 import { ProgressReportCard } from "@/components/wellness-chat/ProgressReportCard";
 import { GamificationWidget } from "@/components/wellness/GamificationWidget";
 
 const MentalWellness = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { data: todayMood } = useTodayMood();
-  const addMoodEntry = useAddMoodEntry();
   const { checkAndGenerateSummary } = useSummaryDueCheck();
   const { data: suggestions = [] } = useSuggestionHistory();
 
@@ -35,14 +32,6 @@ const MentalWellness = () => {
     }, 2000);
     return () => clearTimeout(timer);
   }, [checkAndGenerateSummary]);
-
-  const moods = [
-    { emoji: "😊", label: t("mood.great"), value: "great" },
-    { emoji: "🙂", label: t("mood.good"), value: "good" },
-    { emoji: "😐", label: t("mood.okay"), value: "okay" },
-    { emoji: "😔", label: t("mood.low"), value: "low" },
-    { emoji: "😢", label: t("mood.sad"), value: "sad" },
-  ];
 
   const tiles = [
     {
@@ -79,15 +68,6 @@ const MentalWellness = () => {
     },
   ];
 
-  const handleMoodSelect = async (mood: string) => {
-    try {
-      await addMoodEntry.mutateAsync({ mood });
-      toast.success("Mood recorded!");
-    } catch (error) {
-      toast.error("Failed to record mood");
-    }
-  };
-
   return (
     <AppLayout>
       <PageHeader
@@ -99,31 +79,6 @@ const MentalWellness = () => {
       <div className="px-4 py-6 space-y-4">
         {/* AI Prediction Banner */}
         <MoodPredictionBanner />
-
-        {/* How are you feeling today? */}
-        <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
-          <CardContent className="p-3 text-center">
-            <h3 className="font-medium text-sm text-foreground mb-2">
-              How are you feeling today?
-            </h3>
-            <div className="flex justify-center gap-2">
-              {moods.map((mood) => (
-                <button
-                  key={mood.value}
-                  onClick={() => handleMoodSelect(mood.value)}
-                  className={`w-10 h-10 rounded-full flex items-center justify-center text-xl transition-all hover:scale-110 ${
-                    todayMood?.mood === mood.value 
-                      ? "bg-primary/20 ring-2 ring-primary" 
-                      : "bg-muted/50 hover:bg-muted"
-                  }`}
-                  disabled={addMoodEntry.isPending}
-                >
-                  {mood.emoji}
-                </button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Navigation Tiles */}
         <div className="grid grid-cols-2 gap-3">
@@ -171,6 +126,9 @@ const MentalWellness = () => {
 
         {/* Active Goals Widget */}
         <ActiveGoalsWidget />
+
+        {/* Progress Dashboard - Goals & Suggestions side by side */}
+        <ProgressDashboardWidget />
 
         {/* Weekly Suggestion Progress Report - Compact */}
         <ProgressReportCard period="weekly" />

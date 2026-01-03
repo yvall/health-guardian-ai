@@ -7,6 +7,7 @@ import { useActiveGoals, useUpdateGoalProgress, WellnessGoal } from "@/hooks/use
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { differenceInDays, differenceInHours } from "date-fns";
+import { triggerGoalCompletionCelebration } from "@/lib/confetti";
 
 const categoryColors: Record<string, { bg: string; text: string }> = {
   mindfulness: { bg: "bg-green-500/10", text: "text-green-600" },
@@ -32,8 +33,13 @@ export function ActiveGoalsWidget() {
 
   const handleIncrement = async (goalId: string) => {
     try {
-      await updateGoalProgress.mutateAsync({ goalId, increment: 1 });
-      toast.success("Progress updated!");
+      const result = await updateGoalProgress.mutateAsync({ goalId, increment: 1 });
+      if (result.isCompleted) {
+        triggerGoalCompletionCelebration();
+        toast.success(`🎉 Goal completed: "${result.goalTitle}"!`);
+      } else {
+        toast.success("Progress updated!");
+      }
     } catch (error) {
       toast.error("Failed to update progress");
     }
