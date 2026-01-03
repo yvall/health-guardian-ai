@@ -73,13 +73,15 @@ function PushNotificationsCard() {
     }
   };
 
-  const setSubEnabled = async (key: "medication_reminders", checked: boolean) => {
+  const setSubEnabled = async (key: "medication_reminders" | "appointment_reminders" | "mood_predictions_enabled", checked: boolean) => {
     await updateSettings.mutateAsync({ [key]: checked });
   };
 
   if (permissionState === "unsupported") return null;
 
   const medsChecked = !!settings?.medication_reminders;
+  const appointmentsChecked = !!settings?.appointment_reminders;
+  const wellnessChecked = !!settings?.mood_predictions_enabled;
 
   return (
     <Card>
@@ -112,6 +114,28 @@ function PushNotificationsCard() {
               <Switch
                 checked={medsChecked}
                 onCheckedChange={(checked) => setSubEnabled("medication_reminders", checked)}
+                disabled={updateSettings.isPending}
+              />
+            </div>
+            <div className="flex items-center justify-between py-2 border-t border-border/50">
+              <div className="flex-1">
+                <p className="text-sm font-medium">Appointment Reminders</p>
+                <p className="text-xs text-muted-foreground">Upcoming appointment alerts</p>
+              </div>
+              <Switch
+                checked={appointmentsChecked}
+                onCheckedChange={(checked) => setSubEnabled("appointment_reminders", checked)}
+                disabled={updateSettings.isPending}
+              />
+            </div>
+            <div className="flex items-center justify-between py-2 border-t border-border/50">
+              <div className="flex-1">
+                <p className="text-sm font-medium">Wellness Follow-ups</p>
+                <p className="text-xs text-muted-foreground">Suggestion check-ins & mood predictions</p>
+              </div>
+              <Switch
+                checked={wellnessChecked}
+                onCheckedChange={(checked) => setSubEnabled("mood_predictions_enabled", checked)}
                 disabled={updateSettings.isPending}
               />
             </div>
