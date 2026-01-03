@@ -26,6 +26,7 @@ import JournalRecycleBin from "./pages/JournalRecycleBin";
 import WellnessChat from "./pages/WellnessChat";
 import SuggestionHistory from "./pages/SuggestionHistory";
 import AllSuggestions from "./pages/AllSuggestions";
+import GoalHistory from "./pages/GoalHistory";
 import AIInsights from "./pages/AIInsights";
 import AllJournalSummaries from "./pages/AllJournalSummaries";
 import HealthOverview from "./pages/HealthOverview";
@@ -62,6 +63,7 @@ const App = () => (
                   <Route path="/mental/chat" element={<ProtectedRoute><WellnessChat /></ProtectedRoute>} />
                   <Route path="/mental/progress" element={<ProtectedRoute><SuggestionHistory /></ProtectedRoute>} />
                   <Route path="/mental/progress/all" element={<ProtectedRoute><AllSuggestions /></ProtectedRoute>} />
+                  <Route path="/mental/goals/history" element={<ProtectedRoute><GoalHistory /></ProtectedRoute>} />
                   <Route path="/mental/insights" element={<ProtectedRoute><AIInsights /></ProtectedRoute>} />
                   <Route path="/mental/summaries" element={<ProtectedRoute><AllJournalSummaries /></ProtectedRoute>} />
                   <Route path="/appointments" element={<ProtectedRoute><Appointments /></ProtectedRoute>} />

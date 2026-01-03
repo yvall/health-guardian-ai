@@ -140,12 +140,64 @@ export function useActiveGoals() {
     queryFn: async () => {
       if (!user) return [];
 
+      const now = new Date().toISOString();
+      
+      // Active goals: not completed AND not expired
       const { data, error } = await supabase
         .from("wellness_goals")
         .select("*")
         .eq("user_id", user.id)
         .eq("is_completed", false)
+        .or(`end_date.is.null,end_date.gt.${now}`)
         .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data as WellnessGoal[];
+    },
+    enabled: !!user,
+  });
+}
+
+export function useExpiredGoals() {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["expired_wellness_goals", user?.id],
+    queryFn: async () => {
+      if (!user) return [];
+
+      const now = new Date().toISOString();
+      
+      // Expired goals: not completed AND past end date
+      const { data, error } = await supabase
+        .from("wellness_goals")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("is_completed", false)
+        .lt("end_date", now)
+        .order("end_date", { ascending: false });
+
+      if (error) throw error;
+      return data as WellnessGoal[];
+    },
+    enabled: !!user,
+  });
+}
+
+export function useGoalHistory() {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ["goal_history", user?.id],
+    queryFn: async () => {
+      if (!user) return [];
+
+      const { data, error } = await supabase
+        .from("wellness_goals")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(50);
 
       if (error) throw error;
       return data as WellnessGoal[];
@@ -257,6 +309,57 @@ export function useDeleteGoal() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["wellness_goals"] });
       queryClient.invalidateQueries({ queryKey: ["active_wellness_goals"] });
+      queryClient.invalidateQueries({ queryKey: ["expired_wellness_goals"] });
+      queryClient.invalidateQueries({ queryKey: ["goal_history"] });
+    },
+  });
+}
+
+export function useResetGoal() {
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (goalId: string) => {
+      if (!user) throw new Error("Not authenticated");
+
+      // Get current goal to preserve title, category, target, period
+      const { data: goal, error: fetchError } = await supabase
+        .from("wellness_goals")
+        .select("*")
+        .eq("id", goalId)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      // Calculate new end date based on period
+      const now = new Date();
+      let endDate = new Date();
+      
+      if (goal.period === "weekly") {
+        endDate.setDate(now.getDate() + 7);
+      } else if (goal.period === "monthly") {
+        endDate.setMonth(now.getMonth() + 1);
+      }
+
+      // Reset the goal
+      const { error } = await supabase
+        .from("wellness_goals")
+        .update({
+          current_count: 0,
+          is_completed: false,
+          start_date: now.toISOString(),
+          end_date: endDate.toISOString(),
+        })
+        .eq("id", goalId);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["wellness_goals"] });
+      queryClient.invalidateQueries({ queryKey: ["active_wellness_goals"] });
+      queryClient.invalidateQueries({ queryKey: ["expired_wellness_goals"] });
+      queryClient.invalidateQueries({ queryKey: ["goal_history"] });
     },
   });
 }
