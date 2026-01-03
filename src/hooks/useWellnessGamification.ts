@@ -282,11 +282,13 @@ export function useUpdateGoalProgress() {
         await addPoints.mutateAsync(POINTS_CONFIG.GOAL_COMPLETE);
       }
 
-      return { newCount, isCompleted };
+      return { newCount, isCompleted, goalTitle: goal.title };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["wellness_goals"] });
       queryClient.invalidateQueries({ queryKey: ["active_wellness_goals"] });
+      queryClient.invalidateQueries({ queryKey: ["expired_wellness_goals"] });
+      queryClient.invalidateQueries({ queryKey: ["goal_history"] });
     },
   });
 }

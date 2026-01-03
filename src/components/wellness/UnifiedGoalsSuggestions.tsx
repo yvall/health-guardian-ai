@@ -28,6 +28,7 @@ import { SuggestionFeedbackDialog } from "@/components/wellness-chat/SuggestionF
 import { toast } from "sonner";
 import { differenceInDays, differenceInHours, format } from "date-fns";
 import { useNavigate } from "react-router-dom";
+import { triggerGoalCompletionCelebration } from "@/lib/confetti";
 
 const categoryOptions = [
   { value: "mindfulness", label: "Mindfulness" },
@@ -194,6 +195,7 @@ export function UnifiedGoalsSuggestions({ activeSuggestions, isLoading }: Unifie
     try {
       const result = await updateProgress.mutateAsync({ goalId: goal.id, increment: 1 });
       if (result.isCompleted) {
+        triggerGoalCompletionCelebration();
         toast.success(`🎉 Goal completed: "${goal.title}"!`);
       } else {
         toast.success(`Progress: ${result.newCount}/${goal.target_count}`);

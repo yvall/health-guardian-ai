@@ -325,13 +325,13 @@ const AllSuggestions = () => {
                 </p>
               </div>
             ) : (
-              <Tabs defaultValue="completed">
+              <Tabs defaultValue="active">
                 <TabsList className="grid w-full grid-cols-3 h-9">
-                  <TabsTrigger value="completed" className="text-xs">
-                    Completed ({stats.completed})
-                  </TabsTrigger>
                   <TabsTrigger value="active" className="text-xs">
                     Active ({stats.active})
+                  </TabsTrigger>
+                  <TabsTrigger value="completed" className="text-xs">
+                    Completed ({stats.completed})
                   </TabsTrigger>
                   <TabsTrigger value="skipped" className="text-xs">
                     Skipped ({stats.skipped})

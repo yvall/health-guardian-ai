@@ -409,22 +409,6 @@ const SuggestionHistory = () => {
           </Card>
         </div>
 
-        {/* Navigation to Goal History */}
-        <Card 
-          className="cursor-pointer hover:shadow-md transition-all border-primary/20"
-          onClick={() => navigate("/mental/goals/history")}
-        >
-          <CardContent className="p-3 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Target className="w-5 h-5 text-primary" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-medium text-sm text-foreground">Goal History</h3>
-              <p className="text-xs text-muted-foreground">View completed, active & expired goals</p>
-            </div>
-            <ChevronRight className="w-4 h-4 text-muted-foreground" />
-          </CardContent>
-        </Card>
 
         {/* Unified Goals & Suggestions */}
         <UnifiedGoalsSuggestions 
