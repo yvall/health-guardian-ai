@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Brain, BookOpen, Wind, Moon, Heart, ChevronRight, Sparkles, Bot } from "lucide-react";
+import { Brain, BookOpen, Wind, Moon, Heart, ChevronRight, Sparkles, Bot, Trophy } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -12,12 +12,18 @@ import { JournalSummariesList } from "@/components/journals/JournalSummariesList
 import { useSummaryDueCheck } from "@/hooks/useJournalSummaries";
 import { MoodPredictionBanner } from "@/components/journals/MoodPredictionBanner";
 import { InsightsCard } from "@/components/journals/InsightsCard";
+import { useSuggestionHistory } from "@/hooks/useWellnessSuggestions";
 const MentalWellness = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: todayMood } = useTodayMood();
   const addMoodEntry = useAddMoodEntry();
   const { checkAndGenerateSummary } = useSummaryDueCheck();
+  const { data: suggestions = [] } = useSuggestionHistory();
+
+  // Calculate completion stats for the tile
+  const completedCount = suggestions.filter(s => s.status === "completed").length;
+  const activeCount = suggestions.filter(s => s.status === "accepted").length;
 
   // Check if a summary is due when the page loads
   useEffect(() => {
@@ -151,6 +157,27 @@ const MentalWellness = () => {
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground" />
             </div>
+          </CardContent>
+        </Card>
+
+        {/* My Progress Card */}
+        <Card 
+          className="cursor-pointer hover:shadow-md transition-all"
+          onClick={() => navigate("/mental/progress")}
+        >
+          <CardContent className="p-3 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-amber-500/10 flex items-center justify-center">
+              <Trophy className="w-5 h-5 text-amber-500" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-medium text-sm text-foreground">My Progress</h3>
+              <p className="text-xs text-muted-foreground">
+                {completedCount > 0 
+                  ? `${completedCount} completed${activeCount > 0 ? `, ${activeCount} active` : ""}`
+                  : "Track your wellness journey"}
+              </p>
+            </div>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </CardContent>
         </Card>
 
