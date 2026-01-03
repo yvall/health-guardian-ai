@@ -1,15 +1,16 @@
 import { ReactNode } from "react";
 import { BottomNavigation } from "./BottomNavigation";
 
-interface AppLayoutProps {
+export interface AppLayoutProps {
   children: ReactNode;
+  hideBottomNav?: boolean;
 }
 
-export function AppLayout({ children }: AppLayoutProps) {
+export function AppLayout({ children, hideBottomNav = false }: AppLayoutProps) {
   return (
     <div className="app-container">
       <main className="min-h-screen">{children}</main>
-      <BottomNavigation />
+      {!hideBottomNav && <BottomNavigation />}
     </div>
   );
 }
