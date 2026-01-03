@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Target, CheckCircle, XCircle, Clock, ChevronLeft, RotateCcw, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Target, CheckCircle, XCircle, Clock, ChevronLeft, RotateCcw, Trash2, Calendar } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGoalHistory, useDeleteGoal, useResetGoal, WellnessGoal } from "@/hooks/useWellnessGamification";
 import { toast } from "sonner";
-import { format, differenceInDays, differenceInHours } from "date-fns";
+import { format, differenceInDays, differenceInHours, subDays, subMonths, isAfter } from "date-fns";
 
 const categoryColors: Record<string, { bg: string; text: string }> = {
   mindfulness: { bg: "bg-green-500/10", text: "text-green-600" },
@@ -27,27 +27,40 @@ function getGoalStatus(goal: WellnessGoal): "completed" | "expired" | "active" {
   return "active";
 }
 
+type TimePeriod = "week" | "month" | "all";
+
 const GoalHistory = () => {
   const navigate = useNavigate();
   const { data: goals = [], isLoading } = useGoalHistory();
   const deleteGoal = useDeleteGoal();
   const resetGoal = useResetGoal();
+  const [timePeriod, setTimePeriod] = useState<TimePeriod>("all");
+
+  // Filter goals based on time period
+  const filteredGoals = useMemo(() => {
+    if (timePeriod === "all") return goals;
+    
+    const now = new Date();
+    const cutoffDate = timePeriod === "week" ? subDays(now, 7) : subMonths(now, 1);
+    
+    return goals.filter(g => isAfter(new Date(g.created_at), cutoffDate));
+  }, [goals, timePeriod]);
 
   const stats = useMemo(() => {
-    const completed = goals.filter(g => g.is_completed).length;
-    const expired = goals.filter(g => !g.is_completed && g.end_date && new Date(g.end_date) < new Date()).length;
-    const active = goals.filter(g => !g.is_completed && (!g.end_date || new Date(g.end_date) >= new Date())).length;
-    const total = goals.length;
+    const completed = filteredGoals.filter(g => g.is_completed).length;
+    const expired = filteredGoals.filter(g => !g.is_completed && g.end_date && new Date(g.end_date) < new Date()).length;
+    const active = filteredGoals.filter(g => !g.is_completed && (!g.end_date || new Date(g.end_date) >= new Date())).length;
+    const total = filteredGoals.length;
     const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
 
     return { completed, expired, active, total, completionRate };
-  }, [goals]);
+  }, [filteredGoals]);
 
   const groupedGoals = useMemo(() => ({
-    completed: goals.filter(g => g.is_completed),
-    expired: goals.filter(g => !g.is_completed && g.end_date && new Date(g.end_date) < new Date()),
-    active: goals.filter(g => !g.is_completed && (!g.end_date || new Date(g.end_date) >= new Date())),
-  }), [goals]);
+    completed: filteredGoals.filter(g => g.is_completed),
+    expired: filteredGoals.filter(g => !g.is_completed && g.end_date && new Date(g.end_date) < new Date()),
+    active: filteredGoals.filter(g => !g.is_completed && (!g.end_date || new Date(g.end_date) >= new Date())),
+  }), [filteredGoals]);
 
   const handleDelete = async (goalId: string) => {
     try {
@@ -154,6 +167,24 @@ const GoalHistory = () => {
       <PageHeader title="Goal History" subtitle="Track your wellness goal journey" showBack />
 
       <div className="px-4 py-6 space-y-6">
+        {/* Time Period Filter */}
+        <div className="flex items-center gap-2">
+          <Calendar className="w-4 h-4 text-muted-foreground" />
+          <div className="flex gap-1">
+            {(["week", "month", "all"] as TimePeriod[]).map((period) => (
+              <Button
+                key={period}
+                variant={timePeriod === period ? "default" : "outline"}
+                size="sm"
+                onClick={() => setTimePeriod(period)}
+                className="text-xs h-7"
+              >
+                {period === "week" ? "This Week" : period === "month" ? "This Month" : "All Time"}
+              </Button>
+            ))}
+          </div>
+        </div>
+
         {/* Stats Overview */}
         <div className="grid grid-cols-2 gap-3">
           <Card className="bg-gradient-to-br from-green-500/10 to-green-500/5 border-green-500/20">
