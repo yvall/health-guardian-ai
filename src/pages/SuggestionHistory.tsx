@@ -384,39 +384,30 @@ const SuggestionHistory = () => {
       <PageHeader title="My Progress" subtitle="Track your wellness journey" showBack />
 
       <div className="px-4 py-6 space-y-6">
-        {/* Stats Overview - 4 tiles */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* Stats Overview - 3 tiles focused on suggestions */}
+        <div className="grid grid-cols-3 gap-3">
           <Card className="bg-gradient-to-br from-green-500/10 to-green-500/5 border-green-500/20">
             <CardContent className="p-4 text-center">
-              <div className="text-3xl font-bold text-green-600">{stats.completed}</div>
-              <div className="text-xs text-muted-foreground">Completed</div>
+              <div className="text-2xl font-bold text-green-600">{stats.completed}</div>
+              <div className="text-xs text-muted-foreground">Suggestions Done</div>
             </CardContent>
           </Card>
           <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
             <CardContent className="p-4 text-center">
-              <div className="text-3xl font-bold text-primary">{stats.completionRate}%</div>
-              <div className="text-xs text-muted-foreground">Completion Rate</div>
+              <div className="text-2xl font-bold text-primary">{stats.completionRate}%</div>
+              <div className="text-xs text-muted-foreground">Success Rate</div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4 text-center">
-              <div className="text-3xl font-bold text-foreground">{stats.accepted}</div>
-              <div className="text-xs text-muted-foreground">In Progress</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-4 text-center">
-              <div className="text-3xl font-bold text-foreground">{stats.avgRating || "-"}</div>
-              <div className="text-xs text-muted-foreground flex items-center justify-center gap-1">
-                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                Avg Rating
+              <div className="text-2xl font-bold text-foreground flex items-center justify-center gap-1">
+                {stats.avgRating || "-"}
+                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
               </div>
+              <div className="text-xs text-muted-foreground">Avg Rating</div>
             </CardContent>
           </Card>
         </div>
-
-        {/* Gamification Widget */}
-        <GamificationWidget />
 
         {/* Unified Goals & Suggestions */}
         <UnifiedGoalsSuggestions 

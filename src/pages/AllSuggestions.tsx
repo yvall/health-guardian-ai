@@ -1,10 +1,11 @@
 import { useState, useMemo } from "react";
-import { ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Star, Sparkles } from "lucide-react";
+import { ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Star, Sparkles, Trash2 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSuggestionHistory, useCompleteSuggestion, useDeclineSuggestion, WellnessSuggestion } from "@/hooks/useWellnessSuggestions";
 import { SuggestionFeedbackDialog } from "@/components/wellness-chat/SuggestionFeedbackDialog";
 import { format } from "date-fns";
@@ -33,6 +34,30 @@ const AllSuggestions = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
   const [selectedSuggestion, setSelectedSuggestion] = useState<WellnessSuggestion | null>(null);
+
+  // Calculate stats like GoalHistory
+  const stats = useMemo(() => {
+    const completed = suggestions.filter(s => s.status === "completed").length;
+    const active = suggestions.filter(s => s.status === "accepted" || s.status === "pending").length;
+    const skipped = suggestions.filter(s => s.status === "declined").length;
+    const total = suggestions.length;
+    const completionRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+    const ratingsSum = suggestions
+      .filter(s => s.rating)
+      .reduce((acc, s) => acc + (s.rating || 0), 0);
+    const ratingsCount = suggestions.filter(s => s.rating).length;
+    const avgRating = ratingsCount > 0 ? (ratingsSum / ratingsCount).toFixed(1) : null;
+
+    return { completed, active, skipped, total, completionRate, avgRating };
+  }, [suggestions]);
+
+  // Group suggestions like GoalHistory groups goals
+  const groupedSuggestions = useMemo(() => ({
+    completed: suggestions.filter(s => s.status === "completed"),
+    active: suggestions.filter(s => s.status === "accepted" || s.status === "pending"),
+    skipped: suggestions.filter(s => s.status === "declined"),
+  }), [suggestions]);
 
   const handleComplete = (suggestion: WellnessSuggestion) => {
     setSelectedSuggestion(suggestion);
@@ -81,38 +106,58 @@ const AllSuggestions = () => {
     );
   };
 
-  const SuggestionItem = ({ suggestion }: { suggestion: WellnessSuggestion }) => {
+  const SuggestionCard = ({ suggestion }: { suggestion: WellnessSuggestion }) => {
     const StatusIcon = statusIcons[suggestion.status];
     const colors = categoryColors[suggestion.category] || categoryColors.other;
     const isExpanded = expandedId === suggestion.id;
-    const isActive = suggestion.status === "accepted";
+    const isActive = suggestion.status === "accepted" || suggestion.status === "pending";
+    const isCompleted = suggestion.status === "completed";
+    const isSkipped = suggestion.status === "declined";
 
     return (
-      <Card className="mb-3">
+      <Card className={
+        isCompleted ? "border-green-500/30 bg-green-500/5" :
+        isSkipped ? "border-muted/30 bg-muted/5" :
+        "border-primary/20"
+      }>
         <CardContent className="p-4">
           <div 
-            className="flex items-start gap-3 cursor-pointer"
+            className="flex items-start justify-between cursor-pointer"
             onClick={() => setExpandedId(isExpanded ? null : suggestion.id)}
           >
-            <div className={`w-8 h-8 rounded-lg ${colors.bg} flex items-center justify-center flex-shrink-0`}>
-              <StatusIcon className={`w-4 h-4 ${
-                suggestion.status === "completed" ? "text-green-600" :
-                suggestion.status === "declined" ? "text-muted-foreground" :
-                colors.text
-              }`} />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className={`text-sm text-foreground ${isExpanded ? '' : 'line-clamp-2'}`}>
-                {suggestion.suggestion_text}
-              </p>
-              <div className="flex items-center gap-2 mt-2 flex-wrap">
-                <Badge variant="secondary" className={`text-xs ${colors.bg} ${colors.text} border-0`}>
-                  {suggestion.category}
-                </Badge>
-                <span className="text-xs text-muted-foreground">
-                  {format(new Date(suggestion.created_at), "MMM d, yyyy")}
-                </span>
-                {suggestion.rating && renderStars(suggestion.rating)}
+            <div className="flex items-start gap-3 flex-1 min-w-0">
+              <div className={`w-8 h-8 rounded-lg ${colors.bg} flex items-center justify-center flex-shrink-0`}>
+                <StatusIcon className={`w-4 h-4 ${
+                  isCompleted ? "text-green-600" :
+                  isSkipped ? "text-muted-foreground" :
+                  colors.text
+                }`} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className={`text-sm text-foreground ${isExpanded ? '' : 'line-clamp-2'}`}>
+                  {suggestion.suggestion_text}
+                </p>
+                <div className="flex items-center gap-2 mt-2 flex-wrap">
+                  <Badge variant="secondary" className={`${colors.bg} ${colors.text} border-0 capitalize text-xs`}>
+                    {suggestion.category}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground">
+                    {format(new Date(suggestion.created_at), "MMM d, yyyy")}
+                  </span>
+                  {isCompleted && (
+                    <Badge variant="default" className="bg-green-500 text-xs">
+                      <CheckCircle className="w-3 h-3 mr-1" />
+                      Completed
+                    </Badge>
+                  )}
+                  {isSkipped && (
+                    <Badge variant="secondary" className="text-xs">
+                      <XCircle className="w-3 h-3 mr-1" />
+                      Skipped
+                    </Badge>
+                  )}
+                  {suggestion.rating && renderStars(suggestion.rating)}
+                </div>
               </div>
             </div>
             <Button variant="ghost" size="icon" className="w-6 h-6 flex-shrink-0">
@@ -146,7 +191,7 @@ const AllSuggestions = () => {
                     disabled={completeSuggestion.isPending}
                   >
                     <CheckCircle className="w-4 h-4 mr-1" />
-                    Mark Complete
+                    Complete
                   </Button>
                   <Button
                     size="sm"
@@ -164,15 +209,13 @@ const AllSuggestions = () => {
                 </div>
               )}
               
-              <div className="text-xs text-muted-foreground space-y-1">
-                {suggestion.accepted_at && (
-                  <p>Accepted: {format(new Date(suggestion.accepted_at), "MMM d, yyyy 'at' h:mm a")}</p>
-                )}
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>Created: {format(new Date(suggestion.created_at), "MMM d, yyyy")}</span>
                 {suggestion.completed_at && (
-                  <p>Completed: {format(new Date(suggestion.completed_at), "MMM d, yyyy 'at' h:mm a")}</p>
+                  <span>Completed: {format(new Date(suggestion.completed_at), "MMM d, yyyy")}</span>
                 )}
                 {suggestion.declined_at && (
-                  <p>Skipped: {format(new Date(suggestion.declined_at), "MMM d, yyyy 'at' h:mm a")}</p>
+                  <span>Skipped: {format(new Date(suggestion.declined_at), "MMM d, yyyy")}</span>
                 )}
               </div>
             </div>
@@ -184,25 +227,108 @@ const AllSuggestions = () => {
 
   return (
     <AppLayout>
-      <PageHeader title="All Suggestions" subtitle="Complete suggestion history" showBack />
+      <PageHeader title="Suggestion History" subtitle="Track your wellness suggestion journey" showBack />
 
-      <div className="px-4 py-6 space-y-4">
-        {isLoading ? (
-          <div className="text-center py-8 text-muted-foreground">Loading...</div>
-        ) : suggestions.length === 0 ? (
-          <Card className="bg-muted/30 border-dashed">
-            <CardContent className="p-8 text-center">
-              <Sparkles className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">
-                No suggestions yet. Start chatting with your AI Wellness Assistant!
-              </p>
+      <div className="px-4 py-6 space-y-6">
+        {/* Stats Overview - Match GoalHistory style */}
+        <div className="grid grid-cols-2 gap-3">
+          <Card className="bg-gradient-to-br from-green-500/10 to-green-500/5 border-green-500/20">
+            <CardContent className="p-4 text-center">
+              <div className="text-3xl font-bold text-green-600">{stats.completed}</div>
+              <div className="text-xs text-muted-foreground">Completed</div>
             </CardContent>
           </Card>
-        ) : (
-          suggestions.map((suggestion) => (
-            <SuggestionItem key={suggestion.id} suggestion={suggestion} />
-          ))
-        )}
+          <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20">
+            <CardContent className="p-4 text-center">
+              <div className="text-3xl font-bold text-primary">{stats.completionRate}%</div>
+              <div className="text-xs text-muted-foreground">Completion Rate</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4 text-center">
+              <div className="text-3xl font-bold text-foreground">{stats.active}</div>
+              <div className="text-xs text-muted-foreground">Active</div>
+            </CardContent>
+          </Card>
+          <Card className="bg-gradient-to-br from-muted/50 to-muted/30">
+            <CardContent className="p-4 text-center">
+              <div className="text-3xl font-bold text-muted-foreground">{stats.skipped}</div>
+              <div className="text-xs text-muted-foreground">Skipped</div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Suggestion List with Tabs - Match GoalHistory style */}
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-primary" />
+              All Suggestions
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-0">
+            {isLoading ? (
+              <div className="text-center py-8 text-muted-foreground">Loading...</div>
+            ) : suggestions.length === 0 ? (
+              <div className="text-center py-8">
+                <Sparkles className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+                <p className="text-sm text-muted-foreground">
+                  No suggestions yet. Start chatting with your AI Wellness Assistant!
+                </p>
+              </div>
+            ) : (
+              <Tabs defaultValue="completed">
+                <TabsList className="grid w-full grid-cols-3 h-9">
+                  <TabsTrigger value="completed" className="text-xs">
+                    Completed ({stats.completed})
+                  </TabsTrigger>
+                  <TabsTrigger value="active" className="text-xs">
+                    Active ({stats.active})
+                  </TabsTrigger>
+                  <TabsTrigger value="skipped" className="text-xs">
+                    Skipped ({stats.skipped})
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="completed" className="mt-4 space-y-3">
+                  {groupedSuggestions.completed.length === 0 ? (
+                    <p className="text-sm text-muted-foreground text-center py-8">
+                      No completed suggestions yet. Keep working on your wellness!
+                    </p>
+                  ) : (
+                    groupedSuggestions.completed.map(suggestion => (
+                      <SuggestionCard key={suggestion.id} suggestion={suggestion} />
+                    ))
+                  )}
+                </TabsContent>
+
+                <TabsContent value="active" className="mt-4 space-y-3">
+                  {groupedSuggestions.active.length === 0 ? (
+                    <p className="text-sm text-muted-foreground text-center py-8">
+                      No active suggestions. Chat with your AI Wellness Assistant for new ones!
+                    </p>
+                  ) : (
+                    groupedSuggestions.active.map(suggestion => (
+                      <SuggestionCard key={suggestion.id} suggestion={suggestion} />
+                    ))
+                  )}
+                </TabsContent>
+
+                <TabsContent value="skipped" className="mt-4 space-y-3">
+                  {groupedSuggestions.skipped.length === 0 ? (
+                    <p className="text-sm text-muted-foreground text-center py-8">
+                      No skipped suggestions. Great job staying committed!
+                    </p>
+                  ) : (
+                    groupedSuggestions.skipped.map(suggestion => (
+                      <SuggestionCard key={suggestion.id} suggestion={suggestion} />
+                    ))
+                  )}
+                </TabsContent>
+              </Tabs>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       <SuggestionFeedbackDialog

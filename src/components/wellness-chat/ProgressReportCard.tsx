@@ -110,7 +110,7 @@ export function ProgressReportCard({ period }: ProgressReportCardProps) {
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5 text-primary" />
-            <span className="text-xs font-medium">{periodLabel}</span>
+            <span className="text-xs font-medium">{periodLabel} Suggestions</span>
           </div>
           <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
             {format(startDate, "MMM d")} - {format(new Date(), "MMM d")}
@@ -125,7 +125,7 @@ export function ProgressReportCard({ period }: ProgressReportCardProps) {
           <div className="h-4 w-px bg-border" />
           <div className="flex items-center gap-1 text-sm">
             <Target className="w-3 h-3 text-primary" />
-            <span className="font-medium">{stats.completed}/{stats.total}</span>
+            <span className="font-medium">{stats.completed}/{stats.total} done</span>
           </div>
           {stats.avgRating && (
             <>
