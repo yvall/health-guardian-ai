@@ -105,53 +105,43 @@ export function ProgressReportCard({ period }: ProgressReportCardProps) {
   }
   
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-medium flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-primary" />
-            {periodLabel} Report
-          </CardTitle>
-          <Badge variant="secondary" className="text-xs">
+    <Card className="overflow-hidden">
+      <CardContent className="p-3">
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-primary" />
+            <span className="text-xs font-medium">{periodLabel}</span>
+          </div>
+          <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
             {format(startDate, "MMM d")} - {format(new Date(), "MMM d")}
           </Badge>
         </div>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <div className="grid grid-cols-2 gap-3 mb-3">
-          <div className="bg-muted/30 rounded-lg p-3 text-center">
-            <div className="flex items-center justify-center gap-1">
-              <span className="text-2xl font-bold">{stats.completionRate}%</span>
-              <TrendIcon className={`w-4 h-4 ${trendColor}`} />
-            </div>
-            <p className="text-xs text-muted-foreground">Completion Rate</p>
+        
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1">
+            <span className="text-lg font-bold">{stats.completionRate}%</span>
+            <TrendIcon className={`w-3 h-3 ${trendColor}`} />
           </div>
-          <div className="bg-muted/30 rounded-lg p-3 text-center">
-            <div className="flex items-center justify-center gap-1">
-              <Target className="w-4 h-4 text-primary" />
-              <span className="text-2xl font-bold">{stats.completed}</span>
-              <span className="text-sm text-muted-foreground">/ {stats.total}</span>
-            </div>
-            <p className="text-xs text-muted-foreground">Completed</p>
+          <div className="h-4 w-px bg-border" />
+          <div className="flex items-center gap-1 text-sm">
+            <Target className="w-3 h-3 text-primary" />
+            <span className="font-medium">{stats.completed}/{stats.total}</span>
           </div>
+          {stats.avgRating && (
+            <>
+              <div className="h-4 w-px bg-border" />
+              <div className="flex items-center gap-0.5">
+                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                <span className="text-sm font-medium">{stats.avgRating}</span>
+              </div>
+            </>
+          )}
         </div>
         
-        {stats.avgRating && (
-          <div className="bg-amber-500/10 rounded-lg p-2 mb-3 flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Average Rating</span>
-            <div className="flex items-center gap-1">
-              <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-              <span className="text-sm font-medium">{stats.avgRating}</span>
-            </div>
-          </div>
-        )}
-        
         {moodStats && moodStats.avgMoodOnCompletionDays !== null && (
-          <div className="bg-primary/5 rounded-lg p-2 text-xs text-muted-foreground">
-            <span className="text-primary font-medium">Insight: </span>
-            Your mood was {moodStats.avgMoodOnCompletionDays > 3.5 ? "higher" : "about average"} on days you completed suggestions.
-            {stats.trend === "up" && " Keep up the great work!"}
-          </div>
+          <p className="text-[11px] text-muted-foreground mt-2 bg-primary/5 rounded px-2 py-1">
+            <span className="text-primary font-medium">Insight:</span> Mood was {moodStats.avgMoodOnCompletionDays > 3.5 ? "higher" : "average"} on completion days
+          </p>
         )}
       </CardContent>
     </Card>

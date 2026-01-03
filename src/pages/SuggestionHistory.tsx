@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { Trophy, Star, ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Sparkles } from "lucide-react";
+import { useState, useMemo, useRef } from "react";
+import { Trophy, Star, ChevronDown, ChevronUp, CheckCircle, XCircle, Clock, Sparkles, Download, Share2, TrendingUp, TrendingDown, Minus, Calendar } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -8,9 +8,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useSuggestionHistory, useCompleteSuggestion, useDeclineSuggestion, WellnessSuggestion } from "@/hooks/useWellnessSuggestions";
+import { useMoodEntries } from "@/hooks/useMoodEntries";
 import { SuggestionFeedbackDialog } from "@/components/wellness-chat/SuggestionFeedbackDialog";
-import { format } from "date-fns";
+import { format, subDays, subMonths, startOfMonth, endOfMonth, eachWeekOfInterval, startOfWeek, endOfWeek } from "date-fns";
 import { toast } from "sonner";
+import jsPDF from "jspdf";
 
 const categoryColors: Record<string, { bg: string; text: string }> = {
   mindfulness: { bg: "bg-green-500/10", text: "text-green-600" },
@@ -28,15 +30,25 @@ const statusIcons = {
   completed: CheckCircle,
 };
 
+const moodValues: Record<string, number> = {
+  great: 5,
+  good: 4,
+  okay: 3,
+  low: 2,
+  sad: 1,
+};
+
 const SuggestionHistory = () => {
   const { t } = useTranslation();
   const { data: suggestions = [], isLoading } = useSuggestionHistory();
+  const { data: moodEntries = [] } = useMoodEntries();
   const completeSuggestion = useCompleteSuggestion();
   const declineSuggestion = useDeclineSuggestion();
   const [activeTab, setActiveTab] = useState<string>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
   const [selectedSuggestion, setSelectedSuggestion] = useState<WellnessSuggestion | null>(null);
+  const reportRef = useRef<HTMLDivElement>(null);
 
   // Calculate stats
   const stats = useMemo(() => {
@@ -54,6 +66,42 @@ const SuggestionHistory = () => {
 
     return { completed, accepted, declined, total, completionRate, avgRating };
   }, [suggestions]);
+
+  // Monthly trends data
+  const monthlyTrends = useMemo(() => {
+    const startDate = subMonths(new Date(), 1);
+    const weeks = eachWeekOfInterval({ start: startDate, end: new Date() });
+    
+    return weeks.map((weekStart, index) => {
+      const weekEnd = endOfWeek(weekStart);
+      const weekSuggestions = suggestions.filter(s => {
+        const date = new Date(s.created_at);
+        return date >= weekStart && date <= weekEnd;
+      });
+      
+      const completed = weekSuggestions.filter(s => s.status === "completed").length;
+      const total = weekSuggestions.length;
+      const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+      
+      // Mood for this week
+      const weekMoods = moodEntries.filter(m => {
+        const date = new Date(m.recorded_at);
+        return date >= weekStart && date <= weekEnd;
+      });
+      const avgMood = weekMoods.length > 0
+        ? weekMoods.reduce((acc, m) => acc + (moodValues[m.mood] || 3), 0) / weekMoods.length
+        : null;
+      
+      return {
+        week: `Week ${index + 1}`,
+        label: format(weekStart, "MMM d"),
+        completed,
+        total,
+        rate,
+        avgMood,
+      };
+    });
+  }, [suggestions, moodEntries]);
 
   // Filter suggestions based on active tab
   const filteredSuggestions = useMemo(() => {
@@ -116,6 +164,71 @@ const SuggestionHistory = () => {
       toast.success("Suggestion skipped");
     } catch (error) {
       toast.error("Failed to skip suggestion");
+    }
+  };
+
+  const exportToPDF = () => {
+    const doc = new jsPDF();
+    const pageWidth = doc.internal.pageSize.getWidth();
+    
+    // Title
+    doc.setFontSize(20);
+    doc.text("Wellness Progress Report", pageWidth / 2, 20, { align: "center" });
+    
+    doc.setFontSize(12);
+    doc.text(format(new Date(), "MMMM d, yyyy"), pageWidth / 2, 28, { align: "center" });
+    
+    // Stats
+    doc.setFontSize(14);
+    doc.text("Summary", 20, 45);
+    doc.setFontSize(11);
+    doc.text(`Completed Suggestions: ${stats.completed}`, 20, 55);
+    doc.text(`Completion Rate: ${stats.completionRate}%`, 20, 62);
+    doc.text(`In Progress: ${stats.accepted}`, 20, 69);
+    doc.text(`Average Rating: ${stats.avgRating || "N/A"}`, 20, 76);
+    
+    // Achievements
+    if (achievements.length > 0) {
+      doc.setFontSize(14);
+      doc.text("Achievements", 20, 92);
+      doc.setFontSize(11);
+      achievements.forEach((badge, index) => {
+        doc.text(`${badge.icon} ${badge.label} - ${badge.desc}`, 20, 102 + index * 7);
+      });
+    }
+    
+    // Monthly trends
+    let yPos = achievements.length > 0 ? 102 + achievements.length * 7 + 15 : 92;
+    doc.setFontSize(14);
+    doc.text("Monthly Trends", 20, yPos);
+    doc.setFontSize(11);
+    yPos += 10;
+    monthlyTrends.forEach((week) => {
+      doc.text(`${week.label}: ${week.completed}/${week.total} completed (${week.rate}%)`, 20, yPos);
+      yPos += 7;
+    });
+    
+    doc.save("wellness-report.pdf");
+    toast.success("Report downloaded!");
+  };
+
+  const shareProgress = async () => {
+    const shareText = `My Wellness Progress: ${stats.completed} suggestions completed with ${stats.completionRate}% completion rate! ${achievements.map(a => a.icon).join(" ")}`;
+    
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "My Wellness Progress",
+          text: shareText,
+        });
+      } catch (error) {
+        if ((error as Error).name !== "AbortError") {
+          toast.error("Failed to share");
+        }
+      }
+    } else {
+      await navigator.clipboard.writeText(shareText);
+      toast.success("Progress copied to clipboard!");
     }
   };
 
@@ -228,7 +341,7 @@ const SuggestionHistory = () => {
 
   return (
     <AppLayout>
-      <PageHeader title="My Progress" subtitle="Track your wellness journey" />
+      <PageHeader title="My Progress" subtitle="Track your wellness journey" showBack />
 
       <div className="px-4 py-6 space-y-6">
         {/* Stats Overview */}
@@ -287,6 +400,67 @@ const SuggestionHistory = () => {
             </CardContent>
           </Card>
         )}
+
+        {/* Monthly Trends */}
+        <Card ref={reportRef}>
+          <CardHeader className="pb-2">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-primary" />
+                Monthly Trends
+              </CardTitle>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" onClick={shareProgress}>
+                  <Share2 className="w-4 h-4" />
+                </Button>
+                <Button variant="outline" size="sm" onClick={exportToPDF}>
+                  <Download className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0">
+            {monthlyTrends.length > 0 ? (
+              <div className="space-y-3">
+                {monthlyTrends.map((week, index) => {
+                  const prevWeek = monthlyTrends[index - 1];
+                  const trend = prevWeek 
+                    ? week.rate > prevWeek.rate ? "up" : week.rate < prevWeek.rate ? "down" : "stable"
+                    : "stable";
+                  const TrendIcon = trend === "up" ? TrendingUp : trend === "down" ? TrendingDown : Minus;
+                  const trendColor = trend === "up" ? "text-green-500" : trend === "down" ? "text-red-500" : "text-muted-foreground";
+                  
+                  return (
+                    <div key={week.label} className="flex items-center justify-between p-2 rounded-lg bg-muted/30">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-medium text-muted-foreground w-16">{week.label}</span>
+                        <div className="flex-1 h-2 w-24 bg-muted rounded-full overflow-hidden">
+                          <div 
+                            className="h-full bg-primary rounded-full transition-all" 
+                            style={{ width: `${week.rate}%` }}
+                          />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium">{week.rate}%</span>
+                        <TrendIcon className={`w-3 h-3 ${trendColor}`} />
+                        {week.avgMood && (
+                          <Badge variant="secondary" className="text-[10px]">
+                            Mood: {week.avgMood.toFixed(1)}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                Start completing suggestions to see your trends!
+              </p>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Suggestion List with Tabs */}
         <div>
