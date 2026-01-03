@@ -8,6 +8,7 @@ export type UserSettings = {
   appointment_reminders: boolean;
   mood_predictions_enabled: boolean;
   weekly_email_digest: boolean;
+  goal_deadline_reminders: boolean;
 };
 
 const DEFAULT_SETTINGS: UserSettings = {
@@ -16,6 +17,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   appointment_reminders: true,
   mood_predictions_enabled: true,
   weekly_email_digest: true,
+  goal_deadline_reminders: true,
 };
 
 export function useUserSettings() {
@@ -28,7 +30,7 @@ export function useUserSettings() {
 
       const { data, error } = await supabase
         .from("user_settings")
-        .select("notifications_enabled, medication_reminders, appointment_reminders, mood_predictions_enabled, weekly_email_digest")
+        .select("notifications_enabled, medication_reminders, appointment_reminders, mood_predictions_enabled, weekly_email_digest, goal_deadline_reminders")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -40,6 +42,7 @@ export function useUserSettings() {
         appointment_reminders: data?.appointment_reminders ?? DEFAULT_SETTINGS.appointment_reminders,
         mood_predictions_enabled: data?.mood_predictions_enabled ?? DEFAULT_SETTINGS.mood_predictions_enabled,
         weekly_email_digest: data?.weekly_email_digest ?? DEFAULT_SETTINGS.weekly_email_digest,
+        goal_deadline_reminders: data?.goal_deadline_reminders ?? DEFAULT_SETTINGS.goal_deadline_reminders,
       };
     },
     enabled: !!user,
