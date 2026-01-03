@@ -73,7 +73,7 @@ function PushNotificationsCard() {
     }
   };
 
-  const setSubEnabled = async (key: "medication_reminders" | "appointment_reminders" | "mood_predictions_enabled" | "weekly_email_digest" | "goal_deadline_reminders", checked: boolean) => {
+  const setSubEnabled = async (key: "medication_reminders" | "appointment_reminders" | "mood_predictions_enabled" | "weekly_email_digest" | "goal_deadline_reminders" | "goal_streak_notifications", checked: boolean) => {
     await updateSettings.mutateAsync({ [key]: checked });
   };
 
@@ -84,6 +84,7 @@ function PushNotificationsCard() {
   const wellnessChecked = !!settings?.mood_predictions_enabled;
   const emailDigestChecked = !!settings?.weekly_email_digest;
   const goalDeadlineChecked = !!settings?.goal_deadline_reminders;
+  const goalStreakChecked = !!settings?.goal_streak_notifications;
 
   return (
     <Card>
@@ -160,6 +161,17 @@ function PushNotificationsCard() {
               <Switch
                 checked={goalDeadlineChecked}
                 onCheckedChange={(checked) => setSubEnabled("goal_deadline_reminders", checked)}
+                disabled={updateSettings.isPending}
+              />
+            </div>
+            <div className="flex items-center justify-between py-2 border-t border-border/50">
+              <div className="flex-1">
+                <p className="text-sm font-medium">Goal Streak Notifications</p>
+                <p className="text-xs text-muted-foreground">Celebrate when you're on a streak</p>
+              </div>
+              <Switch
+                checked={goalStreakChecked}
+                onCheckedChange={(checked) => setSubEnabled("goal_streak_notifications", checked)}
                 disabled={updateSettings.isPending}
               />
             </div>
@@ -469,10 +481,14 @@ END:VCARD`;
 
       <div className="px-4 py-4">
         <Tabs defaultValue="general" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-muted/50">
+          <TabsList className="grid w-full grid-cols-4 bg-muted/50">
             <TabsTrigger value="general" className="gap-1 text-xs sm:text-sm">
               <SettingsIcon className="w-4 h-4 hidden sm:block" />
               General
+            </TabsTrigger>
+            <TabsTrigger value="notifications" className="gap-1 text-xs sm:text-sm">
+              <Bell className="w-4 h-4 hidden sm:block" />
+              Notifications
             </TabsTrigger>
             <TabsTrigger value="profiles" className="gap-1 text-xs sm:text-sm">
               <Users className="w-4 h-4 hidden sm:block" />
@@ -517,9 +533,6 @@ END:VCARD`;
                 </div>
               </CardContent>
             </Card>
-
-            {/* Push Notifications */}
-            <PushNotificationsCard />
 
             {/* Emergency QR Code */}
             <Card className="cursor-pointer hover:bg-muted/30 transition-colors" onClick={() => setShowQRDialog(true)}>
@@ -584,6 +597,10 @@ END:VCARD`;
             </div>
           </TabsContent>
 
+          {/* Notifications Tab */}
+          <TabsContent value="notifications" className="mt-4 space-y-4">
+            <PushNotificationsCard />
+          </TabsContent>
 
           {/* Profiles Tab */}
           <TabsContent value="profiles" className="mt-4 space-y-4">
