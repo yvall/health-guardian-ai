@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Target, Plus, Check, Trash2 } from "lucide-react";
+import { Target, Plus, Check, Trash2, Clock, PlusCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -21,8 +21,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useActiveGoals, useCreateGoal, useDeleteGoal } from "@/hooks/useWellnessGamification";
+import { useActiveGoals, useCreateGoal, useDeleteGoal, useUpdateGoalProgress, WellnessGoal } from "@/hooks/useWellnessGamification";
 import { toast } from "sonner";
+import { differenceInDays, differenceInHours } from "date-fns";
 
 const categoryOptions = [
   { value: "mindfulness", label: "Mindfulness" },
@@ -37,10 +38,25 @@ const periodOptions = [
   { value: "monthly", label: "Monthly" },
 ];
 
+function getTimeRemaining(endDate: string | null): string {
+  if (!endDate) return "";
+  const end = new Date(endDate);
+  const now = new Date();
+  
+  if (end < now) return "Expired";
+  
+  const daysLeft = differenceInDays(end, now);
+  if (daysLeft > 0) return `${daysLeft}d left`;
+  
+  const hoursLeft = differenceInHours(end, now);
+  return `${hoursLeft}h left`;
+}
+
 export function GoalsWidget() {
   const { data: goals = [], isLoading } = useActiveGoals();
   const createGoal = useCreateGoal();
   const deleteGoal = useDeleteGoal();
+  const updateProgress = useUpdateGoalProgress();
   const [open, setOpen] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
@@ -70,6 +86,21 @@ export function GoalsWidget() {
       toast.success("Goal deleted");
     } catch (error) {
       toast.error("Failed to delete goal");
+    }
+  };
+
+  const handleIncrementProgress = async (goal: WellnessGoal) => {
+    if (goal.current_count >= goal.target_count) return;
+    
+    try {
+      const result = await updateProgress.mutateAsync({ goalId: goal.id, increment: 1 });
+      if (result.isCompleted) {
+        toast.success(`🎉 Goal completed: "${goal.title}"!`);
+      } else {
+        toast.success(`Progress: ${result.newCount}/${goal.target_count}`);
+      }
+    } catch (error) {
+      toast.error("Failed to update progress");
     }
   };
 
@@ -175,28 +206,60 @@ export function GoalsWidget() {
           <div className="space-y-3">
             {goals.slice(0, 3).map((goal) => {
               const progress = (goal.current_count / goal.target_count) * 100;
+              const timeRemaining = getTimeRemaining(goal.end_date);
+              const isExpired = timeRemaining === "Expired";
+              const isComplete = goal.current_count >= goal.target_count;
+              
               return (
                 <div key={goal.id} className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{goal.title}</p>
                       <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium truncate">{goal.title}</p>
+                        {isComplete && (
+                          <Badge variant="default" className="text-xs bg-green-500">
+                            <Check className="w-3 h-3 mr-1" />
+                            Done
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 mt-1">
                         <Badge variant="secondary" className="text-xs capitalize">
                           {goal.category}
                         </Badge>
                         <span className="text-xs text-muted-foreground">
                           {goal.current_count}/{goal.target_count}
                         </span>
+                        {timeRemaining && (
+                          <span className={`text-xs flex items-center gap-1 ${isExpired ? 'text-destructive' : 'text-muted-foreground'}`}>
+                            <Clock className="w-3 h-3" />
+                            {timeRemaining}
+                          </span>
+                        )}
                       </div>
                     </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="w-6 h-6 text-muted-foreground hover:text-destructive"
-                      onClick={() => handleDelete(goal.id)}
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      {!isComplete && !isExpired && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="w-7 h-7 text-primary hover:text-primary hover:bg-primary/10"
+                          onClick={() => handleIncrementProgress(goal)}
+                          disabled={updateProgress.isPending}
+                          title="Add progress"
+                        >
+                          <PlusCircle className="w-4 h-4" />
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="w-6 h-6 text-muted-foreground hover:text-destructive"
+                        onClick={() => handleDelete(goal.id)}
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </Button>
+                    </div>
                   </div>
                   <Progress value={progress} className="h-2" />
                 </div>

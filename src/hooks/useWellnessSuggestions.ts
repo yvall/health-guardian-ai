@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
+import { toast } from 'sonner';
 
 export interface WellnessSuggestion {
   id: string;
@@ -224,6 +225,7 @@ export function useDeclineSuggestion() {
 }
 
 // Complete a suggestion with rating and feedback
+// Also updates matching wellness goals automatically
 export function useCompleteSuggestion() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -240,6 +242,16 @@ export function useCompleteSuggestion() {
     }) => {
       if (!user) throw new Error('Not authenticated');
 
+      // Get the suggestion to know its category
+      const { data: suggestion, error: fetchError } = await supabase
+        .from('wellness_suggestions')
+        .select('category')
+        .eq('id', suggestionId)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      // Update suggestion status
       const { data, error } = await supabase
         .from('wellness_suggestions')
         .update({
@@ -254,10 +266,43 @@ export function useCompleteSuggestion() {
         .single();
 
       if (error) throw error;
+
+      // Find and update matching active goals
+      const { data: matchingGoals } = await supabase
+        .from('wellness_goals')
+        .select('id, title, current_count, target_count')
+        .eq('user_id', user.id)
+        .eq('category', suggestion.category)
+        .eq('is_completed', false);
+
+      if (matchingGoals && matchingGoals.length > 0) {
+        for (const goal of matchingGoals) {
+          const newCount = Math.min(goal.current_count + 1, goal.target_count);
+          const isCompleted = newCount >= goal.target_count;
+
+          await supabase
+            .from('wellness_goals')
+            .update({
+              current_count: newCount,
+              is_completed: isCompleted,
+            })
+            .eq('id', goal.id);
+
+          // Show progress toast
+          if (isCompleted) {
+            toast.success(`🎉 Goal completed: "${goal.title}"!`);
+          } else {
+            toast.info(`Goal progress: ${newCount}/${goal.target_count} - ${goal.title}`);
+          }
+        }
+      }
+
       return data as WellnessSuggestion;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['wellness_suggestions'] });
+      queryClient.invalidateQueries({ queryKey: ['wellness_goals'] });
+      queryClient.invalidateQueries({ queryKey: ['active_wellness_goals'] });
     },
   });
 }
