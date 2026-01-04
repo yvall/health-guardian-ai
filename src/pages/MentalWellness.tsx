@@ -16,7 +16,7 @@ import { ActiveGoalsWidget } from "@/components/wellness/ActiveGoalsWidget";
 import { ProgressDashboardWidget } from "@/components/wellness/ProgressDashboardWidget";
 import { ProgressReportCard } from "@/components/wellness-chat/ProgressReportCard";
 import { GamificationWidget } from "@/components/wellness/GamificationWidget";
-import { StreakBadge } from "@/components/wellness/StreakBadge";
+
 import { MoodCorrelationCard } from "@/components/wellness/MoodCorrelationCard";
 
 const MentalWellness = () => {
@@ -120,8 +120,6 @@ const MentalWellness = () => {
           </CardContent>
         </Card>
 
-        {/* Streak Badge - Prominent */}
-        <StreakBadge />
 
         {/* Gamification Widget */}
         <GamificationWidget />
