@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Target, CheckCircle, XCircle, Clock, ChevronLeft, RotateCcw, Trash2, Calendar } from "lucide-react";
+import { Target, CheckCircle, XCircle, Clock, ChevronLeft, RotateCcw, Trash2, Calendar, Filter } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -8,6 +8,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useGoalHistory, useDeleteGoal, useResetGoal, WellnessGoal } from "@/hooks/useWellnessGamification";
 import { toast } from "sonner";
 import { format, differenceInDays, differenceInHours, subDays, subMonths, isAfter } from "date-fns";
@@ -28,6 +35,16 @@ function getGoalStatus(goal: WellnessGoal): "completed" | "expired" | "active" {
 }
 
 type TimePeriod = "week" | "month" | "all";
+type CategoryFilter = "all" | "mindfulness" | "activity" | "social" | "rest" | "reflection";
+
+const categoryOptions: { value: CategoryFilter; label: string }[] = [
+  { value: "all", label: "All Categories" },
+  { value: "mindfulness", label: "Mindfulness" },
+  { value: "activity", label: "Activity" },
+  { value: "social", label: "Social" },
+  { value: "rest", label: "Rest" },
+  { value: "reflection", label: "Reflection" },
+];
 
 const GoalHistory = () => {
   const navigate = useNavigate();
@@ -35,16 +52,26 @@ const GoalHistory = () => {
   const deleteGoal = useDeleteGoal();
   const resetGoal = useResetGoal();
   const [timePeriod, setTimePeriod] = useState<TimePeriod>("all");
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
 
-  // Filter goals based on time period
+  // Filter goals based on time period and category
   const filteredGoals = useMemo(() => {
-    if (timePeriod === "all") return goals;
+    let filtered = goals;
     
-    const now = new Date();
-    const cutoffDate = timePeriod === "week" ? subDays(now, 7) : subMonths(now, 1);
+    // Time filter
+    if (timePeriod !== "all") {
+      const now = new Date();
+      const cutoffDate = timePeriod === "week" ? subDays(now, 7) : subMonths(now, 1);
+      filtered = filtered.filter(g => isAfter(new Date(g.created_at), cutoffDate));
+    }
     
-    return goals.filter(g => isAfter(new Date(g.created_at), cutoffDate));
-  }, [goals, timePeriod]);
+    // Category filter
+    if (categoryFilter !== "all") {
+      filtered = filtered.filter(g => g.category === categoryFilter);
+    }
+    
+    return filtered;
+  }, [goals, timePeriod, categoryFilter]);
 
   const stats = useMemo(() => {
     const completed = filteredGoals.filter(g => g.is_completed).length;
@@ -167,21 +194,41 @@ const GoalHistory = () => {
       <PageHeader title="Goal History" subtitle="Track your wellness goal journey" showBack />
 
       <div className="px-4 py-6 space-y-6">
-        {/* Time Period Filter */}
-        <div className="flex items-center gap-2">
-          <Calendar className="w-4 h-4 text-muted-foreground" />
-          <div className="flex gap-1">
-            {(["week", "month", "all"] as TimePeriod[]).map((period) => (
-              <Button
-                key={period}
-                variant={timePeriod === period ? "default" : "outline"}
-                size="sm"
-                onClick={() => setTimePeriod(period)}
-                className="text-xs h-7"
-              >
-                {period === "week" ? "This Week" : period === "month" ? "This Month" : "All Time"}
-              </Button>
-            ))}
+        {/* Filters */}
+        <div className="space-y-3">
+          {/* Time Period Filter */}
+          <div className="flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-muted-foreground" />
+            <div className="flex gap-1">
+              {(["week", "month", "all"] as TimePeriod[]).map((period) => (
+                <Button
+                  key={period}
+                  variant={timePeriod === period ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setTimePeriod(period)}
+                  className="text-xs h-7"
+                >
+                  {period === "week" ? "This Week" : period === "month" ? "This Month" : "All Time"}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {/* Category Filter */}
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-muted-foreground" />
+            <Select value={categoryFilter} onValueChange={(v) => setCategoryFilter(v as CategoryFilter)}>
+              <SelectTrigger className="w-[180px] h-8 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {categoryOptions.map((cat) => (
+                  <SelectItem key={cat.value} value={cat.value}>
+                    {cat.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 

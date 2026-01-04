@@ -121,17 +121,105 @@ export function ActiveGoalsWidget() {
             <Target className="w-4 h-4 text-primary" />
             Active Goals
           </CardTitle>
-          {activeGoals.length > 3 && (
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="text-xs h-7 px-2"
-              onClick={() => navigate("/mental/goals/history")}
-            >
-              View all ({activeGoals.length})
-              <ChevronRight className="w-3 h-3 ml-1" />
-            </Button>
-          )}
+          <div className="flex items-center gap-1">
+            {activeGoals.length > 0 && (
+              <Dialog open={customGoalOpen} onOpenChange={setCustomGoalOpen}>
+                <DialogTrigger asChild>
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="h-7 w-7"
+                    title="Add new goal"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Create Custom Goal</DialogTitle>
+                    <DialogDescription>
+                      Set a personal wellness goal to track your progress
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <div className="space-y-2">
+                      <Label>Goal Title</Label>
+                      <Input
+                        placeholder="e.g., Complete 3 mindfulness activities"
+                        value={formData.title}
+                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Category</Label>
+                        <Select
+                          value={formData.category}
+                          onValueChange={(value) => setFormData({ ...formData, category: value })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {categoryOptions.map((cat) => (
+                              <SelectItem key={cat.value} value={cat.value}>
+                                {cat.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Period</Label>
+                        <Select
+                          value={formData.period}
+                          onValueChange={(value) => setFormData({ ...formData, period: value })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {periodOptions.map((p) => (
+                              <SelectItem key={p.value} value={p.value}>
+                                {p.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Target Count</Label>
+                      <Input
+                        type="number"
+                        min={1}
+                        max={30}
+                        value={formData.target_count}
+                        onChange={(e) => setFormData({ ...formData, target_count: parseInt(e.target.value) || 1 })}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setCustomGoalOpen(false)}>Cancel</Button>
+                    <Button onClick={handleCreateCustomGoal} disabled={createGoal.isPending}>
+                      Create Goal
+                    </Button>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            )}
+            {activeGoals.length > 3 && (
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-xs h-7 px-2"
+                onClick={() => navigate("/mental/goals/history")}
+              >
+                View all ({activeGoals.length})
+                <ChevronRight className="w-3 h-3 ml-1" />
+              </Button>
+            )}
+          </div>
         </div>
       </CardHeader>
       <CardContent className="pt-0 space-y-2">

@@ -849,6 +849,7 @@ export type Database = {
           updated_at: string
           user_id: string
           weekly_email_digest: boolean | null
+          weekly_summary_notification: boolean | null
           wellness_level: number | null
           wellness_points: number | null
         }
@@ -867,6 +868,7 @@ export type Database = {
           updated_at?: string
           user_id: string
           weekly_email_digest?: boolean | null
+          weekly_summary_notification?: boolean | null
           wellness_level?: number | null
           wellness_points?: number | null
         }
@@ -885,6 +887,7 @@ export type Database = {
           updated_at?: string
           user_id?: string
           weekly_email_digest?: boolean | null
+          weekly_summary_notification?: boolean | null
           wellness_level?: number | null
           wellness_points?: number | null
         }

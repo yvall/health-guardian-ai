@@ -16,6 +16,8 @@ import { ActiveGoalsWidget } from "@/components/wellness/ActiveGoalsWidget";
 import { ProgressDashboardWidget } from "@/components/wellness/ProgressDashboardWidget";
 import { ProgressReportCard } from "@/components/wellness-chat/ProgressReportCard";
 import { GamificationWidget } from "@/components/wellness/GamificationWidget";
+import { StreakBadge } from "@/components/wellness/StreakBadge";
+import { MoodCorrelationCard } from "@/components/wellness/MoodCorrelationCard";
 
 const MentalWellness = () => {
   const { t } = useTranslation();
@@ -118,6 +120,9 @@ const MentalWellness = () => {
           </CardContent>
         </Card>
 
+        {/* Streak Badge - Prominent */}
+        <StreakBadge />
+
         {/* Gamification Widget */}
         <GamificationWidget />
 
@@ -126,6 +131,9 @@ const MentalWellness = () => {
 
         {/* Active Goals Widget */}
         <ActiveGoalsWidget />
+
+        {/* Mood Correlation Card */}
+        <MoodCorrelationCard />
 
         {/* Progress Dashboard - Goals & Suggestions side by side */}
         <ProgressDashboardWidget />
