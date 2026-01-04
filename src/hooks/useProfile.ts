@@ -31,10 +31,10 @@ export function useUpdateProfile() {
     mutationFn: async (updates: Omit<TablesUpdate<'profiles'>, 'user_id'>) => {
       if (!user) throw new Error('User not authenticated');
       
+      // Use upsert to create profile if it doesn't exist, or update if it does
       const { data, error } = await supabase
         .from('profiles')
-        .update(updates)
-        .eq('user_id', user.id)
+        .upsert({ ...updates, user_id: user.id }, { onConflict: 'user_id' })
         .select()
         .single();
       
