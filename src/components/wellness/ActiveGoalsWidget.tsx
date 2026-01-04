@@ -21,6 +21,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useActiveGoals, useUpdateGoalProgress, useCreateGoal, WellnessGoal } from "@/hooks/useWellnessGamification";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -40,6 +46,8 @@ const quickStartGoals = [
   { title: "5 minutes of deep breathing", category: "mindfulness", target_count: 3, period: "weekly" },
   { title: "Take a 15-min walk", category: "activity", target_count: 3, period: "weekly" },
   { title: "Connect with a friend", category: "social", target_count: 2, period: "weekly" },
+  { title: "Get 7+ hours of sleep", category: "rest", target_count: 5, period: "weekly" },
+  { title: "Write in journal", category: "reflection", target_count: 3, period: "weekly" },
 ];
 
 const categoryOptions = [
@@ -61,6 +69,7 @@ export function ActiveGoalsWidget() {
   const updateGoalProgress = useUpdateGoalProgress();
   const createGoal = useCreateGoal();
   const [customGoalOpen, setCustomGoalOpen] = useState(false);
+  const [quickGoalOpen, setQuickGoalOpen] = useState(false);
   const [formData, setFormData] = useState({
     title: "",
     category: "mindfulness",
@@ -90,6 +99,7 @@ export function ActiveGoalsWidget() {
     try {
       await createGoal.mutateAsync(goal);
       toast.success(`Goal "${goal.title}" created!`);
+      setQuickGoalOpen(false);
     } catch (error) {
       toast.error("Failed to create goal");
     }
@@ -123,8 +133,8 @@ export function ActiveGoalsWidget() {
           </CardTitle>
           <div className="flex items-center gap-1">
             {activeGoals.length > 0 && (
-              <Dialog open={customGoalOpen} onOpenChange={setCustomGoalOpen}>
-                <DialogTrigger asChild>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
                   <Button 
                     variant="ghost" 
                     size="icon" 
@@ -133,80 +143,18 @@ export function ActiveGoalsWidget() {
                   >
                     <Plus className="w-4 h-4" />
                   </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Create Custom Goal</DialogTitle>
-                    <DialogDescription>
-                      Set a personal wellness goal to track your progress
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4 py-4">
-                    <div className="space-y-2">
-                      <Label>Goal Title</Label>
-                      <Input
-                        placeholder="e.g., Complete 3 mindfulness activities"
-                        value={formData.title}
-                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Category</Label>
-                        <Select
-                          value={formData.category}
-                          onValueChange={(value) => setFormData({ ...formData, category: value })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {categoryOptions.map((cat) => (
-                              <SelectItem key={cat.value} value={cat.value}>
-                                {cat.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Period</Label>
-                        <Select
-                          value={formData.period}
-                          onValueChange={(value) => setFormData({ ...formData, period: value })}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {periodOptions.map((p) => (
-                              <SelectItem key={p.value} value={p.value}>
-                                {p.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Target Count</Label>
-                      <Input
-                        type="number"
-                        min={1}
-                        max={30}
-                        value={formData.target_count}
-                        onChange={(e) => setFormData({ ...formData, target_count: parseInt(e.target.value) || 1 })}
-                      />
-                    </div>
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <Button variant="outline" onClick={() => setCustomGoalOpen(false)}>Cancel</Button>
-                    <Button onClick={handleCreateCustomGoal} disabled={createGoal.isPending}>
-                      Create Goal
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => setQuickGoalOpen(true)}>
+                    <Zap className="w-4 h-4 mr-2 text-amber-500" />
+                    Quick Goal
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setCustomGoalOpen(true)}>
+                    <Target className="w-4 h-4 mr-2 text-primary" />
+                    Custom Goal
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
             {activeGoals.length > 3 && (
               <Button 
@@ -335,6 +283,119 @@ export function ActiveGoalsWidget() {
           ))
         )}
       </CardContent>
+
+      {/* Quick Goal Dialog */}
+      <Dialog open={quickGoalOpen} onOpenChange={setQuickGoalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Zap className="w-5 h-5 text-amber-500" />
+              Quick Start Goal
+            </DialogTitle>
+            <DialogDescription>
+              Choose a pre-made goal to get started quickly
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            {quickStartGoals.map((goal, index) => (
+              <Button
+                key={index}
+                variant="outline"
+                size="sm"
+                className="w-full justify-start text-left h-auto py-3"
+                onClick={() => handleQuickStart(goal)}
+                disabled={createGoal.isPending}
+              >
+                <div className="flex items-start gap-2 w-full">
+                  <Zap className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <span className="block">{goal.title}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {goal.target_count}x {goal.period} • {goal.category}
+                    </span>
+                  </div>
+                </div>
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Custom Goal Dialog */}
+      <Dialog open={customGoalOpen} onOpenChange={setCustomGoalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create Custom Goal</DialogTitle>
+            <DialogDescription>
+              Set a personal wellness goal to track your progress
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Goal Title</Label>
+              <Input
+                placeholder="e.g., Complete 3 mindfulness activities"
+                value={formData.title}
+                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Category</Label>
+                <Select
+                  value={formData.category}
+                  onValueChange={(value) => setFormData({ ...formData, category: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categoryOptions.map((cat) => (
+                      <SelectItem key={cat.value} value={cat.value}>
+                        {cat.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Period</Label>
+                <Select
+                  value={formData.period}
+                  onValueChange={(value) => setFormData({ ...formData, period: value })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {periodOptions.map((p) => (
+                      <SelectItem key={p.value} value={p.value}>
+                        {p.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Target Count</Label>
+              <Input
+                type="number"
+                min={1}
+                max={30}
+                value={formData.target_count}
+                onChange={(e) => setFormData({ ...formData, target_count: parseInt(e.target.value) || 1 })}
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setCustomGoalOpen(false)}>Cancel</Button>
+            <Button onClick={handleCreateCustomGoal} disabled={createGoal.isPending}>
+              Create Goal
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

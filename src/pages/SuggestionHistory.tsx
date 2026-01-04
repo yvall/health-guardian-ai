@@ -13,6 +13,7 @@ import { useGoalHistory, useActiveGoals } from "@/hooks/useWellnessGamification"
 import { SuggestionFeedbackDialog } from "@/components/wellness-chat/SuggestionFeedbackDialog";
 import { GamificationWidget } from "@/components/wellness/GamificationWidget";
 import { StreakBadge } from "@/components/wellness/StreakBadge";
+import { useGoalStreak } from "@/hooks/useGoalStreak";
 import { UnifiedGoalsSuggestions } from "@/components/wellness/UnifiedGoalsSuggestions";
 import { format, subMonths, eachWeekOfInterval, endOfWeek } from "date-fns";
 import { toast } from "sonner";
@@ -173,7 +174,9 @@ const SuggestionHistory = () => {
     }).filter(c => c.total > 0).sort((a, b) => b.rate - a.rate);
   }, [suggestions]);
 
-  // Achievement badges
+  // Achievement badges - now includes streak badges from useGoalStreak
+  const { data: streakData } = useGoalStreak();
+  
   const achievements = useMemo(() => {
     const badges = [];
     if (stats.completed >= 1) badges.push({ label: "First Step", icon: "🌱", desc: "Completed your first suggestion" });
@@ -181,8 +184,17 @@ const SuggestionHistory = () => {
     if (stats.completed >= 10) badges.push({ label: "Wellness Warrior", icon: "🏆", desc: "Completed 10 suggestions" });
     if (stats.completed >= 25) badges.push({ label: "Master", icon: "👑", desc: "Completed 25 suggestions" });
     if (stats.avgRating && parseFloat(stats.avgRating) >= 4) badges.push({ label: "High Standards", icon: "⭐", desc: "Average rating of 4+ stars" });
+    
+    // Streak-based badges
+    if (streakData?.currentStreak >= 3) badges.push({ label: "On Fire", icon: "🔥", desc: "3+ day streak" });
+    if (streakData?.currentStreak >= 7) badges.push({ label: "Week Warrior", icon: "💫", desc: "7-day streak" });
+    if (streakData?.currentStreak >= 14) badges.push({ label: "Two Weeks Strong", icon: "⚡", desc: "14-day streak" });
+    if (streakData?.currentStreak >= 30) badges.push({ label: "Unstoppable", icon: "🚀", desc: "30-day streak!" });
+    if (streakData?.longestStreak >= 7) badges.push({ label: "Streak Achiever", icon: "🏅", desc: "Reached a 7+ day streak" });
+    if (streakData?.longestStreak >= 30) badges.push({ label: "Streak Legend", icon: "👑", desc: "Reached a 30+ day streak" });
+    
     return badges;
-  }, [stats]);
+  }, [stats, streakData]);
 
   const renderStars = (rating: number | null) => {
     if (!rating) return null;
@@ -415,8 +427,8 @@ const SuggestionHistory = () => {
           isLoading={activeLoading} 
         />
 
-        {/* Streak Badge */}
-        <StreakBadge />
+        {/* Streak Badge - Compact */}
+        <StreakBadge compact />
 
         {/* Category Analytics */}
         {categoryAnalytics.length > 0 && (

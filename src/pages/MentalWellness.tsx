@@ -16,7 +16,8 @@ import { ActiveGoalsWidget } from "@/components/wellness/ActiveGoalsWidget";
 import { ProgressDashboardWidget } from "@/components/wellness/ProgressDashboardWidget";
 import { ProgressReportCard } from "@/components/wellness-chat/ProgressReportCard";
 import { GamificationWidget } from "@/components/wellness/GamificationWidget";
-
+import { ThisWeekGoalsCard } from "@/components/wellness/ThisWeekGoalsCard";
+import { MonthlyWellnessReport } from "@/components/wellness/MonthlyWellnessReport";
 import { MoodCorrelationCard } from "@/components/wellness/MoodCorrelationCard";
 
 const MentalWellness = () => {
@@ -136,8 +137,9 @@ const MentalWellness = () => {
         {/* Progress Dashboard - Goals & Suggestions side by side */}
         <ProgressDashboardWidget />
 
-        {/* Weekly Suggestion Progress Report - Compact */}
+        {/* Weekly Progress Cards */}
         <ProgressReportCard period="weekly" />
+        <ThisWeekGoalsCard />
 
         {/* My Progress Card */}
         <Card 
@@ -159,6 +161,9 @@ const MentalWellness = () => {
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </CardContent>
         </Card>
+
+        {/* Monthly Wellness Report */}
+        <MonthlyWellnessReport />
 
         {/* Stress Management Card */}
         <Card 

@@ -5,7 +5,11 @@ import { useSuggestionHistory } from "@/hooks/useWellnessSuggestions";
 import { useMemo } from "react";
 import { startOfDay, subDays, isSameDay } from "date-fns";
 
-export function StreakBadge() {
+interface StreakBadgeProps {
+  compact?: boolean;
+}
+
+export function StreakBadge({ compact = false }: StreakBadgeProps) {
   const { data: goalData, isLoading: goalLoading } = useGoalStreak();
   const { data: suggestions = [], isLoading: suggestionsLoading } = useSuggestionHistory();
 
@@ -73,6 +77,32 @@ export function StreakBadge() {
 
   const totalCurrent = goalCurrent + suggestionStreak.current;
   const isOnFire = totalCurrent >= 2;
+
+  if (compact) {
+    return (
+      <Card className="overflow-hidden">
+        <CardContent className="p-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Flame className={`w-4 h-4 ${isOnFire ? "text-orange-500" : "text-muted-foreground"}`} />
+            <span className="text-xs font-medium">Activity Streaks</span>
+            {isOnFire && <span className="text-xs">🔥</span>}
+          </div>
+          <div className="flex gap-3">
+            <div className="flex items-center gap-1.5">
+              <Target className="w-3 h-3 text-primary" />
+              <span className="text-sm font-bold">{goalCurrent}d</span>
+              <span className="text-[10px] text-muted-foreground">(best: {goalBest})</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="w-3 h-3 text-purple-500" />
+              <span className="text-sm font-bold">{suggestionStreak.current}d</span>
+              <span className="text-[10px] text-muted-foreground">(best: {suggestionStreak.best})</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className={`overflow-hidden ${isOnFire ? "border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-orange-500/5" : ""}`}>
