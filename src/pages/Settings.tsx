@@ -255,8 +255,8 @@ const Settings = () => {
   };
 
   // Generate QR code data in plain text format - displays all info directly when scanned
-  // NOTE: Keep the output plain ASCII-ish and avoid putting the phone number on its own line,
-  // because some QR scanners try to “smart-detect” phone-only payloads and hide the rest.
+  // NOTE: Many QR scanner apps try to "smart-detect" phone numbers and will show only a Call action.
+  // To avoid that, we format the phone with separators so it remains readable but not auto-detected.
   const generateQRData = () => {
     const allergyList = emergencyInfo.allergies.length > 0
       ? emergencyInfo.allergies.join(", ")
@@ -275,6 +275,11 @@ const Settings = () => {
     const height = profile?.height ? `${profile.height} cm` : "Not set";
     const weight = profile?.weight ? `${profile.weight} kg` : "Not set";
 
+    const rawPhone = emergencyInfo.emergencyContact.phone;
+    const safePhone = rawPhone && rawPhone !== "Not set"
+      ? rawPhone.replace(/\d/g, (d) => `${d} `).replace(/\s+/g, " ").trim()
+      : "Not set";
+
     return [
       "EMERGENCY MEDICAL INFO",
       "---",
@@ -288,7 +293,8 @@ const Settings = () => {
       `Allergies: ${allergyList}`,
       `Medications: ${medicationList}`,
       "---",
-      `Emergency Contact: ${emergencyInfo.emergencyContact.name} (Tel: ${emergencyInfo.emergencyContact.phone})`,
+      `Emergency Contact Name: ${emergencyInfo.emergencyContact.name}`,
+      `Emergency Contact Phone: ${safePhone}`,
     ].join("\n");
   };
 
