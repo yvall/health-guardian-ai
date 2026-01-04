@@ -29,3 +29,9 @@ verify_jwt = false
 
 [functions.send-weekly-digest]
 verify_jwt = false
+
+[functions.send-monthly-goal-digest]
+verify_jwt = false
+
+[functions.weekly-summary-notification]
+verify_jwt = false

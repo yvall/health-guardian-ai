@@ -73,7 +73,7 @@ function PushNotificationsCard() {
     }
   };
 
-  const setSubEnabled = async (key: "medication_reminders" | "appointment_reminders" | "mood_predictions_enabled" | "weekly_email_digest" | "goal_deadline_reminders" | "goal_streak_notifications", checked: boolean) => {
+  const setSubEnabled = async (key: "medication_reminders" | "appointment_reminders" | "mood_predictions_enabled" | "weekly_email_digest" | "goal_deadline_reminders" | "goal_streak_notifications" | "weekly_summary_notification", checked: boolean) => {
     await updateSettings.mutateAsync({ [key]: checked });
   };
 
@@ -85,6 +85,7 @@ function PushNotificationsCard() {
   const emailDigestChecked = !!settings?.weekly_email_digest;
   const goalDeadlineChecked = !!settings?.goal_deadline_reminders;
   const goalStreakChecked = !!settings?.goal_streak_notifications;
+  const weeklySummaryChecked = !!settings?.weekly_summary_notification;
 
   return (
     <Card>
@@ -172,6 +173,17 @@ function PushNotificationsCard() {
               <Switch
                 checked={goalStreakChecked}
                 onCheckedChange={(checked) => setSubEnabled("goal_streak_notifications", checked)}
+                disabled={updateSettings.isPending}
+              />
+            </div>
+            <div className="flex items-center justify-between py-2 border-t border-border/50">
+              <div className="flex-1">
+                <p className="text-sm font-medium">Weekly Summary Notification</p>
+                <p className="text-xs text-muted-foreground">Weekly goals & suggestions completion summary</p>
+              </div>
+              <Switch
+                checked={weeklySummaryChecked}
+                onCheckedChange={(checked) => setSubEnabled("weekly_summary_notification", checked)}
                 disabled={updateSettings.isPending}
               />
             </div>

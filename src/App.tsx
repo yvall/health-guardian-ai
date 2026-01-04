@@ -11,6 +11,7 @@ import { PredictionNotificationProvider } from "@/components/providers/Predictio
 import { SuggestionFollowupProvider } from "@/components/providers/SuggestionFollowupProvider";
 import { GoalDeadlineReminderProvider } from "@/components/providers/GoalDeadlineReminderProvider";
 import { GoalStreakNotificationProvider } from "@/components/providers/GoalStreakNotificationProvider";
+import { WeeklySummaryNotificationProvider } from "@/components/providers/WeeklySummaryNotificationProvider";
 import { RTLProvider } from "@/components/providers/RTLProvider";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import Index from "./pages/Index";
@@ -52,8 +53,9 @@ const App = () => (
               <AppointmentReminderProvider>
                 <PredictionNotificationProvider>
                   <SuggestionFollowupProvider>
-                    <GoalDeadlineReminderProvider />
-                    <GoalStreakNotificationProvider />
+                    <WeeklySummaryNotificationProvider>
+                      <GoalDeadlineReminderProvider />
+                      <GoalStreakNotificationProvider />
                   <Routes>
                   <Route path="/auth" element={<Auth />} />
                   <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
@@ -80,6 +82,7 @@ const App = () => (
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>
+                  </WeeklySummaryNotificationProvider>
                   </SuggestionFollowupProvider>
                 </PredictionNotificationProvider>
               </AppointmentReminderProvider>

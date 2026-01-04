@@ -10,6 +10,7 @@ export type UserSettings = {
   weekly_email_digest: boolean;
   goal_deadline_reminders: boolean;
   goal_streak_notifications: boolean;
+  weekly_summary_notification: boolean;
 };
 
 const DEFAULT_SETTINGS: UserSettings = {
@@ -20,6 +21,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   weekly_email_digest: true,
   goal_deadline_reminders: true,
   goal_streak_notifications: true,
+  weekly_summary_notification: true,
 };
 
 export function useUserSettings() {
@@ -32,7 +34,7 @@ export function useUserSettings() {
 
       const { data, error } = await supabase
         .from("user_settings")
-        .select("notifications_enabled, medication_reminders, appointment_reminders, mood_predictions_enabled, weekly_email_digest, goal_deadline_reminders, goal_streak_notifications")
+        .select("notifications_enabled, medication_reminders, appointment_reminders, mood_predictions_enabled, weekly_email_digest, goal_deadline_reminders, goal_streak_notifications, weekly_summary_notification")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -46,6 +48,7 @@ export function useUserSettings() {
         weekly_email_digest: data?.weekly_email_digest ?? DEFAULT_SETTINGS.weekly_email_digest,
         goal_deadline_reminders: data?.goal_deadline_reminders ?? DEFAULT_SETTINGS.goal_deadline_reminders,
         goal_streak_notifications: data?.goal_streak_notifications ?? DEFAULT_SETTINGS.goal_streak_notifications,
+        weekly_summary_notification: data?.weekly_summary_notification ?? DEFAULT_SETTINGS.weekly_summary_notification,
       };
     },
     enabled: !!user,
