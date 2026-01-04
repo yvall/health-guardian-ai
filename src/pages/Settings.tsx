@@ -255,40 +255,41 @@ const Settings = () => {
   };
 
   // Generate QR code data in plain text format - displays all info directly when scanned
+  // NOTE: Keep the output plain ASCII-ish and avoid putting the phone number on its own line,
+  // because some QR scanners try to “smart-detect” phone-only payloads and hide the rest.
   const generateQRData = () => {
-    const allergyList = emergencyInfo.allergies.length > 0 
-      ? emergencyInfo.allergies.join(", ") 
+    const allergyList = emergencyInfo.allergies.length > 0
+      ? emergencyInfo.allergies.join(", ")
       : "None";
+
     const medicationList = emergencyInfo.medications.length > 0
-      ? emergencyInfo.medications.map(m => `${m.name}${m.dosage ? ` (${m.dosage})` : ""}`).join(", ")
+      ? emergencyInfo.medications
+          .map((m) => `${m.name}${m.dosage ? ` (${m.dosage})` : ""}`)
+          .join(", ")
       : "None";
-    
-    // Get additional profile data
-    const gender = profile?.gender ? profile.gender.charAt(0).toUpperCase() + profile.gender.slice(1).replace(/_/g, ' ') : "Not set";
+
+    const gender = profile?.gender
+      ? profile.gender.charAt(0).toUpperCase() + profile.gender.slice(1).replace(/_/g, " ")
+      : "Not set";
+
     const height = profile?.height ? `${profile.height} cm` : "Not set";
     const weight = profile?.weight ? `${profile.weight} kg` : "Not set";
-    
-    // Using plain text format - displays all info directly when scanned
-    const emergencyText = `🚨 EMERGENCY MEDICAL INFO 🚨
 
-👤 Patient: ${emergencyInfo.name}
-📅 DOB: ${emergencyInfo.dateOfBirth}
-⚧ Gender: ${gender}
-📏 Height: ${height}
-⚖️ Weight: ${weight}
-🩸 Blood Type: ${emergencyInfo.bloodType}
-
-⚠️ ALLERGIES:
-${allergyList}
-
-💊 MEDICATIONS:
-${medicationList}
-
-📞 EMERGENCY CONTACT:
-${emergencyInfo.emergencyContact.name}
-${emergencyInfo.emergencyContact.phone}`;
-    
-    return emergencyText;
+    return [
+      "EMERGENCY MEDICAL INFO",
+      "---",
+      `Patient: ${emergencyInfo.name}`,
+      `DOB: ${emergencyInfo.dateOfBirth}`,
+      `Gender: ${gender}`,
+      `Height: ${height}`,
+      `Weight: ${weight}`,
+      `Blood Type: ${emergencyInfo.bloodType}`,
+      "---",
+      `Allergies: ${allergyList}`,
+      `Medications: ${medicationList}`,
+      "---",
+      `Emergency Contact: ${emergencyInfo.emergencyContact.name} (Tel: ${emergencyInfo.emergencyContact.phone})`,
+    ].join("\n");
   };
 
   const handleDownloadQR = () => {
