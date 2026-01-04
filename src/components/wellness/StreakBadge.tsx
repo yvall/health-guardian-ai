@@ -1,61 +1,118 @@
-import { Flame, Trophy } from "lucide-react";
+import { Flame, Target, Sparkles } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { useGoalStreak } from "@/hooks/useGoalStreak";
+import { useSuggestionHistory } from "@/hooks/useWellnessSuggestions";
+import { useMemo } from "react";
+import { startOfDay, subDays, isSameDay } from "date-fns";
 
 export function StreakBadge() {
-  const { data, isLoading } = useGoalStreak();
+  const { data: goalData, isLoading: goalLoading } = useGoalStreak();
+  const { data: suggestions = [], isLoading: suggestionsLoading } = useSuggestionHistory();
 
-  if (isLoading || !data) {
+  // Calculate suggestion streak
+  const suggestionStreak = useMemo(() => {
+    const completedSuggestions = suggestions
+      .filter(s => s.status === "completed" && s.completed_at)
+      .sort((a, b) => new Date(b.completed_at!).getTime() - new Date(a.completed_at!).getTime());
+
+    if (completedSuggestions.length === 0) {
+      return { current: 0, best: 0 };
+    }
+
+    const completionDates = [...new Set(
+      completedSuggestions.map(s => startOfDay(new Date(s.completed_at!)).getTime())
+    )].map(ts => new Date(ts)).sort((a, b) => b.getTime() - a.getTime());
+
+    let currentStreak = 0;
+    const today = startOfDay(new Date());
+    const yesterday = startOfDay(subDays(new Date(), 1));
+
+    if (completionDates.length > 0) {
+      const mostRecent = completionDates[0];
+      if (isSameDay(mostRecent, today) || isSameDay(mostRecent, yesterday)) {
+        currentStreak = 1;
+        for (let i = 1; i < completionDates.length; i++) {
+          const diff = Math.round((completionDates[i - 1].getTime() - completionDates[i].getTime()) / (1000 * 60 * 60 * 24));
+          if (diff === 1) {
+            currentStreak++;
+          } else {
+            break;
+          }
+        }
+      }
+    }
+
+    let longestStreak = 0;
+    let tempStreak = 1;
+    for (let i = 1; i < completionDates.length; i++) {
+      const diff = Math.round((completionDates[i - 1].getTime() - completionDates[i].getTime()) / (1000 * 60 * 60 * 24));
+      if (diff === 1) {
+        tempStreak++;
+      } else {
+        longestStreak = Math.max(longestStreak, tempStreak);
+        tempStreak = 1;
+      }
+    }
+    longestStreak = Math.max(longestStreak, tempStreak, currentStreak);
+
+    return { current: currentStreak, best: longestStreak };
+  }, [suggestions]);
+
+  const isLoading = goalLoading || suggestionsLoading;
+
+  if (isLoading || !goalData) {
     return null;
   }
 
-  const { currentStreak, longestStreak, isActiveToday } = data;
+  const { currentStreak: goalCurrent, longestStreak: goalBest } = goalData;
+  const hasAnyData = goalCurrent > 0 || goalBest > 0 || suggestionStreak.current > 0 || suggestionStreak.best > 0;
 
-  if (currentStreak === 0 && longestStreak === 0) {
+  if (!hasAnyData) {
     return null;
   }
+
+  const totalCurrent = goalCurrent + suggestionStreak.current;
+  const isOnFire = totalCurrent >= 2;
 
   return (
-    <Card className={`overflow-hidden ${currentStreak > 0 ? "border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-orange-500/5" : ""}`}>
+    <Card className={`overflow-hidden ${isOnFire ? "border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-orange-500/5" : ""}`}>
       <CardContent className="p-4">
-        <div className="flex items-center justify-between gap-4">
-          {/* Current Streak */}
-          <div className="flex items-center gap-3">
-            <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-              currentStreak > 0 
-                ? "bg-gradient-to-br from-amber-500 to-orange-500" 
-                : "bg-muted"
-            }`}>
-              <Flame className={`w-6 h-6 ${currentStreak > 0 ? "text-white" : "text-muted-foreground"}`} />
+        <div className="flex items-center gap-2 mb-3">
+          <Flame className={`w-5 h-5 ${isOnFire ? "text-orange-500" : "text-muted-foreground"}`} />
+          <span className="font-medium text-foreground">Activity Streaks</span>
+          {isOnFire && <span className="text-xs">🔥</span>}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          {/* Goals Streak */}
+          <div className="bg-muted/30 rounded-lg p-3">
+            <div className="flex items-center gap-1.5 mb-2">
+              <Target className="w-3.5 h-3.5 text-primary" />
+              <span className="text-xs font-medium text-muted-foreground">Goals</span>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-2xl font-bold text-foreground">{currentStreak}</span>
-                <span className="text-sm text-muted-foreground">day streak</span>
-              </div>
-              {currentStreak > 0 && !isActiveToday && (
-                <p className="text-xs text-amber-600">Complete an activity today to keep it!</p>
-              )}
-              {isActiveToday && currentStreak > 0 && (
-                <p className="text-xs text-green-600">You're on fire today! 🔥</p>
-              )}
-              {currentStreak === 0 && (
-                <p className="text-xs text-muted-foreground">Start a streak by completing activities</p>
-              )}
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-foreground">{goalCurrent}</span>
+              <span className="text-xs text-muted-foreground">days</span>
+            </div>
+            <div className="text-[10px] text-muted-foreground mt-1">
+              Best: {goalBest} days
             </div>
           </div>
 
-          {/* Longest Streak */}
-          {longestStreak > 0 && (
-            <div className="flex items-center gap-2 px-3 py-2 bg-muted/50 rounded-lg">
-              <Trophy className="w-4 h-4 text-amber-500" />
-              <div className="text-center">
-                <div className="text-lg font-bold text-foreground">{longestStreak}</div>
-                <div className="text-xs text-muted-foreground">Best</div>
-              </div>
+          {/* Suggestions Streak */}
+          <div className="bg-muted/30 rounded-lg p-3">
+            <div className="flex items-center gap-1.5 mb-2">
+              <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+              <span className="text-xs font-medium text-muted-foreground">Suggestions</span>
             </div>
-          )}
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-bold text-foreground">{suggestionStreak.current}</span>
+              <span className="text-xs text-muted-foreground">days</span>
+            </div>
+            <div className="text-[10px] text-muted-foreground mt-1">
+              Best: {suggestionStreak.best} days
+            </div>
+          </div>
         </div>
       </CardContent>
     </Card>
