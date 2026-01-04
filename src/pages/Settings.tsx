@@ -254,7 +254,7 @@ const Settings = () => {
     },
   };
 
-  // Generate QR code data in vCard format with emergency medical info
+  // Generate QR code data in plain text format - displays all info directly when scanned
   const generateQRData = () => {
     const allergyList = emergencyInfo.allergies.length > 0 
       ? emergencyInfo.allergies.join(", ") 
@@ -268,16 +268,27 @@ const Settings = () => {
     const height = profile?.height ? `${profile.height} cm` : "Not set";
     const weight = profile?.weight ? `${profile.weight} kg` : "Not set";
     
-    // Using vCard format with medical notes - universally readable by phone cameras
-    const vCard = `BEGIN:VCARD
-VERSION:3.0
-FN:${emergencyInfo.name} - EMERGENCY INFO
-N:EMERGENCY;${emergencyInfo.name};;;
-TEL;TYPE=CELL:${emergencyInfo.emergencyContact.phone !== "Not set" ? emergencyInfo.emergencyContact.phone : ""}
-NOTE:🚨 EMERGENCY MEDICAL INFO 🚨\\n\\nPatient: ${emergencyInfo.name}\\nDOB: ${emergencyInfo.dateOfBirth}\\nGender: ${gender}\\nHeight: ${height}\\nWeight: ${weight}\\nBlood Type: ${emergencyInfo.bloodType}\\n\\n⚠️ ALLERGIES: ${allergyList}\\n\\n💊 MEDICATIONS: ${medicationList}\\n\\n📞 Emergency Contact: ${emergencyInfo.emergencyContact.name} ${emergencyInfo.emergencyContact.phone}
-END:VCARD`;
+    // Using plain text format - displays all info directly when scanned
+    const emergencyText = `🚨 EMERGENCY MEDICAL INFO 🚨
+
+👤 Patient: ${emergencyInfo.name}
+📅 DOB: ${emergencyInfo.dateOfBirth}
+⚧ Gender: ${gender}
+📏 Height: ${height}
+⚖️ Weight: ${weight}
+🩸 Blood Type: ${emergencyInfo.bloodType}
+
+⚠️ ALLERGIES:
+${allergyList}
+
+💊 MEDICATIONS:
+${medicationList}
+
+📞 EMERGENCY CONTACT:
+${emergencyInfo.emergencyContact.name}
+${emergencyInfo.emergencyContact.phone}`;
     
-    return vCard;
+    return emergencyText;
   };
 
   const handleDownloadQR = () => {
