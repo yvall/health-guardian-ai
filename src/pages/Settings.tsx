@@ -36,7 +36,7 @@ import { useProfile, useUpdateProfile } from "@/hooks/useProfile";
 import { useAllergies, useAddAllergy } from "@/hooks/useAllergies";
 import { useActiveMedications } from "@/hooks/useMedications";
 import { useAuth } from "@/hooks/useAuth";
-
+import { supabase } from "@/integrations/supabase/client";
 import { usePredictionNotifications } from "@/hooks/usePredictionNotifications";
 import { useMedicationReminders } from "@/hooks/useMedicationReminders";
 import { useUserSettings, useUpdateUserSettings } from "@/hooks/useUserSettings";
@@ -51,6 +51,7 @@ const Settings = () => {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddAllergyDialog, setShowAddAllergyDialog] = useState(false);
   const [language, setLanguage] = useState(i18n.language || "en");
+  const [emergencyShareToken, setEmergencyShareToken] = useState<string | null>(null);
   
   // Sync language changes with i18n
   useEffect(() => {
@@ -66,6 +67,35 @@ const Settings = () => {
   const { data: medications, isLoading: medsLoading } = useActiveMedications();
   const updateProfile = useUpdateProfile();
   const addAllergy = useAddAllergy();
+
+  // Fetch or create emergency share token
+  useEffect(() => {
+    const getOrCreateShareToken = async () => {
+      if (!user?.id) return;
+      
+      const { data: existing } = await supabase
+        .from('emergency_shares')
+        .select('share_token')
+        .eq('user_id', user.id)
+        .single();
+      
+      if (existing) {
+        setEmergencyShareToken(existing.share_token);
+      } else {
+        // Create a new token
+        const newToken = crypto.randomUUID();
+        const { error } = await supabase
+          .from('emergency_shares')
+          .insert({ user_id: user.id, share_token: newToken });
+        
+        if (!error) {
+          setEmergencyShareToken(newToken);
+        }
+      }
+    };
+    
+    getOrCreateShareToken();
+  }, [user?.id]);
 
   const [editForm, setEditForm] = useState({
     full_name: "",
@@ -98,48 +128,10 @@ const Settings = () => {
     },
   };
 
-  // Generate QR code data in plain text format - displays all info directly when scanned
-  // NOTE: Many QR scanner apps try to "smart-detect" phone numbers and will show only a Call action.
-  // To avoid that, we format the phone with separators so it remains readable but not auto-detected.
+  // Generate QR code data as a URL link
   const generateQRData = () => {
-    const allergyList = emergencyInfo.allergies.length > 0
-      ? emergencyInfo.allergies.join(", ")
-      : "None";
-
-    const medicationList = emergencyInfo.medications.length > 0
-      ? emergencyInfo.medications
-          .map((m) => `${m.name}${m.dosage ? ` (${m.dosage})` : ""}`)
-          .join(", ")
-      : "None";
-
-    const gender = profile?.gender
-      ? profile.gender.charAt(0).toUpperCase() + profile.gender.slice(1).replace(/_/g, " ")
-      : "Not set";
-
-    const height = profile?.height ? `${profile.height} cm` : "Not set";
-    const weight = profile?.weight ? `${profile.weight} kg` : "Not set";
-
-    const rawPhone = emergencyInfo.emergencyContact.phone;
-    const safePhone = rawPhone && rawPhone !== "Not set"
-      ? rawPhone.replace(/\d/g, (d) => `${d} `).replace(/\s+/g, " ").trim()
-      : "Not set";
-
-    return [
-      "EMERGENCY MEDICAL INFO",
-      "---",
-      `Patient: ${emergencyInfo.name}`,
-      `DOB: ${emergencyInfo.dateOfBirth}`,
-      `Gender: ${gender}`,
-      `Height: ${height}`,
-      `Weight: ${weight}`,
-      `Blood Type: ${emergencyInfo.bloodType}`,
-      "---",
-      `Allergies: ${allergyList}`,
-      `Medications: ${medicationList}`,
-      "---",
-      `Emergency Contact Name: ${emergencyInfo.emergencyContact.name}`,
-      `Emergency Contact Phone: ${safePhone}`,
-    ].join("\n");
+    if (!emergencyShareToken) return '';
+    return `${window.location.origin}/emergency/${emergencyShareToken}`;
   };
 
   const handleDownloadQR = () => {

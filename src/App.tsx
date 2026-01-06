@@ -38,6 +38,7 @@ import AIChat from "./pages/AIChat";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import Mindfulness from "./pages/Mindfulness";
+import EmergencyInfo from "./pages/EmergencyInfo";
 
 const queryClient = new QueryClient();
 
@@ -81,6 +82,7 @@ const App = () => (
                   <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                   <Route path="/chat" element={<ProtectedRoute><AIChat /></ProtectedRoute>} />
                   <Route path="/shared-record/:token" element={<SharedRecord />} />
+                  <Route path="/emergency/:token" element={<EmergencyInfo />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>
