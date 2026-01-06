@@ -117,9 +117,15 @@ async function sendAdminNotification(
   `;
 
   try {
+    const adminEmail = Deno.env.get('ADMIN_NOTIFICATION_EMAIL');
+    if (!adminEmail) {
+      console.warn("ADMIN_NOTIFICATION_EMAIL not configured - skipping admin email");
+      return null;
+    }
+    
     const result = await resend.emails.send({
       from: "HD Notifications <onboarding@resend.dev>",
-      to: ["patrick.delz@metastruc.com"],
+      to: [adminEmail],
       subject: `[HD Calc] New profile: ${hdData.hd_type} - ${hdData.profile}`,
       html: emailHtml,
     });

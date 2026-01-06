@@ -124,8 +124,9 @@ export function useSendWellnessMessage() {
       if (!session?.access_token) throw new Error('No session');
 
       // Call the edge function with streaming
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const response = await fetch(
-        `https://qqzeysevhnxyconudtib.supabase.co/functions/v1/wellness-chat`,
+        `${supabaseUrl}/functions/v1/wellness-chat`,
         {
           method: 'POST',
           headers: {
