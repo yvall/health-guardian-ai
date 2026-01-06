@@ -35,3 +35,6 @@ verify_jwt = false
 
 [functions.weekly-summary-notification]
 verify_jwt = false
+
+[functions.get-emergency-info]
+verify_jwt = false

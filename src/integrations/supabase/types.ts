@@ -204,6 +204,30 @@ export type Database = {
           },
         ]
       }
+      emergency_shares: {
+        Row: {
+          created_at: string
+          id: string
+          share_token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          share_token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          share_token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       family_profiles: {
         Row: {
           avatar_url: string | null
