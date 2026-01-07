@@ -190,7 +190,8 @@
     "biometricLogin": "Connexion biométrique",
     "biometricLoginDesc": "Utiliser l'empreinte digitale ou Face ID",
     "emergency": "Urgence",
-    "callEmergency": "Appeler les services d'urgence"
+    "callEmergency": "Appeler les services d'urgence",
+    "languageUpdated": "Langue mise à jour"
   },
   "appointments": {
     "title": "Rendez-vous",

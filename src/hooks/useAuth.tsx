@@ -1,6 +1,7 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import i18n from '@/i18n';
 
 interface AuthContextType {
   user: User | null;
@@ -26,18 +27,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
+      async (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
         setLoading(false);
+        
+        // Load user's language preference from profile
+        if (session?.user) {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('language')
+            .eq('user_id', session.user.id)
+            .maybeSingle();
+          
+          if (profile?.language) {
+            i18n.changeLanguage(profile.language);
+            localStorage.setItem('i18nextLng', profile.language);
+          }
+        }
       }
     );
 
     // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
+      
+      // Load user's language preference from profile
+      if (session?.user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('language')
+          .eq('user_id', session.user.id)
+          .maybeSingle();
+        
+        if (profile?.language) {
+          i18n.changeLanguage(profile.language);
+          localStorage.setItem('i18nextLng', profile.language);
+        }
+      }
     });
 
     return () => subscription.unsubscribe();

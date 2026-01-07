@@ -190,7 +190,8 @@
     "biometricLogin": "Inicio biométrico",
     "biometricLoginDesc": "Usar huella o Face ID",
     "emergency": "Emergencia",
-    "callEmergency": "Llamar a servicios de emergencia"
+    "callEmergency": "Llamar a servicios de emergencia",
+    "languageUpdated": "Idioma actualizado"
   },
   "appointments": {
     "title": "Citas",

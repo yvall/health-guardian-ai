@@ -190,7 +190,8 @@
     "biometricLogin": "Login biométrico",
     "biometricLoginDesc": "Usar impressão digital ou Face ID",
     "emergency": "Emergência",
-    "callEmergency": "Ligar para serviços de emergência"
+    "callEmergency": "Ligar para serviços de emergência",
+    "languageUpdated": "Idioma atualizado"
   },
   "appointments": {
     "title": "Consultas",

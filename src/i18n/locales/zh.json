@@ -190,7 +190,8 @@
     "biometricLogin": "生物识别登录",
     "biometricLoginDesc": "使用指纹或面容ID",
     "emergency": "紧急",
-    "callEmergency": "呼叫紧急服务"
+    "callEmergency": "呼叫紧急服务",
+    "languageUpdated": "语言已更新"
   },
   "appointments": {
     "title": "预约",

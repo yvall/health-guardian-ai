@@ -190,7 +190,8 @@
     "biometricLogin": "Biometrische Anmeldung",
     "biometricLoginDesc": "Fingerabdruck oder Face ID verwenden",
     "emergency": "Notfall",
-    "callEmergency": "Notdienste anrufen"
+    "callEmergency": "Notdienste anrufen",
+    "languageUpdated": "Sprache aktualisiert"
   },
   "appointments": {
     "title": "Termine",
