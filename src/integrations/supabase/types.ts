@@ -1154,7 +1154,7 @@ export type Database = {
       appointment_status: "scheduled" | "completed" | "cancelled" | "missed"
       gender_type: "male" | "female" | "other" | "prefer_not_to_say"
       interaction_severity: "mild" | "moderate" | "severe"
-      language_type: "en" | "fr" | "ar" | "de"
+      language_type: "en" | "fr" | "ar" | "de" | "es" | "it" | "pt" | "zh"
       metric_type:
         | "weight"
         | "height"
@@ -1301,7 +1301,7 @@ export const Constants = {
       appointment_status: ["scheduled", "completed", "cancelled", "missed"],
       gender_type: ["male", "female", "other", "prefer_not_to_say"],
       interaction_severity: ["mild", "moderate", "severe"],
-      language_type: ["en", "fr", "ar", "de"],
+      language_type: ["en", "fr", "ar", "de", "es", "it", "pt", "zh"],
       metric_type: [
         "weight",
         "height",

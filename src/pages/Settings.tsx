@@ -60,11 +60,14 @@ const Settings = () => {
     i18n.changeLanguage(newLanguage);
     localStorage.setItem('i18nextLng', newLanguage);
     
-    // Save to profile in database
+    // Save to profile in database (only for supported DB languages)
+    const supportedDbLanguages = ['en', 'fr', 'ar', 'de', 'es', 'it', 'pt', 'zh'];
     try {
-      await updateProfile.mutateAsync({
-        language: newLanguage as 'en' | 'fr' | 'ar' | 'de',
-      });
+      if (supportedDbLanguages.includes(newLanguage)) {
+        await updateProfile.mutateAsync({
+          language: newLanguage as 'en' | 'fr' | 'ar' | 'de',
+        });
+      }
       toast.success(t('settings.languageUpdated') || 'Language updated');
     } catch (error) {
       console.error('Failed to save language preference:', error);
