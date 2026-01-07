@@ -190,7 +190,8 @@
     "biometricLogin": "Biometric Login",
     "biometricLoginDesc": "Use fingerprint or face ID",
     "emergency": "Emergency",
-    "callEmergency": "Call Emergency Services"
+    "callEmergency": "Call Emergency Services",
+    "languageUpdated": "Language updated"
   },
   "appointments": {
     "title": "Appointments",

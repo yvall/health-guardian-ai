@@ -50,15 +50,26 @@ const Settings = () => {
   const [showQRDialog, setShowQRDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddAllergyDialog, setShowAddAllergyDialog] = useState(false);
-  const [language, setLanguage] = useState(i18n.language || "en");
   const [emergencyShareToken, setEmergencyShareToken] = useState<string | null>(null);
   
-  // Sync language changes with i18n
-  useEffect(() => {
-    if (language !== i18n.language) {
-      i18n.changeLanguage(language);
+  // Get current language from i18n (synced from profile on app load)
+  const currentLanguage = i18n.language?.split('-')[0] || 'en';
+  
+  // Handle language change - update i18n and save to profile
+  const handleLanguageChange = async (newLanguage: string) => {
+    i18n.changeLanguage(newLanguage);
+    localStorage.setItem('i18nextLng', newLanguage);
+    
+    // Save to profile in database
+    try {
+      await updateProfile.mutateAsync({
+        language: newLanguage as 'en' | 'fr' | 'ar' | 'de',
+      });
+      toast.success(t('settings.languageUpdated') || 'Language updated');
+    } catch (error) {
+      console.error('Failed to save language preference:', error);
     }
-  }, [language, i18n]);
+  };
   const [newAllergy, setNewAllergy] = useState({ allergen: "", reaction: "" });
 
   const { user, signOut } = useAuth();
@@ -374,7 +385,7 @@ const Settings = () => {
                       <p className="text-sm text-muted-foreground">Choose your preferred language</p>
                     </div>
                   </div>
-                  <Select value={language} onValueChange={setLanguage}>
+                  <Select value={currentLanguage} onValueChange={handleLanguageChange}>
                     <SelectTrigger className="w-[140px]">
                       <SelectValue />
                     </SelectTrigger>

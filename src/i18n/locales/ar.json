@@ -190,7 +190,8 @@
     "biometricLogin": "تسجيل الدخول البيومتري",
     "biometricLoginDesc": "استخدام البصمة أو التعرف على الوجه",
     "emergency": "طوارئ",
-    "callEmergency": "الاتصال بخدمات الطوارئ"
+    "callEmergency": "الاتصال بخدمات الطوارئ",
+    "languageUpdated": "تم تحديث اللغة"
   },
   "appointments": {
     "title": "المواعيد",
