@@ -51,6 +51,14 @@ const Settings = () => {
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [showAddAllergyDialog, setShowAddAllergyDialog] = useState(false);
   const [emergencyShareToken, setEmergencyShareToken] = useState<string | null>(null);
+  const [newAllergy, setNewAllergy] = useState({ allergen: "", reaction: "" });
+
+  const { user, signOut } = useAuth();
+  const { data: profile, isLoading: profileLoading } = useProfile();
+  const { data: allergies, isLoading: allergiesLoading } = useAllergies();
+  const { data: medications, isLoading: medsLoading } = useActiveMedications();
+  const updateProfile = useUpdateProfile();
+  const addAllergy = useAddAllergy();
   
   // Get current language from i18n (synced from profile on app load)
   const currentLanguage = i18n.language?.split('-')[0] || 'en';
@@ -73,14 +81,6 @@ const Settings = () => {
       console.error('Failed to save language preference:', error);
     }
   };
-  const [newAllergy, setNewAllergy] = useState({ allergen: "", reaction: "" });
-
-  const { user, signOut } = useAuth();
-  const { data: profile, isLoading: profileLoading } = useProfile();
-  const { data: allergies, isLoading: allergiesLoading } = useAllergies();
-  const { data: medications, isLoading: medsLoading } = useActiveMedications();
-  const updateProfile = useUpdateProfile();
-  const addAllergy = useAddAllergy();
 
   // Fetch or create emergency share token
   useEffect(() => {
