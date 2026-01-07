@@ -84,30 +84,50 @@ const Settings = () => {
 
   // Fetch or create emergency share token
   useEffect(() => {
+    const createToken = () => {
+      // crypto.randomUUID isn't supported in some older browsers
+      const c = globalThis.crypto as Crypto | undefined;
+      if (c?.randomUUID) return c.randomUUID();
+
+      // Fallback: RFC4122-ish v4 UUID using getRandomValues
+      const bytes = new Uint8Array(16);
+      c?.getRandomValues?.(bytes);
+
+      // If getRandomValues isn't available, last-resort fallback
+      if (!c?.getRandomValues) {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    };
+
     const getOrCreateShareToken = async () => {
       if (!user?.id) return;
-      
+
       const { data: existing } = await supabase
-        .from('emergency_shares')
-        .select('share_token')
-        .eq('user_id', user.id)
+        .from("emergency_shares")
+        .select("share_token")
+        .eq("user_id", user.id)
         .single();
-      
+
       if (existing) {
         setEmergencyShareToken(existing.share_token);
       } else {
-        // Create a new token
-        const newToken = crypto.randomUUID();
+        const newToken = createToken();
         const { error } = await supabase
-          .from('emergency_shares')
+          .from("emergency_shares")
           .insert({ user_id: user.id, share_token: newToken });
-        
+
         if (!error) {
           setEmergencyShareToken(newToken);
         }
       }
     };
-    
+
     getOrCreateShareToken();
   }, [user?.id]);
 
