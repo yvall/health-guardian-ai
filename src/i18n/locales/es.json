@@ -193,12 +193,21 @@
     "callEmergency": "Llamar a servicios de emergencia",
     "languageUpdated": "Idioma actualizado"
   },
+  "emergencyQR": {
+    "title": "Información médica de emergencia",
+    "printTitle": "INFORMACIÓN MÉDICA DE EMERGENCIA",
+    "bloodType": "Tipo de sangre",
+    "scanForDetails": "Escanea el QR para los detalles médicos completos",
+    "qrDownloaded": "Código QR descargado",
+    "shareTitle": "Código QR de información médica de emergencia",
+    "shareText": "Información médica de emergencia para {{name}}. Tipo de sangre: {{bloodType}}. Escanea el código QR para más detalles.",
+    "shareTextFull": "🚨 Información médica de emergencia para {{name}}\n\nTipo de sangre: {{bloodType}}\nAlergias: {{allergies}}\nMedicamentos: {{medications}}\n\nContacto de emergencia: {{contactName}} ({{contactPhone}})",
+    "sharedSuccessfully": "Compartido con éxito",
+    "copiedToClipboard": "Información de emergencia copiada al portapapeles",
+    "failedToShare": "Error al compartir",
+    "none": "Ninguno"
+  },
   "appointments": {
-    "title": "Citas",
-    "upcoming": "Próximas",
-    "past": "Pasadas",
-    "noAppointments": "No hay citas programadas",
-    "addAppointment": "Añadir cita"
   },
   "months": {
     "january": "Enero",

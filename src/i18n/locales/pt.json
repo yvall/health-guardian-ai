@@ -193,12 +193,21 @@
     "callEmergency": "Ligar para serviços de emergência",
     "languageUpdated": "Idioma atualizado"
   },
+  "emergencyQR": {
+    "title": "Informações médicas de emergência",
+    "printTitle": "INFORMAÇÕES MÉDICAS DE EMERGÊNCIA",
+    "bloodType": "Tipo sanguíneo",
+    "scanForDetails": "Escaneie o QR para detalhes médicos completos",
+    "qrDownloaded": "QR code baixado",
+    "shareTitle": "QR Code de informações médicas de emergência",
+    "shareText": "Informações médicas de emergência para {{name}}. Tipo sanguíneo: {{bloodType}}. Escaneie o QR code para detalhes completos.",
+    "shareTextFull": "🚨 Informações médicas de emergência para {{name}}\n\nTipo sanguíneo: {{bloodType}}\nAlergias: {{allergies}}\nMedicamentos: {{medications}}\n\nContato de emergência: {{contactName}} ({{contactPhone}})",
+    "sharedSuccessfully": "Compartilhado com sucesso",
+    "copiedToClipboard": "Informações de emergência copiadas para a área de transferência",
+    "failedToShare": "Falha ao compartilhar",
+    "none": "Nenhum"
+  },
   "appointments": {
-    "title": "Consultas",
-    "upcoming": "Próximas",
-    "past": "Passadas",
-    "noAppointments": "Nenhuma consulta agendada",
-    "addAppointment": "Adicionar consulta"
   },
   "months": {
     "january": "Janeiro",

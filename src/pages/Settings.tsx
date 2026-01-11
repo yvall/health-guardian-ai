@@ -170,7 +170,7 @@ const Settings = () => {
       downloadLink.download = "emergency-qr-code.png";
       downloadLink.href = pngFile;
       downloadLink.click();
-      toast.success("QR code downloaded");
+      toast.success(t("emergencyQR.qrDownloaded"));
     };
     
     img.src = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgData)));
@@ -183,10 +183,14 @@ const Settings = () => {
     const svgData = new XMLSerializer().serializeToString(svg);
     const printWindow = window.open("", "_blank");
     if (printWindow) {
+      const printTitle = t("emergencyQR.printTitle");
+      const bloodTypeLabel = t("emergencyQR.bloodType");
+      const scanText = t("emergencyQR.scanForDetails");
+      
       printWindow.document.write(`
         <html>
           <head>
-            <title>Emergency QR Code</title>
+            <title>${printTitle}</title>
             <style>
               body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; font-family: system-ui, sans-serif; }
               h1 { color: #dc2626; margin-bottom: 20px; }
@@ -195,12 +199,12 @@ const Settings = () => {
             </style>
           </head>
           <body>
-            <h1>🚨 EMERGENCY MEDICAL INFO</h1>
+            <h1>🚨 ${printTitle}</h1>
             ${svgData}
             <div class="info">
               <p><strong>${emergencyInfo.name}</strong></p>
-              <p>Blood Type: <strong style="color: #dc2626;">${emergencyInfo.bloodType}</strong></p>
-              <p class="warning">Scan QR for full medical details</p>
+              <p>${bloodTypeLabel}: <strong style="color: #dc2626;">${emergencyInfo.bloodType}</strong></p>
+              <p class="warning">${scanText}</p>
             </div>
           </body>
         </html>
@@ -218,6 +222,10 @@ const Settings = () => {
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     const img = new Image();
+    
+    const noneText = t("emergencyQR.none");
+    const allergiesText = emergencyInfo.allergies.join(", ") || noneText;
+    const medicationsText = emergencyInfo.medications.map(m => m.name).join(", ") || noneText;
     
     img.onload = async () => {
       canvas.width = 300;
@@ -240,28 +248,42 @@ const Settings = () => {
         // Check if Web Share API with files is supported
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: "Emergency Medical Info QR Code",
-            text: `Emergency medical information for ${emergencyInfo.name}. Blood type: ${emergencyInfo.bloodType}. Scan the QR code for full details.`,
+            title: t("emergencyQR.shareTitle"),
+            text: t("emergencyQR.shareText", { name: emergencyInfo.name, bloodType: emergencyInfo.bloodType }),
             files: [file],
           });
-          toast.success("Shared successfully");
+          toast.success(t("emergencyQR.sharedSuccessfully"));
         } else if (navigator.share) {
           // Fallback: share without file (just text)
           await navigator.share({
-            title: "Emergency Medical Info",
-            text: `🚨 Emergency Medical Info for ${emergencyInfo.name}\n\nBlood Type: ${emergencyInfo.bloodType}\nAllergies: ${emergencyInfo.allergies.join(", ") || "None"}\nMedications: ${emergencyInfo.medications.map(m => m.name).join(", ") || "None"}\n\nEmergency Contact: ${emergencyInfo.emergencyContact.name} (${emergencyInfo.emergencyContact.phone})`,
+            title: t("emergencyQR.title"),
+            text: t("emergencyQR.shareTextFull", { 
+              name: emergencyInfo.name, 
+              bloodType: emergencyInfo.bloodType,
+              allergies: allergiesText,
+              medications: medicationsText,
+              contactName: emergencyInfo.emergencyContact.name,
+              contactPhone: emergencyInfo.emergencyContact.phone
+            }),
           });
-          toast.success("Shared successfully");
+          toast.success(t("emergencyQR.sharedSuccessfully"));
         } else {
           // Fallback for desktop: copy to clipboard
           await navigator.clipboard.writeText(
-            `🚨 Emergency Medical Info for ${emergencyInfo.name}\n\nBlood Type: ${emergencyInfo.bloodType}\nAllergies: ${emergencyInfo.allergies.join(", ") || "None"}\nMedications: ${emergencyInfo.medications.map(m => m.name).join(", ") || "None"}\n\nEmergency Contact: ${emergencyInfo.emergencyContact.name} (${emergencyInfo.emergencyContact.phone})`
+            t("emergencyQR.shareTextFull", { 
+              name: emergencyInfo.name, 
+              bloodType: emergencyInfo.bloodType,
+              allergies: allergiesText,
+              medications: medicationsText,
+              contactName: emergencyInfo.emergencyContact.name,
+              contactPhone: emergencyInfo.emergencyContact.phone
+            })
           );
-          toast.success("Emergency info copied to clipboard");
+          toast.success(t("emergencyQR.copiedToClipboard"));
         }
       } catch (error) {
         if ((error as Error).name !== "AbortError") {
-          toast.error("Failed to share");
+          toast.error(t("emergencyQR.failedToShare"));
         }
       }
     };

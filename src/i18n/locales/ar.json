@@ -193,12 +193,21 @@
     "callEmergency": "الاتصال بخدمات الطوارئ",
     "languageUpdated": "تم تحديث اللغة"
   },
+  "emergencyQR": {
+    "title": "معلومات طبية طارئة",
+    "printTitle": "معلومات طبية طارئة",
+    "bloodType": "فصيلة الدم",
+    "scanForDetails": "امسح رمز QR للحصول على التفاصيل الطبية الكاملة",
+    "qrDownloaded": "تم تحميل رمز QR",
+    "shareTitle": "رمز QR للمعلومات الطبية الطارئة",
+    "shareText": "معلومات طبية طارئة لـ {{name}}. فصيلة الدم: {{bloodType}}. امسح رمز QR للحصول على التفاصيل الكاملة.",
+    "shareTextFull": "🚨 معلومات طبية طارئة لـ {{name}}\n\nفصيلة الدم: {{bloodType}}\nالحساسية: {{allergies}}\nالأدوية: {{medications}}\n\nجهة اتصال الطوارئ: {{contactName}} ({{contactPhone}})",
+    "sharedSuccessfully": "تمت المشاركة بنجاح",
+    "copiedToClipboard": "تم نسخ معلومات الطوارئ إلى الحافظة",
+    "failedToShare": "فشل في المشاركة",
+    "none": "لا يوجد"
+  },
   "appointments": {
-    "title": "المواعيد",
-    "upcoming": "القادمة",
-    "past": "السابقة",
-    "noAppointments": "لا توجد مواعيد مجدولة",
-    "addAppointment": "إضافة موعد"
   },
   "months": {
     "january": "يناير",

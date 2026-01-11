@@ -193,12 +193,21 @@
     "callEmergency": "呼叫紧急服务",
     "languageUpdated": "语言已更新"
   },
+  "emergencyQR": {
+    "title": "紧急医疗信息",
+    "printTitle": "紧急医疗信息",
+    "bloodType": "血型",
+    "scanForDetails": "扫描二维码获取完整医疗详情",
+    "qrDownloaded": "二维码已下载",
+    "shareTitle": "紧急医疗信息二维码",
+    "shareText": "{{name}}的紧急医疗信息。血型：{{bloodType}}。扫描二维码获取完整详情。",
+    "shareTextFull": "🚨 {{name}}的紧急医疗信息\n\n血型：{{bloodType}}\n过敏：{{allergies}}\n药物：{{medications}}\n\n紧急联系人：{{contactName}} ({{contactPhone}})",
+    "sharedSuccessfully": "分享成功",
+    "copiedToClipboard": "紧急信息已复制到剪贴板",
+    "failedToShare": "分享失败",
+    "none": "无"
+  },
   "appointments": {
-    "title": "预约",
-    "upcoming": "即将到来",
-    "past": "过去",
-    "noAppointments": "没有预约",
-    "addAppointment": "添加预约"
   },
   "months": {
     "january": "一月",
