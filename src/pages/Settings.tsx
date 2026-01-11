@@ -87,24 +87,36 @@ const Settings = () => {
     const getOrCreateShareToken = async () => {
       if (!user?.id) return;
       
-      const { data: existing } = await supabase
-        .from('emergency_shares')
-        .select('share_token')
-        .eq('user_id', user.id)
-        .single();
-      
-      if (existing) {
-        setEmergencyShareToken(existing.share_token);
-      } else {
-        // Create a new token
-        const newToken = crypto.randomUUID();
-        const { error } = await supabase
+      try {
+        const { data: existing, error: fetchError } = await supabase
           .from('emergency_shares')
-          .insert({ user_id: user.id, share_token: newToken });
+          .select('share_token')
+          .eq('user_id', user.id)
+          .maybeSingle();
         
-        if (!error) {
+        if (fetchError) {
+          console.error('Error fetching emergency share:', fetchError);
+          return;
+        }
+        
+        if (existing) {
+          setEmergencyShareToken(existing.share_token);
+        } else {
+          // Create a new token
+          const newToken = crypto.randomUUID();
+          const { error: insertError } = await supabase
+            .from('emergency_shares')
+            .insert({ user_id: user.id, share_token: newToken });
+          
+          if (insertError) {
+            console.error('Error creating emergency share:', insertError);
+            return;
+          }
+          
           setEmergencyShareToken(newToken);
         }
+      } catch (err) {
+        console.error('Unexpected error in getOrCreateShareToken:', err);
       }
     };
     
