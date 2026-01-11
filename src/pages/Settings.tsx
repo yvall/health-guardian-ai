@@ -142,10 +142,19 @@ const Settings = () => {
     },
   };
 
-  // Generate QR code data as a URL link
+  // Generate QR code data as a URL link - prefer published domain for public access
+  const getPublicAppUrl = () => {
+    const configuredUrl = import.meta.env.VITE_PUBLIC_APP_URL;
+    if (configuredUrl && configuredUrl.trim()) {
+      return configuredUrl.trim().replace(/\/$/, ''); // Remove trailing slash
+    }
+    // Fallback to current origin (works for published app)
+    return window.location.origin;
+  };
+
   const generateQRData = () => {
     if (!emergencyShareToken) return '';
-    return `${window.location.origin}/emergency/${emergencyShareToken}`;
+    return `${getPublicAppUrl()}/emergency/${emergencyShareToken}`;
   };
 
   const handleDownloadQR = () => {
