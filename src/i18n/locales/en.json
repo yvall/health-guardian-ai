@@ -193,6 +193,20 @@
     "callEmergency": "Call Emergency Services",
     "languageUpdated": "Language updated"
   },
+  "emergencyQR": {
+    "title": "Emergency Medical Info",
+    "printTitle": "EMERGENCY MEDICAL INFO",
+    "bloodType": "Blood Type",
+    "scanForDetails": "Scan QR for full medical details",
+    "qrDownloaded": "QR code downloaded",
+    "shareTitle": "Emergency Medical Info QR Code",
+    "shareText": "Emergency medical information for {{name}}. Blood type: {{bloodType}}. Scan the QR code for full details.",
+    "shareTextFull": "🚨 Emergency Medical Info for {{name}}\n\nBlood Type: {{bloodType}}\nAllergies: {{allergies}}\nMedications: {{medications}}\n\nEmergency Contact: {{contactName}} ({{contactPhone}})",
+    "sharedSuccessfully": "Shared successfully",
+    "copiedToClipboard": "Emergency info copied to clipboard",
+    "failedToShare": "Failed to share",
+    "none": "None"
+  },
   "appointments": {
     "title": "Appointments",
     "upcoming": "Upcoming",

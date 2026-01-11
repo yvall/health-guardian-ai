@@ -193,6 +193,20 @@
     "callEmergency": "Notdienste anrufen",
     "languageUpdated": "Sprache aktualisiert"
   },
+  "emergencyQR": {
+    "title": "Medizinische Notfallinformationen",
+    "printTitle": "MEDIZINISCHE NOTFALLINFORMATIONEN",
+    "bloodType": "Blutgruppe",
+    "scanForDetails": "QR-Code für vollständige medizinische Details scannen",
+    "qrDownloaded": "QR-Code heruntergeladen",
+    "shareTitle": "Notfall-QR-Code für medizinische Informationen",
+    "shareText": "Medizinische Notfallinformationen für {{name}}. Blutgruppe: {{bloodType}}. Scannen Sie den QR-Code für vollständige Details.",
+    "shareTextFull": "🚨 Medizinische Notfallinformationen für {{name}}\n\nBlutgruppe: {{bloodType}}\nAllergien: {{allergies}}\nMedikamente: {{medications}}\n\nNotfallkontakt: {{contactName}} ({{contactPhone}})",
+    "sharedSuccessfully": "Erfolgreich geteilt",
+    "copiedToClipboard": "Notfallinformationen in Zwischenablage kopiert",
+    "failedToShare": "Teilen fehlgeschlagen",
+    "none": "Keine"
+  },
   "appointments": {
     "title": "Termine",
     "upcoming": "Anstehend",

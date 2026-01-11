@@ -193,12 +193,21 @@
     "callEmergency": "Chiama servizi di emergenza",
     "languageUpdated": "Lingua aggiornata"
   },
+  "emergencyQR": {
+    "title": "Informazioni mediche di emergenza",
+    "printTitle": "INFORMAZIONI MEDICHE DI EMERGENZA",
+    "bloodType": "Gruppo sanguigno",
+    "scanForDetails": "Scansiona il QR per i dettagli medici completi",
+    "qrDownloaded": "QR code scaricato",
+    "shareTitle": "QR Code informazioni mediche di emergenza",
+    "shareText": "Informazioni mediche di emergenza per {{name}}. Gruppo sanguigno: {{bloodType}}. Scansiona il QR code per i dettagli completi.",
+    "shareTextFull": "🚨 Informazioni mediche di emergenza per {{name}}\n\nGruppo sanguigno: {{bloodType}}\nAllergie: {{allergies}}\nFarmaci: {{medications}}\n\nContatto di emergenza: {{contactName}} ({{contactPhone}})",
+    "sharedSuccessfully": "Condiviso con successo",
+    "copiedToClipboard": "Informazioni di emergenza copiate negli appunti",
+    "failedToShare": "Condivisione fallita",
+    "none": "Nessuno"
+  },
   "appointments": {
-    "title": "Appuntamenti",
-    "upcoming": "Prossimi",
-    "past": "Passati",
-    "noAppointments": "Nessun appuntamento programmato",
-    "addAppointment": "Aggiungi appuntamento"
   },
   "months": {
     "january": "Gennaio",

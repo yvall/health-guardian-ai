@@ -193,6 +193,20 @@
     "callEmergency": "Appeler les services d'urgence",
     "languageUpdated": "Langue mise à jour"
   },
+  "emergencyQR": {
+    "title": "Informations médicales d'urgence",
+    "printTitle": "INFORMATIONS MÉDICALES D'URGENCE",
+    "bloodType": "Groupe sanguin",
+    "scanForDetails": "Scannez le QR pour les détails médicaux complets",
+    "qrDownloaded": "QR code téléchargé",
+    "shareTitle": "QR Code d'informations médicales d'urgence",
+    "shareText": "Informations médicales d'urgence pour {{name}}. Groupe sanguin: {{bloodType}}. Scannez le QR code pour les détails complets.",
+    "shareTextFull": "🚨 Informations médicales d'urgence pour {{name}}\n\nGroupe sanguin: {{bloodType}}\nAllergies: {{allergies}}\nMédicaments: {{medications}}\n\nContact d'urgence: {{contactName}} ({{contactPhone}})",
+    "sharedSuccessfully": "Partagé avec succès",
+    "copiedToClipboard": "Informations d'urgence copiées dans le presse-papiers",
+    "failedToShare": "Échec du partage",
+    "none": "Aucun"
+  },
   "appointments": {
     "title": "Rendez-vous",
     "upcoming": "À venir",
