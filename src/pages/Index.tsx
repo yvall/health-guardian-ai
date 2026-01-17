@@ -27,7 +27,7 @@ import { useUpcomingAppointments } from "@/hooks/useAppointments";
 import { useProfile } from "@/hooks/useProfile";
 
 const Index = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: profile } = useProfile();
@@ -37,19 +37,14 @@ const Index = () => {
   const { data: upcomingAppointments } = useUpcomingAppointments();
   const acknowledgeInteraction = useAcknowledgeInteraction();
 
-  const today = new Date().toLocaleDateString('en-US', { 
+  const today = new Date().toLocaleDateString(i18n.language, { 
     weekday: 'long', 
     year: 'numeric', 
     month: 'long', 
     day: 'numeric' 
   });
 
-  const userName = profile?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'User';
-
-  const weatherAlert = {
-    type: "pollen",
-    message: "High pollen levels today — consider taking antihistamine",
-  };
+  const userName = profile?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || t('home.welcome');
 
   return (
     <AppLayout>

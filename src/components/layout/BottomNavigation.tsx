@@ -1,18 +1,20 @@
 import { Home, FileText, Brain, Calendar, Settings } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
-const navItems = [
-  { path: "/", icon: Home, label: "Home" },
-  { path: "/medical", icon: FileText, label: "Medical" },
-  { path: "/mental", icon: Brain, label: "Mental" },
-  { path: "/appointments", icon: Calendar, label: "Appointments" },
-  { path: "/settings", icon: Settings, label: "Settings" },
-];
-
 export function BottomNavigation() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const navItems = [
+    { path: "/", icon: Home, labelKey: "nav.home" },
+    { path: "/medical", icon: FileText, labelKey: "nav.medical" },
+    { path: "/mental", icon: Brain, labelKey: "nav.mental" },
+    { path: "/appointments", icon: Calendar, labelKey: "nav.appointments" },
+    { path: "/settings", icon: Settings, labelKey: "nav.settings" },
+  ];
 
   return (
     <nav className="bottom-nav safe-area-bottom">
@@ -31,7 +33,7 @@ export function BottomNavigation() {
               )}
             >
               <item.icon className={cn("w-5 h-5", isActive && "scale-110")} />
-              <span className="text-xs font-medium">{item.label}</span>
+              <span className="text-xs font-medium">{t(item.labelKey)}</span>
             </button>
           );
         })}
