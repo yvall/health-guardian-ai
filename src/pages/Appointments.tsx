@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Plus, Calendar as CalendarIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { AppointmentCard } from "@/components/appointments/AppointmentCard";
@@ -18,10 +19,10 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 
 const Appointments = () => {
+  const { t } = useTranslation();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   
-  // Form state
   const [newAppointment, setNewAppointment] = useState({
     title: "",
     doctorName: "",
@@ -37,7 +38,7 @@ const Appointments = () => {
 
   const handleAddAppointment = async () => {
     if (!newAppointment.title.trim() || !newAppointment.date || !newAppointment.time) {
-      toast.error("Please fill in the required fields (title, date, time)");
+      toast.error(t('appointments.fillRequired'));
       return;
     }
 
@@ -53,34 +54,34 @@ const Appointments = () => {
         status: 'scheduled',
       });
       
-      toast.success("Appointment booked successfully");
+      toast.success(t('appointments.bookedSuccess'));
       setShowAddDialog(false);
       setNewAppointment({ title: "", doctorName: "", specialty: "", date: "", time: "", location: "" });
     } catch (error) {
-      toast.error("Failed to book appointment");
+      toast.error(t('appointments.bookFailed'));
     }
   };
 
   return (
     <AppLayout>
       <PageHeader
-        title="Appointments"
-        subtitle={`${upcomingAppointments?.length || 0} upcoming`}
+        title={t('appointments.title')}
+        subtitle={`${upcomingAppointments?.length || 0} ${t('appointments.upcoming').toLowerCase()}`}
         action={
           <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
             <DialogTrigger asChild>
               <Button size="sm" className="gap-2">
                 <Plus className="w-4 h-4" />
-                Book
+                {t('common.book')}
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                <DialogTitle>Book Appointment</DialogTitle>
+                <DialogTitle>{t('appointments.bookAppointment')}</DialogTitle>
               </DialogHeader>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Appointment Title *</Label>
+                  <Label>{t('appointments.appointmentTitle')} *</Label>
                   <Input 
                     placeholder="e.g., Annual Checkup" 
                     value={newAppointment.title}
@@ -88,24 +89,24 @@ const Appointments = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Doctor / Specialist</Label>
+                  <Label>{t('appointments.doctorSpecialist')}</Label>
                   <Input 
-                    placeholder="Enter doctor's name" 
+                    placeholder={t('appointments.doctorSpecialist')}
                     value={newAppointment.doctorName}
                     onChange={(e) => setNewAppointment({ ...newAppointment, doctorName: e.target.value })}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Specialty</Label>
+                  <Label>{t('appointments.specialty')}</Label>
                   <Input 
-                    placeholder="e.g., General Practitioner" 
+                    placeholder={t('appointments.specialty')}
                     value={newAppointment.specialty}
                     onChange={(e) => setNewAppointment({ ...newAppointment, specialty: e.target.value })}
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label>Date *</Label>
+                    <Label>{t('appointments.date')} *</Label>
                     <Input 
                       type="date" 
                       value={newAppointment.date}
@@ -113,7 +114,7 @@ const Appointments = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Time *</Label>
+                    <Label>{t('appointments.time')} *</Label>
                     <Input 
                       type="time" 
                       value={newAppointment.time}
@@ -122,9 +123,9 @@ const Appointments = () => {
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label>Location</Label>
+                  <Label>{t('appointments.location')}</Label>
                   <Input 
-                    placeholder="Clinic address" 
+                    placeholder={t('appointments.location')}
                     value={newAppointment.location}
                     onChange={(e) => setNewAppointment({ ...newAppointment, location: e.target.value })}
                   />
@@ -134,7 +135,7 @@ const Appointments = () => {
                   onClick={handleAddAppointment}
                   disabled={addAppointment.isPending}
                 >
-                  {addAppointment.isPending ? "Booking..." : "Book Appointment"}
+                  {addAppointment.isPending ? t('common.booking') : t('appointments.bookAppointment')}
                 </Button>
               </div>
             </DialogContent>
@@ -160,7 +161,7 @@ const Appointments = () => {
           <Skeleton className="h-24 rounded-xl" />
         ) : upcomingAppointments && upcomingAppointments.length > 0 && (
           <div>
-            <h3 className="text-sm font-medium text-muted-foreground mb-3">Next Appointment</h3>
+            <h3 className="text-sm font-medium text-muted-foreground mb-3">{t('appointments.nextAppointment')}</h3>
             <AppointmentCard
               doctorName={upcomingAppointments[0].doctor_name || "Doctor"}
               specialty={upcomingAppointments[0].specialty || ""}
@@ -176,12 +177,12 @@ const Appointments = () => {
         <Tabs defaultValue="upcoming" className="w-full">
           <TabsList className="grid w-full grid-cols-2 bg-muted/50">
             <TabsTrigger value="upcoming" className="gap-2">
-              Upcoming
+              {t('appointments.upcoming')}
               <Badge variant="secondary" className="text-xs px-2 py-0">
                 {upcomingAppointments?.length || 0}
               </Badge>
             </TabsTrigger>
-            <TabsTrigger value="past">Past</TabsTrigger>
+            <TabsTrigger value="past">{t('appointments.past')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="upcoming" className="mt-4 space-y-3">
@@ -205,15 +206,15 @@ const Appointments = () => {
             ) : !upcomingAppointments || upcomingAppointments.length === 0 ? (
               <EmptyState
                 icon={CalendarIcon}
-                title="No upcoming appointments"
-                description="Book your first appointment to keep track of your healthcare visits."
-                actionLabel="Book Appointment"
+                title={t('appointments.noAppointments')}
+                description={t('appointments.connectDoctolib')}
+                actionLabel={t('appointments.bookAppointment')}
                 onAction={() => setShowAddDialog(true)}
               />
             ) : (
               <div className="text-center py-8">
                 <CalendarIcon className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-muted-foreground">No more upcoming appointments</p>
+                <p className="text-muted-foreground">{t('appointments.noMoreUpcoming')}</p>
               </div>
             )}
           </TabsContent>
@@ -235,7 +236,7 @@ const Appointments = () => {
               ))
             ) : (
               <div className="text-center py-8">
-                <p className="text-muted-foreground">No past appointments</p>
+                <p className="text-muted-foreground">{t('appointments.noPastAppointments')}</p>
               </div>
             )}
           </TabsContent>
@@ -245,7 +246,7 @@ const Appointments = () => {
         <Card className="bg-muted/30">
           <CardContent className="p-4 text-center">
             <p className="text-sm text-muted-foreground">
-              Connect with Doctolib for easier appointment booking
+              {t('appointments.connectDoctolib')}
             </p>
             <Button variant="outline" size="sm" className="mt-2">
               Connect Doctolib

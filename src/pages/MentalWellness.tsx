@@ -55,16 +55,16 @@ const MentalWellness = () => {
     },
     {
       icon: Wind,
-      label: "Mindfulness",
-      subtitle: "Guided exercises",
+      label: t("mental.mindfulness"),
+      subtitle: t("mental.guidedExercises"),
       color: "text-green-500",
       bgColor: "bg-green-500/10",
       path: "/mental/mindfulness",
     },
     {
       icon: Moon,
-      label: "Sleep",
-      subtitle: "Track patterns",
+      label: t("mental.sleep"),
+      subtitle: t("mental.trackPatterns"),
       color: "text-purple-500",
       bgColor: "bg-purple-500/10",
       path: "/mental/sleep",
@@ -87,7 +87,7 @@ const MentalWellness = () => {
         <div className="grid grid-cols-2 gap-3">
           {tiles.map((tile) => (
             <Card
-              key={tile.label}
+              key={tile.path}
               className="cursor-pointer hover:shadow-md transition-all"
               onClick={() => navigate(tile.path)}
             >
@@ -113,14 +113,13 @@ const MentalWellness = () => {
                 <Sparkles className="w-6 h-6 text-white" />
               </div>
               <div className="flex-1">
-                <h3 className="font-semibold text-foreground">AI Wellness Assistant</h3>
-                <p className="text-sm text-muted-foreground">Personalized support and suggestions</p>
+                <h3 className="font-semibold text-foreground">{t('mental.aiWellnessAssistant')}</h3>
+                <p className="text-sm text-muted-foreground">{t('mental.personalizedSupport')}</p>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground" />
             </div>
           </CardContent>
         </Card>
-
 
         {/* Gamification Widget */}
         <GamificationWidget />
@@ -134,7 +133,7 @@ const MentalWellness = () => {
         {/* Mood Correlation Card */}
         <MoodCorrelationCard />
 
-        {/* Progress Dashboard - Goals & Suggestions side by side */}
+        {/* Progress Dashboard */}
         <ProgressDashboardWidget />
 
         {/* Weekly Progress Cards */}
@@ -151,11 +150,11 @@ const MentalWellness = () => {
               <Trophy className="w-5 h-5 text-amber-500" />
             </div>
             <div className="flex-1">
-              <h3 className="font-medium text-sm text-foreground">My Progress</h3>
+              <h3 className="font-medium text-sm text-foreground">{t('mental.myProgress')}</h3>
               <p className="text-xs text-muted-foreground">
                 {completedCount > 0 
-                  ? `${completedCount} completed${activeCount > 0 ? `, ${activeCount} active` : ""}`
-                  : "Track your wellness journey"}
+                  ? `${completedCount} ${t('common.completed').toLowerCase()}${activeCount > 0 ? `, ${activeCount} ${t('common.active').toLowerCase()}` : ""}`
+                  : t('mental.trackJourney')}
               </p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
@@ -175,27 +174,26 @@ const MentalWellness = () => {
               <Brain className="w-5 h-5 text-orange-500" />
             </div>
             <div className="flex-1">
-              <h3 className="font-medium text-sm text-foreground">Stress Management</h3>
+              <h3 className="font-medium text-sm text-foreground">{t('mental.stressManagement')}</h3>
               <p className="text-xs text-muted-foreground">
-                Tools and techniques to manage stress
+                {t('mental.stressTools')}
               </p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
           </CardContent>
         </Card>
 
-        {/* Compact AI Insights - navigates to sub-page */}
+        {/* Compact AI Insights */}
         <CompactInsightsCard />
 
-        {/* Compact Summaries - shows last summary, generates new, or navigates to all */}
+        {/* Compact Summaries */}
         <CompactSummariesCard />
 
         {/* Footer Reminder */}
         <Card className="bg-muted/30 border-dashed">
           <CardContent className="p-4">
             <p className="text-sm text-muted-foreground text-center leading-relaxed">
-              <strong>Remember:</strong> It's okay to ask for help. If you're experiencing 
-              mental health concerns, please reach out to a mental health professional.
+              <strong>{t('common.none') === 'None' ? 'Remember' : t('common.none')}:</strong> {t('mental.footerReminder')}
             </p>
           </CardContent>
         </Card>
