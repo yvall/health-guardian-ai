@@ -82,7 +82,25 @@
     "report": "Referto",
     "other": "Altro",
     "aiAnalysis": "Analisi IA documenti",
-    "aiAnalysisDesc": "Carica documenti e lascia che l'IA estragga le informazioni chiave"
+    "aiAnalysisDesc": "Carica documenti e lascia che l'IA estragga le informazioni chiave",
+    "viewRecord": "Visualizza documento",
+    "movedToBin": "Documento spostato nel cestino",
+    "recordAdded": "Documento aggiunto con successo",
+    "recordUpdated": "Documento aggiornato con successo",
+    "fileDownloaded": "File scaricato",
+    "noFileAttached": "Nessun file allegato a questo documento",
+    "enterTitle": "Inserisci un titolo",
+    "saveAndAddMeds": "Salva e aggiungi farmaci",
+    "saveRecordOnly": "Salva solo il documento",
+    "medicationsToAdd": "Farmaci da aggiungere",
+    "noMedsFound": "Nessun farmaco trovato. Clicca su \"Aggiungi\" per aggiungere manualmente.",
+    "diagnoses": "Diagnosi",
+    "labResults": "Risultati di laboratorio",
+    "type": "Tipo",
+    "doctor": "Medico",
+    "facility": "Struttura",
+    "recycleBin": "Cestino",
+    "deletedRecords": "I documenti eliminati vengono conservati per 90 giorni"
   },
   "medications": {
     "title": "Farmaci",
@@ -176,7 +194,17 @@
     "shareHealthSummary": "Condividi il tuo riepilogo salute",
     "shareDescription": "Genera un PDF con la tua storia clinica, allergie, farmaci e documenti.",
     "height": "Altezza",
-    "bloodType": "Gruppo sanguigno"
+    "bloodType": "Gruppo sanguigno",
+    "generating": "Generazione in corso...",
+    "measurementAdded": "Misurazione aggiunta con successo",
+    "enterValue": "Inserisci un valore",
+    "pdfShared": "PDF condiviso con successo",
+    "pdfDownloaded": "PDF scaricato con successo",
+    "pdfFailed": "Generazione PDF fallita",
+    "metricType": "Tipo di metrica",
+    "value": "Valore",
+    "notes": "Note",
+    "selectMetric": "Seleziona tipo di metrica"
   },
   "settings": {
     "title": "Impostazioni",
@@ -220,6 +248,22 @@
     "none": "Nessuno"
   },
   "appointments": {
+    "title": "Appuntamenti",
+    "upcoming": "Prossimi",
+    "past": "Passati",
+    "noAppointments": "Nessun appuntamento programmato",
+    "addAppointment": "Aggiungi appuntamento"
+  },
+  "wellnessChat": {
+    "title": "Assistente benessere",
+    "subtitle": "Il tuo compagno di benessere",
+    "greeting": "Ciao!",
+    "welcomeMessage": "Sono qui per supportarti nel tuo percorso di benessere. Come ti senti oggi?",
+    "tryAsking": "Prova a chiedere:",
+    "shareFeeling": "Condividi come ti senti...",
+    "listening": "Ascoltando...",
+    "newConversation": "Nuova conversazione iniziata",
+    "newConversationFailed": "Impossibile avviare nuova conversazione"
   },
   "months": {
     "january": "Gennaio",

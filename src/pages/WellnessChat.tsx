@@ -166,8 +166,8 @@ const WellnessChat = () => {
   return (
     <AppLayout hideBottomNav>
       <PageHeader
-        title="Wellness Assistant"
-        subtitle="Your supportive wellness companion"
+        title={t('wellnessChat.title')}
+        subtitle={t('wellnessChat.subtitle')}
         showBack
         action={
           <Button
@@ -189,7 +189,7 @@ const WellnessChat = () => {
               <div className="flex items-center justify-center py-12">
                 <div className="animate-pulse flex flex-col items-center gap-2">
                   <Sparkles className="w-8 h-8 text-primary" />
-                  <span className="text-sm text-muted-foreground">Loading...</span>
+                  <span className="text-sm text-muted-foreground">{t('common.loading')}</span>
                 </div>
               </div>
             ) : localMessages.length === 0 ? (
@@ -197,9 +197,9 @@ const WellnessChat = () => {
                 <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-purple-500/20 flex items-center justify-center mb-4">
                   <Sparkles className="w-8 h-8 text-primary" />
                 </div>
-                <h3 className="font-medium text-foreground mb-1">Hi there!</h3>
+                <h3 className="font-medium text-foreground mb-1">{t('wellnessChat.greeting')}</h3>
                 <p className="text-sm text-muted-foreground text-center mb-6 max-w-xs">
-                  I'm here to support your wellness journey. How are you feeling today?
+                  {t('wellnessChat.welcomeMessage')}
                 </p>
                 
                 {/* Suggested questions */}
@@ -256,7 +256,7 @@ const WellnessChat = () => {
                 {/* Quick prompts when conversation has messages */}
                 {!isStreaming && (
                   <div className="py-4 border-t border-border/50 mt-4">
-                    <p className="text-xs text-muted-foreground mb-2 text-center">Try asking:</p>
+                    <p className="text-xs text-muted-foreground mb-2 text-center">{t('wellnessChat.tryAsking')}</p>
                     <div className="flex flex-wrap gap-2 justify-center">
                       {suggestedPrompts.slice(0, 3).map((question) => (
                         <Button
@@ -297,7 +297,7 @@ const WellnessChat = () => {
           <div className="flex-1">
             <ChatInput
               onSend={handleSend}
-              placeholder={isListening ? "Listening..." : "Share how you're feeling..."}
+              placeholder={isListening ? t('wellnessChat.listening') : t('wellnessChat.shareFeeling')}
               disabled={isLoading || isStreaming || isListening}
             />
           </div>

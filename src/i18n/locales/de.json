@@ -108,7 +108,23 @@
     "aiAnalysis": "KI-Dokumentenanalyse",
     "aiAnalysisDesc": "Laden Sie Dokumente hoch und lassen Sie KI wichtige Informationen extrahieren",
     "recycleBin": "Papierkorb",
-    "deletedRecords": "Gelöschte Einträge werden 90 Tage aufbewahrt"
+    "deletedRecords": "Gelöschte Einträge werden 90 Tage aufbewahrt",
+    "viewRecord": "Eintrag anzeigen",
+    "movedToBin": "Eintrag in Papierkorb verschoben",
+    "recordAdded": "Eintrag erfolgreich hinzugefügt",
+    "recordUpdated": "Eintrag erfolgreich aktualisiert",
+    "fileDownloaded": "Datei heruntergeladen",
+    "noFileAttached": "Keine Datei an diesen Eintrag angehängt",
+    "enterTitle": "Bitte geben Sie einen Titel ein",
+    "saveAndAddMeds": "Speichern & Medikamente hinzufügen",
+    "saveRecordOnly": "Nur Eintrag speichern",
+    "medicationsToAdd": "Hinzuzufügende Medikamente",
+    "noMedsFound": "Keine Medikamente gefunden. Klicken Sie auf \"Hinzufügen\" um manuell hinzuzufügen.",
+    "diagnoses": "Diagnosen",
+    "labResults": "Laborergebnisse",
+    "type": "Typ",
+    "doctor": "Arzt",
+    "facility": "Einrichtung"
   },
   "medications": {
     "title": "Medikamente",
@@ -221,7 +237,17 @@
     "shareHealthSummary": "Teilen Sie Ihre Gesundheitszusammenfassung",
     "shareDescription": "Erstellen Sie ein PDF mit Ihrer Krankengeschichte, Allergien, Medikamenten und Gesundheitsakten.",
     "height": "Größe",
-    "bloodType": "Blutgruppe"
+    "bloodType": "Blutgruppe",
+    "generating": "Wird generiert...",
+    "measurementAdded": "Messung erfolgreich hinzugefügt",
+    "enterValue": "Bitte geben Sie einen Wert ein",
+    "pdfShared": "PDF erfolgreich geteilt",
+    "pdfDownloaded": "PDF erfolgreich heruntergeladen",
+    "pdfFailed": "PDF-Erstellung fehlgeschlagen",
+    "metricType": "Messwerttyp",
+    "value": "Wert",
+    "notes": "Notizen",
+    "selectMetric": "Messwerttyp auswählen"
   },
   "settings": {
     "title": "Einstellungen",
@@ -320,6 +346,17 @@
     "gamification": "Erfolge",
     "badges": "Abzeichen",
     "rewards": "Belohnungen"
+  },
+  "wellnessChat": {
+    "title": "Wellness-Assistent",
+    "subtitle": "Ihr unterstützender Wellness-Begleiter",
+    "greeting": "Hallo!",
+    "welcomeMessage": "Ich bin hier, um Sie auf Ihrer Wellness-Reise zu unterstützen. Wie fühlen Sie sich heute?",
+    "tryAsking": "Versuchen Sie zu fragen:",
+    "shareFeeling": "Teilen Sie mit, wie Sie sich fühlen...",
+    "listening": "Höre zu...",
+    "newConversation": "Neue Konversation gestartet",
+    "newConversationFailed": "Konnte keine neue Konversation starten"
   },
   "insights": {
     "title": "KI-Einblicke",

@@ -82,7 +82,25 @@
     "report": "报告",
     "other": "其他",
     "aiAnalysis": "AI文档分析",
-    "aiAnalysisDesc": "上传文档，让AI提取关键信息"
+    "aiAnalysisDesc": "上传文档，让AI提取关键信息",
+    "viewRecord": "查看记录",
+    "movedToBin": "记录已移至回收站",
+    "recordAdded": "记录添加成功",
+    "recordUpdated": "记录更新成功",
+    "fileDownloaded": "文件已下载",
+    "noFileAttached": "此记录没有附件",
+    "enterTitle": "请输入标题",
+    "saveAndAddMeds": "保存并添加药物",
+    "saveRecordOnly": "仅保存记录",
+    "medicationsToAdd": "要添加的药物",
+    "noMedsFound": "未找到药物。点击\"添加\"手动添加。",
+    "diagnoses": "诊断",
+    "labResults": "化验结果",
+    "type": "类型",
+    "doctor": "医生",
+    "facility": "医疗机构",
+    "recycleBin": "回收站",
+    "deletedRecords": "已删除的记录保留90天"
   },
   "medications": {
     "title": "药物",
@@ -176,7 +194,17 @@
     "shareHealthSummary": "分享您的健康摘要",
     "shareDescription": "生成包含您的病史、过敏史、药物和记录的PDF。",
     "height": "身高",
-    "bloodType": "血型"
+    "bloodType": "血型",
+    "generating": "生成中...",
+    "measurementAdded": "测量添加成功",
+    "enterValue": "请输入数值",
+    "pdfShared": "PDF分享成功",
+    "pdfDownloaded": "PDF下载成功",
+    "pdfFailed": "PDF生成失败",
+    "metricType": "指标类型",
+    "value": "数值",
+    "notes": "备注",
+    "selectMetric": "选择指标类型"
   },
   "settings": {
     "title": "设置",
@@ -220,6 +248,22 @@
     "none": "无"
   },
   "appointments": {
+    "title": "预约",
+    "upcoming": "即将到来",
+    "past": "过去",
+    "noAppointments": "没有预约",
+    "addAppointment": "添加预约"
+  },
+  "wellnessChat": {
+    "title": "健康助手",
+    "subtitle": "您的健康伙伴",
+    "greeting": "您好！",
+    "welcomeMessage": "我在这里支持您的健康之旅。您今天感觉怎么样？",
+    "tryAsking": "试着问：",
+    "shareFeeling": "分享您的感受...",
+    "listening": "聆听中...",
+    "newConversation": "新对话已开始",
+    "newConversationFailed": "无法开始新对话"
   },
   "months": {
     "january": "一月",

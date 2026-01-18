@@ -82,7 +82,25 @@
     "report": "Relatório",
     "other": "Outro",
     "aiAnalysis": "Análise IA de documentos",
-    "aiAnalysisDesc": "Carregue documentos e deixe a IA extrair informações importantes"
+    "aiAnalysisDesc": "Carregue documentos e deixe a IA extrair informações importantes",
+    "viewRecord": "Ver registro",
+    "movedToBin": "Registro movido para a lixeira",
+    "recordAdded": "Registro adicionado com sucesso",
+    "recordUpdated": "Registro atualizado com sucesso",
+    "fileDownloaded": "Arquivo baixado",
+    "noFileAttached": "Nenhum arquivo anexado a este registro",
+    "enterTitle": "Por favor insira um título",
+    "saveAndAddMeds": "Salvar e adicionar medicamentos",
+    "saveRecordOnly": "Salvar apenas o registro",
+    "medicationsToAdd": "Medicamentos a adicionar",
+    "noMedsFound": "Nenhum medicamento encontrado. Clique em \"Adicionar\" para adicionar manualmente.",
+    "diagnoses": "Diagnósticos",
+    "labResults": "Resultados de laboratório",
+    "type": "Tipo",
+    "doctor": "Médico",
+    "facility": "Estabelecimento",
+    "recycleBin": "Lixeira",
+    "deletedRecords": "Registros excluídos são mantidos por 90 dias"
   },
   "medications": {
     "title": "Medicamentos",
@@ -176,7 +194,17 @@
     "shareHealthSummary": "Compartilhe seu resumo de saúde",
     "shareDescription": "Gere um PDF com seu histórico médico, alergias, medicamentos e registros.",
     "height": "Altura",
-    "bloodType": "Tipo sanguíneo"
+    "bloodType": "Tipo sanguíneo",
+    "generating": "Gerando...",
+    "measurementAdded": "Medição adicionada com sucesso",
+    "enterValue": "Por favor insira um valor",
+    "pdfShared": "PDF compartilhado com sucesso",
+    "pdfDownloaded": "PDF baixado com sucesso",
+    "pdfFailed": "Falha ao gerar PDF",
+    "metricType": "Tipo de métrica",
+    "value": "Valor",
+    "notes": "Notas",
+    "selectMetric": "Selecionar tipo de métrica"
   },
   "settings": {
     "title": "Configurações",
@@ -220,6 +248,22 @@
     "none": "Nenhum"
   },
   "appointments": {
+    "title": "Consultas",
+    "upcoming": "Próximas",
+    "past": "Passadas",
+    "noAppointments": "Nenhuma consulta agendada",
+    "addAppointment": "Adicionar consulta"
+  },
+  "wellnessChat": {
+    "title": "Assistente de bem-estar",
+    "subtitle": "Seu companheiro de bem-estar",
+    "greeting": "Olá!",
+    "welcomeMessage": "Estou aqui para apoiar sua jornada de bem-estar. Como você está se sentindo hoje?",
+    "tryAsking": "Tente perguntar:",
+    "shareFeeling": "Compartilhe como você está se sentindo...",
+    "listening": "Ouvindo...",
+    "newConversation": "Nova conversa iniciada",
+    "newConversationFailed": "Falha ao iniciar nova conversa"
   },
   "months": {
     "january": "Janeiro",
