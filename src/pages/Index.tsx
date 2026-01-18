@@ -48,7 +48,7 @@ const Index = () => {
   return (
     <AppLayout>
       <PageHeader 
-        title={`Hello, ${userName}`}
+        title={`${t('home.hello')}, ${userName}`}
         subtitle={today}
         action={
           <Button variant="ghost" size="icon" className="w-9 h-9 rounded-full relative">
@@ -61,7 +61,7 @@ const Index = () => {
       />
 
       <div className="px-4 py-6 space-y-6">
-        {/* Drug Interaction Alert - Clickable Banner */}
+        {/* Drug Interaction Alert */}
         {!interactionsLoading && interactions && interactions.length > 0 && (
           <DrugInteractionAlert
             level={interactions[0].severity as "mild" | "moderate" | "severe"}
@@ -93,7 +93,7 @@ const Index = () => {
                       <Pill className="w-4 h-4 text-primary" />
                     </div>
                     <p className="text-2xl font-bold text-primary">{activeMedications?.length || 0}</p>
-                    <p className="text-xs text-muted-foreground">Medications</p>
+                    <p className="text-xs text-muted-foreground">{t('medical.medications')}</p>
                   </CardContent>
                 </Card>
 
@@ -106,7 +106,7 @@ const Index = () => {
                       <Calendar className="w-4 h-4 text-green-600" />
                     </div>
                     <p className="text-2xl font-bold text-green-600">{upcomingAppointments?.length || 0}</p>
-                    <p className="text-xs text-muted-foreground">Appointments</p>
+                    <p className="text-xs text-muted-foreground">{t('nav.appointments')}</p>
                   </CardContent>
                 </Card>
 
@@ -119,7 +119,7 @@ const Index = () => {
                       <QrCode className="w-4 h-4 text-destructive" />
                     </div>
                     <p className="text-lg font-bold text-destructive">QR</p>
-                    <p className="text-xs text-muted-foreground">Emergency</p>
+                    <p className="text-xs text-muted-foreground">{t('home.emergency')}</p>
                   </CardContent>
                 </Card>
               </>
@@ -129,9 +129,8 @@ const Index = () => {
 
         {/* Navigation Tiles */}
         <section>
-          <h2 className="font-semibold text-foreground mb-3">Quick Access</h2>
+          <h2 className="font-semibold text-foreground mb-3">{t('home.quickAccess')}</h2>
           <div className="grid grid-cols-2 gap-3">
-            {/* Health Overview */}
             <Card 
               className="cursor-pointer hover:shadow-md transition-all"
               onClick={() => navigate("/health-overview")}
@@ -140,12 +139,11 @@ const Index = () => {
                 <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center mb-3">
                   <Activity className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="font-semibold text-foreground">Health Overview</h3>
-                <p className="text-xs text-muted-foreground mt-1">View metrics & export PDF</p>
+                <h3 className="font-semibold text-foreground">{t('home.healthOverview')}</h3>
+                <p className="text-xs text-muted-foreground mt-1">{t('home.viewMetrics')}</p>
               </CardContent>
             </Card>
 
-            {/* Medical Records */}
             <Card 
               className="cursor-pointer hover:shadow-md transition-all"
               onClick={() => navigate("/medical/records")}
@@ -154,12 +152,11 @@ const Index = () => {
                 <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center mb-3">
                   <FileText className="w-6 h-6 text-blue-500" />
                 </div>
-                <h3 className="font-semibold text-foreground">Medical Records</h3>
-                <p className="text-xs text-muted-foreground mt-1">Documents & prescriptions</p>
+                <h3 className="font-semibold text-foreground">{t('home.medicalRecords')}</h3>
+                <p className="text-xs text-muted-foreground mt-1">{t('home.documentsAndPrescriptions')}</p>
               </CardContent>
             </Card>
 
-            {/* Medications */}
             <Card 
               className="cursor-pointer hover:shadow-md transition-all"
               onClick={() => navigate("/medical/medications")}
@@ -168,12 +165,11 @@ const Index = () => {
                 <div className="w-12 h-12 rounded-2xl bg-green-500/10 flex items-center justify-center mb-3">
                   <Pill className="w-6 h-6 text-green-500" />
                 </div>
-                <h3 className="font-semibold text-foreground">Medications</h3>
-                <p className="text-xs text-muted-foreground mt-1">Track & manage meds</p>
+                <h3 className="font-semibold text-foreground">{t('medical.medications')}</h3>
+                <p className="text-xs text-muted-foreground mt-1">{t('home.trackManageMeds')}</p>
               </CardContent>
             </Card>
 
-            {/* Appointments */}
             <Card 
               className="cursor-pointer hover:shadow-md transition-all"
               onClick={() => navigate("/appointments")}
@@ -182,8 +178,8 @@ const Index = () => {
                 <div className="w-12 h-12 rounded-2xl bg-purple-500/10 flex items-center justify-center mb-3">
                   <Calendar className="w-6 h-6 text-purple-500" />
                 </div>
-                <h3 className="font-semibold text-foreground">Appointments</h3>
-                <p className="text-xs text-muted-foreground mt-1">Upcoming visits</p>
+                <h3 className="font-semibold text-foreground">{t('nav.appointments')}</h3>
+                <p className="text-xs text-muted-foreground mt-1">{t('home.upcomingVisits')}</p>
               </CardContent>
             </Card>
           </div>
@@ -200,21 +196,20 @@ const Index = () => {
                 <Bot className="w-6 h-6 text-primary-foreground" />
               </div>
               <div className="flex-1">
-                <h3 className="font-semibold text-foreground">AI Health Assistant</h3>
-                <p className="text-sm text-muted-foreground">Ask about medications, interactions, or health questions</p>
+                <h3 className="font-semibold text-foreground">{t('home.aiAssistant')}</h3>
+                <p className="text-sm text-muted-foreground">{t('home.aiAskQuestion')}</p>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground" />
             </div>
           </CardContent>
         </Card>
 
-
         {/* Upcoming Reminders */}
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-foreground">Upcoming</h2>
+            <h2 className="font-semibold text-foreground">{t('home.upcoming')}</h2>
             <Badge variant="secondary" className="text-xs">
-              {upcomingAppointments?.length || 0} appointments
+              {upcomingAppointments?.length || 0} {t('home.appointments')}
             </Badge>
           </div>
           <Card>
@@ -231,7 +226,7 @@ const Index = () => {
                       <div>
                         <p className="text-sm font-medium text-foreground">{apt.title}</p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(apt.appointment_date).toLocaleDateString('en-US', {
+                          {new Date(apt.appointment_date).toLocaleDateString(i18n.language, {
                             weekday: 'short',
                             month: 'short',
                             day: 'numeric',
@@ -246,7 +241,7 @@ const Index = () => {
                 ))
               ) : (
                 <p className="text-sm text-muted-foreground text-center py-2">
-                  No upcoming appointments
+                  {t('home.noAppointments')}
                 </p>
               )}
             </CardContent>

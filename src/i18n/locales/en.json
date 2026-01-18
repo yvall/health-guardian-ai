@@ -40,7 +40,13 @@
     "print": "Print",
     "copy": "Copy",
     "restore": "Restore",
-    "deleteForever": "Delete Forever"
+    "deleteForever": "Delete Forever",
+    "notSet": "Not set",
+    "loggedIn": "Logged in",
+    "saving": "Saving...",
+    "adding": "Adding...",
+    "booking": "Booking...",
+    "book": "Book"
   },
   "nav": {
     "home": "Home",
@@ -70,7 +76,8 @@
     "documentsAndPrescriptions": "Documents & prescriptions",
     "trackManageMeds": "Track & manage meds",
     "upcomingVisits": "Upcoming visits",
-    "appointments": "appointments"
+    "appointments": "appointments",
+    "medicalRecords": "Medical Records"
   },
   "medical": {
     "title": "Medical",
@@ -130,7 +137,14 @@
     "detected": "detected",
     "acknowledge": "Acknowledge",
     "enableNotifications": "Enable Notifications",
-    "getReminded": "Get reminded when it's time to take your medication"
+    "getReminded": "Get reminded when it's time to take your medication",
+    "scanAnother": "Scan Another",
+    "editMedications": "Edit Medications",
+    "noMedsInDocument": "No medications found in document",
+    "medicationUpdated": "Medication updated successfully",
+    "medicationDeleted": "Medication deleted",
+    "reminderEnabled": "Reminder enabled",
+    "reminderDisabled": "Reminder disabled"
   },
   "mental": {
     "title": "Mental Wellness",
@@ -233,11 +247,11 @@
     "notifications": "Notifications",
     "notificationsDesc": "Enable push notifications",
     "emergencyQR": "Emergency QR Code",
-    "emergencyQRDesc": "Show your emergency medical info",
+    "emergencyQRDesc": "Generate scannable emergency info",
     "exportData": "Export Data",
-    "exportDataDesc": "Download all your health data",
+    "exportDataDesc": "Download your health data",
     "account": "Account",
-    "logout": "Logout",
+    "logout": "Log Out",
     "personalProfile": "Personal Profile",
     "editProfile": "Edit Profile",
     "allergies": "Allergies",
@@ -246,7 +260,9 @@
     "dataSharing": "Data Sharing",
     "dataSharingDesc": "Allow anonymous data for research",
     "biometricLogin": "Biometric Login",
-    "biometricLoginDesc": "Use fingerprint or face ID",
+    "biometricLoginDesc": "Use fingerprint or face to unlock",
+    "lockScreenAccess": "Lock Screen Access",
+    "lockScreenAccessDesc": "Show emergency info without unlocking",
     "emergency": "Emergency",
     "callEmergency": "Call Emergency Services",
     "languageUpdated": "Language updated",
@@ -258,8 +274,8 @@
     "other": "Other",
     "preferNotToSay": "Prefer not to say",
     "emergencyContact": "Emergency Contact",
-    "emergencyContactName": "Emergency Contact Name",
-    "emergencyContactPhone": "Emergency Contact Phone",
+    "emergencyContactName": "Contact Name",
+    "emergencyContactPhone": "Contact Phone",
     "profileUpdated": "Profile updated",
     "profileUpdateFailed": "Failed to update profile",
     "allergen": "Allergen",
@@ -270,7 +286,13 @@
     "sharedLinks": "Shared Links",
     "manageSharedLinks": "Manage your shared medical records",
     "pushNotifications": "Push Notifications",
-    "emailNotifications": "Email Notifications"
+    "emailNotifications": "Email Notifications",
+    "privacyNote": "Your health data is stored securely and encrypted. We never share your personal information with third parties without your explicit consent.",
+    "name": "Name",
+    "saveChanges": "Save Changes",
+    "selectGender": "Select gender",
+    "selectBloodType": "Select blood type",
+    "managePreferences": "Manage your preferences"
   },
   "emergencyQR": {
     "title": "Emergency Medical Info",
@@ -284,14 +306,29 @@
     "sharedSuccessfully": "Shared successfully",
     "copiedToClipboard": "Emergency info copied to clipboard",
     "failedToShare": "Failed to share",
-    "none": "None"
+    "none": "None",
+    "scanWithCamera": "Scan with any phone camera to view medical info"
   },
   "appointments": {
     "title": "Appointments",
     "upcoming": "Upcoming",
     "past": "Past",
-    "noAppointments": "No appointments scheduled",
-    "addAppointment": "Add Appointment"
+    "noAppointments": "No upcoming appointments",
+    "addAppointment": "Add Appointment",
+    "bookAppointment": "Book Appointment",
+    "appointmentTitle": "Appointment Title",
+    "doctorSpecialist": "Doctor / Specialist",
+    "specialty": "Specialty",
+    "date": "Date",
+    "time": "Time",
+    "location": "Location",
+    "fillRequired": "Please fill in the required fields (title, date, time)",
+    "bookedSuccess": "Appointment booked successfully",
+    "bookFailed": "Failed to book appointment",
+    "nextAppointment": "Next Appointment",
+    "noMoreUpcoming": "No more upcoming appointments",
+    "noPastAppointments": "No past appointments",
+    "connectDoctolib": "Connect with Doctolib for easier appointment booking"
   },
   "wellness": {
     "goals": "Goals",
