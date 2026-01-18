@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { BreathingExercise } from "@/components/mindfulness/BreathingExercise";
@@ -8,11 +9,13 @@ import { PersonalizedRecommendations } from "@/components/mindfulness/Personaliz
 import { QuickCalmingExercises } from "@/components/mindfulness/QuickCalmingExercises";
 
 const Mindfulness = () => {
+  const { t } = useTranslation();
+  
   return (
     <AppLayout>
       <PageHeader
-        title="Mindfulness"
-        subtitle="Guided exercises for calm and focus"
+        title={t("mental.mindfulness")}
+        subtitle={t("mental.guidedExercises")}
         showBack
       />
 

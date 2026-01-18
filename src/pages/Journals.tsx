@@ -174,9 +174,9 @@ const Journals = () => {
               <BookOpen className="w-6 h-6 text-blue-500" />
             </div>
             <div className="flex-1">
-              <h3 className="font-medium text-foreground">View All Journals</h3>
+              <h3 className="font-medium text-foreground">{t("journals.viewAllJournals")}</h3>
               <p className="text-sm text-muted-foreground">
-                Browse and search all your entries
+                {t("journals.browseSearch")}
               </p>
             </div>
             <ChevronRight className="w-5 h-5 text-muted-foreground" />
@@ -185,7 +185,7 @@ const Journals = () => {
 
         {/* Recent Entries */}
         <section>
-          <h2 className="font-semibold text-foreground mb-3">Recent Entries</h2>
+          <h2 className="font-semibold text-foreground mb-3">{t("journals.recentEntries")}</h2>
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
@@ -246,9 +246,9 @@ const Journals = () => {
           ) : (
             <EmptyState
               icon={BookOpen}
-              title="No journal entries yet"
-              description="Start writing to track your thoughts and emotions"
-              actionLabel="Write your first entry"
+              title={t("journals.noJournals")}
+              description={t("journals.startWriting")}
+              actionLabel={t("journals.writeFirst")}
               onAction={() => setShowNewDialog(true)}
             />
           )}
@@ -259,11 +259,11 @@ const Journals = () => {
       <Dialog open={showNewDialog} onOpenChange={setShowNewDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>New Journal Entry</DialogTitle>
+            <DialogTitle>{t("journals.newEntry")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>How are you feeling?</Label>
+              <Label>{t("journals.howFeeling")}</Label>
               <div className="flex gap-2">
                 {moods.map((mood) => (
                   <button

@@ -400,19 +400,19 @@ const Settings = () => {
           <TabsList className="grid w-full grid-cols-4 bg-muted/50">
             <TabsTrigger value="general" className="gap-1 text-xs sm:text-sm">
               <SettingsIcon className="w-4 h-4 hidden sm:block" />
-              General
+              {t("settings.general")}
             </TabsTrigger>
             <TabsTrigger value="notifications" className="gap-1 text-xs sm:text-sm">
               <Bell className="w-4 h-4 hidden sm:block" />
-              Notifications
+              {t("settings.notifications")}
             </TabsTrigger>
             <TabsTrigger value="profiles" className="gap-1 text-xs sm:text-sm">
               <Users className="w-4 h-4 hidden sm:block" />
-              Profiles
+              {t("settings.profiles")}
             </TabsTrigger>
             <TabsTrigger value="privacy" className="gap-1 text-xs sm:text-sm">
               <Shield className="w-4 h-4 hidden sm:block" />
-              Privacy
+              {t("settings.privacy")}
             </TabsTrigger>
           </TabsList>
 
@@ -427,8 +427,8 @@ const Settings = () => {
                       <Globe className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <Label className="font-medium">Language</Label>
-                      <p className="text-sm text-muted-foreground">Choose your preferred language</p>
+                      <Label className="font-medium">{t("settings.language")}</Label>
+                      <p className="text-sm text-muted-foreground">{t("settings.chooseLanguage")}</p>
                     </div>
                   </div>
                   <Select value={currentLanguage} onValueChange={handleLanguageChange}>
@@ -459,8 +459,8 @@ const Settings = () => {
                       <QrCode className="w-5 h-5 text-destructive" />
                     </div>
                     <div>
-                      <Label className="font-medium">Emergency QR Code</Label>
-                      <p className="text-sm text-muted-foreground">Generate scannable emergency info</p>
+                      <Label className="font-medium">{t("settings.emergencyQR")}</Label>
+                      <p className="text-sm text-muted-foreground">{t("settings.emergencyQRDesc")}</p>
                     </div>
                   </div>
                   <ChevronRight className="w-5 h-5 text-muted-foreground" />
@@ -477,8 +477,8 @@ const Settings = () => {
                       <Download className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                      <Label className="font-medium">Export Data</Label>
-                      <p className="text-sm text-muted-foreground">Download your health data</p>
+                      <Label className="font-medium">{t("settings.exportData")}</Label>
+                      <p className="text-sm text-muted-foreground">{t("settings.exportDataDesc")}</p>
                     </div>
                   </div>
                   <ChevronRight className="w-5 h-5 text-muted-foreground" />
@@ -488,7 +488,7 @@ const Settings = () => {
 
             {/* Account Section */}
             <div className="space-y-3 pt-4">
-              <h3 className="font-semibold text-foreground">Account</h3>
+              <h3 className="font-semibold text-foreground">{t("settings.account")}</h3>
               <Card>
                 <CardContent className="p-4">
                   <div className="flex items-center gap-3">
@@ -497,7 +497,7 @@ const Settings = () => {
                     </div>
                     <div className="flex-1">
                       <p className="text-sm font-medium text-foreground">{user?.email}</p>
-                      <p className="text-xs text-muted-foreground">Logged in</p>
+                      <p className="text-xs text-muted-foreground">{t("common.loggedIn")}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -508,7 +508,7 @@ const Settings = () => {
                 onClick={signOut}
               >
                 <LogOut className="w-4 h-4" />
-                Log Out
+                {t("settings.logout")}
               </Button>
             </div>
           </TabsContent>
@@ -528,44 +528,44 @@ const Settings = () => {
             <Card>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">Personal Profile</h3>
+                  <h3 className="font-semibold">{t("settings.personalProfile")}</h3>
                   <Button variant="ghost" size="sm" onClick={openEditDialog}>
                     <Edit2 className="w-4 h-4" />
                   </Button>
                 </div>
                 <div className="space-y-3">
                   <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Name</span>
-                    <span className="text-sm font-medium">{profile?.full_name || "Not set"}</span>
+                    <span className="text-sm text-muted-foreground">{t("settings.name")}</span>
+                    <span className="text-sm font-medium">{profile?.full_name || t("common.notSet")}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Date of Birth</span>
+                    <span className="text-sm text-muted-foreground">{t("settings.dateOfBirth")}</span>
                     <span className="text-sm font-medium">
                       {profile?.date_of_birth 
-                        ? new Date(profile.date_of_birth).toLocaleDateString()
-                        : "Not set"}
+                        ? new Date(profile.date_of_birth).toLocaleDateString(i18n.language)
+                        : t("common.notSet")}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Height</span>
-                    <span className="text-sm font-medium">{profile?.height ? `${profile.height} cm` : "Not set"}</span>
+                    <span className="text-sm text-muted-foreground">{t("health.height")}</span>
+                    <span className="text-sm font-medium">{profile?.height ? `${profile.height} cm` : t("common.notSet")}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Weight</span>
-                    <span className="text-sm font-medium">{profile?.weight ? `${profile.weight} kg` : "Not set"}</span>
+                    <span className="text-sm text-muted-foreground">{t("health.weight")}</span>
+                    <span className="text-sm font-medium">{profile?.weight ? `${profile.weight} kg` : t("common.notSet")}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Gender</span>
-                    <span className="text-sm font-medium capitalize">{profile?.gender?.replace(/_/g, ' ') || "Not set"}</span>
+                    <span className="text-sm text-muted-foreground">{t("settings.gender")}</span>
+                    <span className="text-sm font-medium capitalize">{profile?.gender ? t(`settings.${profile.gender}`) : t("common.notSet")}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Blood Type</span>
-                    <span className="text-sm font-medium text-destructive">{profile?.blood_type || "Not set"}</span>
+                    <span className="text-sm text-muted-foreground">{t("health.bloodType")}</span>
+                    <span className="text-sm font-medium text-destructive">{profile?.blood_type || t("common.notSet")}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-sm text-muted-foreground">Emergency Contact</span>
+                    <span className="text-sm text-muted-foreground">{t("settings.emergencyContact")}</span>
                     <span className="text-sm font-medium">
-                      {profile?.emergency_contact_name || "Not set"}
+                      {profile?.emergency_contact_name || t("common.notSet")}
                       {profile?.emergency_contact_phone && ` (${profile.emergency_contact_phone})`}
                     </span>
                   </div>
@@ -577,9 +577,9 @@ const Settings = () => {
             <Card>
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-semibold">Allergies</h3>
+                  <h3 className="font-semibold">{t("settings.allergies")}</h3>
                   <Button variant="ghost" size="sm" onClick={() => setShowAddAllergyDialog(true)}>
-                    Add
+                    {t("common.add")}
                   </Button>
                 </div>
                 {allergies && allergies.length > 0 ? (
@@ -592,7 +592,7 @@ const Settings = () => {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">No allergies recorded</p>
+                  <p className="text-sm text-muted-foreground">{t("settings.noAllergies")}</p>
                 )}
               </CardContent>
             </Card>
@@ -613,27 +613,27 @@ const Settings = () => {
               <CardContent className="p-4 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <Label className="font-medium">Data Sharing</Label>
+                    <Label className="font-medium">{t("settings.dataSharing")}</Label>
                     <p className="text-sm text-muted-foreground">
-                      Allow anonymous data for research
+                      {t("settings.dataSharingDesc")}
                     </p>
                   </div>
                   <Switch />
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
-                    <Label className="font-medium">Biometric Login</Label>
+                    <Label className="font-medium">{t("settings.biometricLogin")}</Label>
                     <p className="text-sm text-muted-foreground">
-                      Use fingerprint or face to unlock
+                      {t("settings.biometricLoginDesc")}
                     </p>
                   </div>
                   <Switch />
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
-                    <Label className="font-medium">Lock Screen Access</Label>
+                    <Label className="font-medium">{t("settings.lockScreenAccess")}</Label>
                     <p className="text-sm text-muted-foreground">
-                      Show emergency info without unlocking
+                      {t("settings.lockScreenAccessDesc")}
                     </p>
                   </div>
                   <Switch defaultChecked />
@@ -644,8 +644,7 @@ const Settings = () => {
             <Card className="bg-muted/30">
               <CardContent className="p-4">
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Your health data is stored securely and encrypted. We never share your 
-                  personal information with third parties without your explicit consent.
+                  {t("settings.privacyNote")}
                 </p>
               </CardContent>
             </Card>
@@ -659,7 +658,7 @@ const Settings = () => {
               <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
                 <Phone className="w-5 h-5 text-destructive" />
               </div>
-              <span className="text-sm font-medium">Call Emergency Services</span>
+              <span className="text-sm font-medium">{t("settings.callEmergency")}</span>
             </Button>
           </TabsContent>
         </Tabs>
@@ -721,11 +720,11 @@ const Settings = () => {
       <Dialog open={showEditDialog} onOpenChange={setShowEditDialog}>
         <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit Profile</DialogTitle>
+            <DialogTitle>{t("settings.editProfile")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Full Name</Label>
+              <Label>{t("settings.fullName")}</Label>
               <Input 
                 placeholder="Your full name" 
                 value={editForm.full_name}
@@ -733,7 +732,7 @@ const Settings = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Date of Birth</Label>
+              <Label>{t("settings.dateOfBirth")}</Label>
               <Input 
                 type="date" 
                 value={editForm.date_of_birth}
@@ -742,7 +741,7 @@ const Settings = () => {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Height (cm)</Label>
+                <Label>{t("health.height")} (cm)</Label>
                 <Input 
                   type="number"
                   placeholder="e.g., 175" 
@@ -751,7 +750,7 @@ const Settings = () => {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Weight (kg)</Label>
+                <Label>{t("health.weight")} (kg)</Label>
                 <Input 
                   type="number"
                   placeholder="e.g., 70" 
@@ -761,30 +760,30 @@ const Settings = () => {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Gender</Label>
+              <Label>{t("settings.gender")}</Label>
               <Select 
                 value={editForm.gender} 
                 onValueChange={(value: "male" | "female" | "other" | "prefer_not_to_say") => setEditForm({ ...editForm, gender: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select gender" />
+                  <SelectValue placeholder={t("settings.selectGender")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="male">Male</SelectItem>
-                  <SelectItem value="female">Female</SelectItem>
-                  <SelectItem value="other">Other</SelectItem>
-                  <SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem>
+                  <SelectItem value="male">{t("settings.male")}</SelectItem>
+                  <SelectItem value="female">{t("settings.female")}</SelectItem>
+                  <SelectItem value="other">{t("settings.other")}</SelectItem>
+                  <SelectItem value="prefer_not_to_say">{t("settings.preferNotToSay")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Blood Type</Label>
+              <Label>{t("health.bloodType")}</Label>
               <Select 
                 value={editForm.blood_type} 
                 onValueChange={(value) => setEditForm({ ...editForm, blood_type: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select blood type" />
+                  <SelectValue placeholder={t("settings.selectBloodType")} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="A+">A+</SelectItem>
@@ -799,10 +798,10 @@ const Settings = () => {
               </Select>
             </div>
             <div className="border-t pt-4 mt-4">
-              <h4 className="font-medium mb-3">Emergency Contact</h4>
+              <h4 className="font-medium mb-3">{t("settings.emergencyContact")}</h4>
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Contact Name</Label>
+                  <Label>{t("settings.emergencyContactName")}</Label>
                   <Input 
                     placeholder="e.g., John Doe" 
                     value={editForm.emergency_contact_name}
@@ -811,7 +810,7 @@ const Settings = () => {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Contact Phone</Label>
+                  <Label>{t("settings.emergencyContactPhone")}</Label>
                   <Input 
                     type="tel"
                     placeholder="e.g., +1 234 567 8900" 
@@ -827,7 +826,7 @@ const Settings = () => {
               onClick={handleEditProfile}
               disabled={updateProfile.isPending}
             >
-              {updateProfile.isPending ? "Saving..." : "Save Changes"}
+              {updateProfile.isPending ? t("common.saving") : t("settings.saveChanges")}
             </Button>
           </div>
         </DialogContent>
@@ -837,11 +836,11 @@ const Settings = () => {
       <Dialog open={showAddAllergyDialog} onOpenChange={setShowAddAllergyDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Add Allergy</DialogTitle>
+            <DialogTitle>{t("settings.addAllergy")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Allergen *</Label>
+              <Label>{t("settings.allergen")} *</Label>
               <Input 
                 placeholder="e.g., Penicillin" 
                 value={newAllergy.allergen}
@@ -849,7 +848,7 @@ const Settings = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Reaction</Label>
+              <Label>{t("settings.reaction")}</Label>
               <Input 
                 placeholder="e.g., Rash, difficulty breathing" 
                 value={newAllergy.reaction}
@@ -861,7 +860,7 @@ const Settings = () => {
               onClick={handleAddAllergy}
               disabled={addAllergy.isPending}
             >
-              {addAllergy.isPending ? "Adding..." : "Add Allergy"}
+              {addAllergy.isPending ? t("common.adding") : t("settings.addAllergy")}
             </Button>
           </div>
         </DialogContent>
