@@ -83,7 +83,7 @@ const Appointments = () => {
                 <div className="space-y-2">
                   <Label>{t('appointments.appointmentTitle')} *</Label>
                   <Input 
-                    placeholder="e.g., Annual Checkup" 
+                    placeholder={t('appointments.titlePlaceholder')}
                     value={newAppointment.title}
                     onChange={(e) => setNewAppointment({ ...newAppointment, title: e.target.value })}
                   />
@@ -163,7 +163,7 @@ const Appointments = () => {
           <div>
             <h3 className="text-sm font-medium text-muted-foreground mb-3">{t('appointments.nextAppointment')}</h3>
             <AppointmentCard
-              doctorName={upcomingAppointments[0].doctor_name || "Doctor"}
+              doctorName={upcomingAppointments[0].doctor_name || t('appointments.doctor')}
               specialty={upcomingAppointments[0].specialty || ""}
               date={format(new Date(upcomingAppointments[0].appointment_date), "MMM d, yyyy")}
               time={format(new Date(upcomingAppointments[0].appointment_date), "h:mm a")}
@@ -195,7 +195,7 @@ const Appointments = () => {
               upcomingAppointments.slice(1).map((apt) => (
                 <AppointmentCard 
                   key={apt.id} 
-                  doctorName={apt.doctor_name || "Doctor"}
+                  doctorName={apt.doctor_name || t('appointments.doctor')}
                   specialty={apt.specialty || ""}
                   date={format(new Date(apt.appointment_date), "MMM d, yyyy")}
                   time={format(new Date(apt.appointment_date), "h:mm a")}
@@ -226,7 +226,7 @@ const Appointments = () => {
               pastAppointments.map((apt) => (
                 <AppointmentCard 
                   key={apt.id} 
-                  doctorName={apt.doctor_name || "Doctor"}
+                  doctorName={apt.doctor_name || t('appointments.doctor')}
                   specialty={apt.specialty || ""}
                   date={format(new Date(apt.appointment_date), "MMM d, yyyy")}
                   time={format(new Date(apt.appointment_date), "h:mm a")}
@@ -249,7 +249,7 @@ const Appointments = () => {
               {t('appointments.connectDoctolib')}
             </p>
             <Button variant="outline" size="sm" className="mt-2">
-              Connect Doctolib
+              {t('appointments.connectDoctolibBtn')}
             </Button>
           </CardContent>
         </Card>

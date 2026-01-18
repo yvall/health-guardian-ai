@@ -375,7 +375,10 @@
     "nextAppointment": "Next Appointment",
     "noMoreUpcoming": "No more upcoming appointments",
     "noPastAppointments": "No past appointments",
-    "connectDoctolib": "Connect with Doctolib for easier appointment booking"
+    "connectDoctolib": "Connect with Doctolib for easier appointment booking",
+    "connectDoctolibBtn": "Connect Doctolib",
+    "titlePlaceholder": "e.g., Annual Checkup",
+    "doctor": "Doctor"
   },
   "wellness": {
     "goals": "Goals",
