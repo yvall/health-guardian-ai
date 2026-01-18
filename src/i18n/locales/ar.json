@@ -17,13 +17,16 @@
     "viewAll": "عرض الكل",
     "documents": "مستندات",
     "medications": "أدوية",
-    "entries": "إدخالات"
+    "entries": "إدخالات",
+    "loggedIn": "مسجل الدخول",
+    "book": "حجز"
   },
   "nav": {
     "home": "الرئيسية",
     "medical": "طبي",
     "mental": "نفسي",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "appointments": "المواعيد"
   },
   "home": {
     "welcome": "مرحباً",
@@ -233,6 +236,7 @@
     "profiles": "الملفات الشخصية",
     "privacy": "الخصوصية",
     "language": "اللغة",
+    "chooseLanguage": "اختر لغتك المفضلة",
     "notifications": "الإشعارات",
     "notificationsDesc": "تفعيل الإشعارات الفورية",
     "emergencyQR": "رمز QR للطوارئ",

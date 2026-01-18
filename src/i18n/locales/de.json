@@ -40,7 +40,9 @@
     "print": "Drucken",
     "copy": "Kopieren",
     "restore": "Wiederherstellen",
-    "deleteForever": "Endgültig löschen"
+    "deleteForever": "Endgültig löschen",
+    "loggedIn": "Angemeldet",
+    "book": "Buchen"
   },
   "nav": {
     "home": "Startseite",

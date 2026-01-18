@@ -17,13 +17,16 @@
     "viewAll": "Ver todo",
     "documents": "documentos",
     "medications": "medicamentos",
-    "entries": "entradas"
+    "entries": "entradas",
+    "loggedIn": "Conectado",
+    "book": "Reservar"
   },
   "nav": {
     "home": "Inicio",
     "medical": "Médico",
     "mental": "Mental",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "appointments": "Citas"
   },
   "home": {
     "welcome": "Bienvenido",
@@ -233,6 +236,7 @@
     "profiles": "Perfiles",
     "privacy": "Privacidad",
     "language": "Idioma",
+    "chooseLanguage": "Elige tu idioma preferido",
     "notifications": "Notificaciones",
     "notificationsDesc": "Activar notificaciones push",
     "emergencyQR": "Código QR de emergencia",
