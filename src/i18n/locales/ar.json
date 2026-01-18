@@ -27,14 +27,26 @@
   },
   "home": {
     "welcome": "مرحباً",
+    "hello": "مرحباً",
     "greeting": "كيف تشعر اليوم؟",
     "quickStats": "إحصائيات سريعة",
+    "quickAccess": "الوصول السريع",
     "upcomingAppointments": "المواعيد القادمة",
+    "upcoming": "القادمة",
     "aiAssistant": "مساعد الذكاء الاصطناعي الصحي",
     "aiDescription": "اطرح أسئلة حول سجلاتك الصحية",
+    "aiAskQuestion": "أسئلة حول الأدوية أو التفاعلات أو الصحة",
     "noAppointments": "لا توجد مواعيد قادمة",
     "weatherAlert": "تنبيه الطقس",
-    "stayHydrated": "حافظ على الترطيب في الطقس الحار"
+    "stayHydrated": "حافظ على الترطيب في الطقس الحار",
+    "emergency": "طوارئ",
+    "healthOverview": "نظرة عامة على الصحة",
+    "viewMetrics": "عرض القياسات وتصدير PDF",
+    "medicalRecords": "السجلات الطبية",
+    "documentsAndPrescriptions": "الوثائق والوصفات",
+    "trackManageMeds": "تتبع وإدارة الأدوية",
+    "upcomingVisits": "الزيارات القادمة",
+    "appointments": "المواعيد"
   },
   "medical": {
     "title": "طبي",

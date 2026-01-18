@@ -27,14 +27,26 @@
   },
   "home": {
     "welcome": "欢迎",
+    "hello": "您好",
     "greeting": "今天感觉怎么样？",
     "quickStats": "快速统计",
+    "quickAccess": "快速访问",
     "upcomingAppointments": "即将到来的预约",
+    "upcoming": "即将到来",
     "aiAssistant": "AI健康助手",
     "aiDescription": "询问有关您健康记录的问题",
+    "aiAskQuestion": "关于药物、相互作用或健康的问题",
     "noAppointments": "没有即将到来的预约",
     "weatherAlert": "天气预警",
-    "stayHydrated": "炎热天气请保持水分"
+    "stayHydrated": "炎热天气请保持水分",
+    "emergency": "紧急情况",
+    "healthOverview": "健康概览",
+    "viewMetrics": "查看指标并导出PDF",
+    "medicalRecords": "医疗记录",
+    "documentsAndPrescriptions": "文档和处方",
+    "trackManageMeds": "追踪和管理药物",
+    "upcomingVisits": "即将到来的就诊",
+    "appointments": "预约"
   },
   "medical": {
     "title": "医疗",

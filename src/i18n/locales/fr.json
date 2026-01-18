@@ -27,14 +27,26 @@
   },
   "home": {
     "welcome": "Bienvenue",
+    "hello": "Bonjour",
     "greeting": "Comment vous sentez-vous aujourd'hui?",
     "quickStats": "Statistiques rapides",
+    "quickAccess": "Accès rapide",
     "upcomingAppointments": "Rendez-vous à venir",
+    "upcoming": "À venir",
     "aiAssistant": "Assistant IA Santé",
     "aiDescription": "Posez des questions sur vos dossiers médicaux",
+    "aiAskQuestion": "Questions sur les médicaments, interactions ou santé",
     "noAppointments": "Aucun rendez-vous à venir",
     "weatherAlert": "Alerte météo",
-    "stayHydrated": "Restez hydraté par temps chaud"
+    "stayHydrated": "Restez hydraté par temps chaud",
+    "emergency": "Urgence",
+    "healthOverview": "Aperçu santé",
+    "viewMetrics": "Voir les mesures & exporter PDF",
+    "medicalRecords": "Dossiers médicaux",
+    "documentsAndPrescriptions": "Documents & ordonnances",
+    "trackManageMeds": "Suivre & gérer les médicaments",
+    "upcomingVisits": "Visites à venir",
+    "appointments": "Rendez-vous"
   },
   "medical": {
     "title": "Médical",
