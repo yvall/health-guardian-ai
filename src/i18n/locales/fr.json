@@ -82,7 +82,25 @@
     "report": "Rapport",
     "other": "Autre",
     "aiAnalysis": "Analyse IA de documents",
-    "aiAnalysisDesc": "Téléchargez des documents et laissez l'IA extraire les informations clés"
+    "aiAnalysisDesc": "Téléchargez des documents et laissez l'IA extraire les informations clés",
+    "viewRecord": "Voir le dossier",
+    "movedToBin": "Dossier déplacé vers la corbeille",
+    "recordAdded": "Dossier ajouté avec succès",
+    "recordUpdated": "Dossier mis à jour avec succès",
+    "fileDownloaded": "Fichier téléchargé",
+    "noFileAttached": "Aucun fichier joint à ce dossier",
+    "enterTitle": "Veuillez entrer un titre",
+    "saveAndAddMeds": "Enregistrer & Ajouter médicaments",
+    "saveRecordOnly": "Enregistrer le dossier uniquement",
+    "medicationsToAdd": "Médicaments à ajouter",
+    "noMedsFound": "Aucun médicament trouvé. Cliquez sur \"Ajouter\" pour ajouter manuellement.",
+    "diagnoses": "Diagnostics",
+    "labResults": "Résultats de laboratoire",
+    "type": "Type",
+    "doctor": "Médecin",
+    "facility": "Établissement",
+    "recycleBin": "Corbeille",
+    "deletedRecords": "Les dossiers supprimés sont conservés 90 jours"
   },
   "medications": {
     "title": "Médicaments",
@@ -176,7 +194,17 @@
     "shareHealthSummary": "Partagez votre résumé santé",
     "shareDescription": "Générez un PDF contenant vos antécédents médicaux, allergies, médicaments et dossiers.",
     "height": "Taille",
-    "bloodType": "Groupe sanguin"
+    "bloodType": "Groupe sanguin",
+    "generating": "Génération en cours...",
+    "measurementAdded": "Mesure ajoutée avec succès",
+    "enterValue": "Veuillez entrer une valeur",
+    "pdfShared": "PDF partagé avec succès",
+    "pdfDownloaded": "PDF téléchargé avec succès",
+    "pdfFailed": "Échec de la génération du PDF",
+    "metricType": "Type de mesure",
+    "value": "Valeur",
+    "notes": "Notes",
+    "selectMetric": "Sélectionner le type de mesure"
   },
   "settings": {
     "title": "Paramètres",
@@ -225,6 +253,17 @@
     "past": "Passé",
     "noAppointments": "Aucun rendez-vous prévu",
     "addAppointment": "Ajouter un rendez-vous"
+  },
+  "wellnessChat": {
+    "title": "Assistant bien-être",
+    "subtitle": "Votre compagnon de bien-être bienveillant",
+    "greeting": "Bonjour !",
+    "welcomeMessage": "Je suis là pour vous accompagner dans votre parcours bien-être. Comment vous sentez-vous aujourd'hui ?",
+    "tryAsking": "Essayez de demander :",
+    "shareFeeling": "Partagez comment vous vous sentez...",
+    "listening": "J'écoute...",
+    "newConversation": "Nouvelle conversation démarrée",
+    "newConversationFailed": "Impossible de démarrer une nouvelle conversation"
   },
   "months": {
     "january": "Janvier",

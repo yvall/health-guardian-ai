@@ -52,12 +52,12 @@ const HealthOverview = () => {
   };
 
   const metrics = [
-    { type: "heart_rate", icon: Heart, label: "Heart Rate", color: "#ec4899", bgColor: "bg-pink-500/10", unit: "bpm" },
-    { type: "blood_pressure", icon: Activity, label: "Blood Pressure", color: "#ef4444", bgColor: "bg-red-500/10", unit: "mmHg" },
-    { type: "blood_sugar", icon: Droplets, label: "Blood Sugar", color: "#3b82f6", bgColor: "bg-blue-500/10", unit: "mg/dL" },
-    { type: "weight", icon: Weight, label: "Weight", color: "#22c55e", bgColor: "bg-green-500/10", unit: "kg" },
-    { type: "temperature", icon: Thermometer, label: "Temperature", color: "#f97316", bgColor: "bg-orange-500/10", unit: "°F" },
-    { type: "oxygen_saturation", icon: Wind, label: "Oxygen", color: "#a855f7", bgColor: "bg-purple-500/10", unit: "%" },
+    { type: "heart_rate", icon: Heart, labelKey: "health.heartRate", color: "#ec4899", bgColor: "bg-pink-500/10", unit: "bpm" },
+    { type: "blood_pressure", icon: Activity, labelKey: "health.bloodPressure", color: "#ef4444", bgColor: "bg-red-500/10", unit: "mmHg" },
+    { type: "blood_sugar", icon: Droplets, labelKey: "health.bloodSugar", color: "#3b82f6", bgColor: "bg-blue-500/10", unit: "mg/dL" },
+    { type: "weight", icon: Weight, labelKey: "health.weight", color: "#22c55e", bgColor: "bg-green-500/10", unit: "kg" },
+    { type: "temperature", icon: Thermometer, labelKey: "health.temperature", color: "#f97316", bgColor: "bg-orange-500/10", unit: "°F" },
+    { type: "oxygen_saturation", icon: Wind, labelKey: "health.oxygen", color: "#a855f7", bgColor: "bg-purple-500/10", unit: "%" },
   ];
 
   const getMetricUnit = (type: string) => {
@@ -341,17 +341,17 @@ const HealthOverview = () => {
             disabled={isGeneratingPDF}
           >
             {isGeneratingPDF ? (
-              <>Generating...</>
+              <>{t('health.generating')}</>
             ) : (
               <>
                 <FileDown className="w-4 h-4" />
-                Health Summary PDF
+                {t('health.healthSummaryPDF')}
               </>
             )}
           </Button>
           <Button variant="outline" className="gap-2" onClick={() => setShowMeasurementDialog(true)}>
             <Plus className="w-4 h-4" />
-            Add Measurement
+            {t('health.addMeasurement')}
           </Button>
         </div>
 
@@ -361,15 +361,15 @@ const HealthOverview = () => {
             <div className="flex justify-around text-center">
               <div>
                 <p className="text-2xl font-bold text-foreground">{profile?.height || "--"}</p>
-                <p className="text-xs text-muted-foreground">Height (cm)</p>
+                <p className="text-xs text-muted-foreground">{t('health.height')} (cm)</p>
               </div>
               <div className="border-l border-border px-4">
                 <p className="text-2xl font-bold text-foreground">{profile?.weight || "--"}</p>
-                <p className="text-xs text-muted-foreground">Weight (kg)</p>
+                <p className="text-xs text-muted-foreground">{t('health.weight')} (kg)</p>
               </div>
               <div className="border-l border-border pl-4">
                 <p className="text-2xl font-bold text-destructive">{profile?.blood_type || "--"}</p>
-                <p className="text-xs text-muted-foreground">Blood Type</p>
+                <p className="text-xs text-muted-foreground">{t('health.bloodType')}</p>
               </div>
             </div>
           </CardContent>
@@ -377,7 +377,7 @@ const HealthOverview = () => {
 
         {/* Health Metrics Grid */}
         <section>
-          <h2 className="font-semibold text-foreground mb-3">Current Metrics</h2>
+          <h2 className="font-semibold text-foreground mb-3">{t('health.currentMetrics')}</h2>
           {metricsLoading ? (
             <div className="grid grid-cols-2 gap-3">
               {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -400,7 +400,7 @@ const HealthOverview = () => {
                       <div className={`w-10 h-10 rounded-xl ${metric.bgColor} flex items-center justify-center mb-2`}>
                         <metric.icon className="w-5 h-5" style={{ color: metric.color }} />
                       </div>
-                      <p className="text-xs text-muted-foreground">{metric.label}</p>
+                      <p className="text-xs text-muted-foreground">{t(metric.labelKey)}</p>
                       <p className="text-xl font-bold text-foreground">
                         {data.value} <span className="text-sm font-normal text-muted-foreground">{data.unit}</span>
                       </p>
@@ -417,7 +417,7 @@ const HealthOverview = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               {currentMetric && <currentMetric.icon className="w-5 h-5" style={{ color: currentMetric.color }} />}
-              {currentMetric?.label} History
+              {currentMetric && t(currentMetric.labelKey)} {t('health.history')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -457,10 +457,10 @@ const HealthOverview = () => {
                 <div className="text-center">
                   <currentMetric.icon className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
                   <p className="text-sm text-muted-foreground">
-                    No {currentMetric?.label.toLowerCase()} data yet
+                    {t('health.noDataYet')}
                   </p>
                   <Button variant="outline" size="sm" className="mt-2" onClick={() => setShowMeasurementDialog(true)}>
-                    Add Measurement
+                    {t('health.addMeasurement')}
                   </Button>
                 </div>
               </div>
@@ -474,10 +474,9 @@ const HealthOverview = () => {
             <div className="flex items-start gap-3">
               <Share2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-medium text-foreground text-sm">Share Your Health Summary</h3>
+                <h3 className="font-medium text-foreground text-sm">{t('health.shareHealthSummary')}</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  Generate a PDF containing your medical history, allergies, medications, and health records. 
-                  Share via WhatsApp, email, or any app.
+                  {t('health.shareDescription')}
                 </p>
               </div>
             </div>
@@ -489,25 +488,25 @@ const HealthOverview = () => {
       <Dialog open={showMeasurementDialog} onOpenChange={setShowMeasurementDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Add Health Measurement</DialogTitle>
+            <DialogTitle>{t('health.addMeasurement')}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Metric Type</Label>
+              <Label>{t('health.metricType')}</Label>
               <Select 
                 value={measurementData.metric_type} 
                 onValueChange={(value: any) => setMeasurementData({ ...measurementData, metric_type: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
+                  <SelectValue placeholder={t('health.selectMetric')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="heart_rate">Heart Rate (bpm)</SelectItem>
-                  <SelectItem value="blood_pressure">Blood Pressure (mmHg)</SelectItem>
-                  <SelectItem value="blood_sugar">Blood Sugar (mg/dL)</SelectItem>
-                  <SelectItem value="weight">Weight (kg)</SelectItem>
-                  <SelectItem value="temperature">Temperature (°F)</SelectItem>
-                  <SelectItem value="oxygen_saturation">Oxygen Saturation (%)</SelectItem>
+                  <SelectItem value="heart_rate">{t('health.heartRate')} (bpm)</SelectItem>
+                  <SelectItem value="blood_pressure">{t('health.bloodPressure')} (mmHg)</SelectItem>
+                  <SelectItem value="blood_sugar">{t('health.bloodSugar')} (mg/dL)</SelectItem>
+                  <SelectItem value="weight">{t('health.weight')} (kg)</SelectItem>
+                  <SelectItem value="temperature">{t('health.temperature')} (°F)</SelectItem>
+                  <SelectItem value="oxygen_saturation">{t('health.oxygen')} (%)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -535,10 +534,10 @@ const HealthOverview = () => {
               </div>
             ) : (
               <div className="space-y-2">
-                <Label>Value</Label>
+                <Label>{t('health.value')}</Label>
                 <Input 
                   type="number"
-                  placeholder={`Enter ${metrics.find(m => m.type === measurementData.metric_type)?.label.toLowerCase() || 'value'}`}
+                  placeholder={t('health.value')}
                   value={measurementData.value}
                   onChange={(e) => setMeasurementData({ ...measurementData, value: e.target.value })}
                 />
@@ -546,9 +545,9 @@ const HealthOverview = () => {
             )}
 
             <div className="space-y-2">
-              <Label>Notes (optional)</Label>
+              <Label>{t('health.notes')} ({t('common.cancel').toLowerCase()})</Label>
               <Input 
-                placeholder="Add any notes..." 
+                placeholder={t('health.notes')} 
                 value={measurementData.notes}
                 onChange={(e) => setMeasurementData({ ...measurementData, notes: e.target.value })}
               />
@@ -559,7 +558,7 @@ const HealthOverview = () => {
               onClick={handleAddMeasurement}
               disabled={addHealthMetric.isPending}
             >
-              {addHealthMetric.isPending ? "Adding..." : "Save Measurement"}
+              {addHealthMetric.isPending ? t('common.loading') : t('common.save')}
             </Button>
           </div>
         </DialogContent>

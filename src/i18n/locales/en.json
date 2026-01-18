@@ -115,7 +115,23 @@
     "aiAnalysis": "AI Document Analysis",
     "aiAnalysisDesc": "Upload documents and let AI extract key information",
     "recycleBin": "Recycle Bin",
-    "deletedRecords": "Deleted records are kept for 90 days"
+    "deletedRecords": "Deleted records are kept for 90 days",
+    "viewRecord": "View Record",
+    "movedToBin": "Record moved to recycle bin",
+    "recordAdded": "Record added successfully",
+    "recordUpdated": "Record updated successfully",
+    "fileDownloaded": "File downloaded",
+    "noFileAttached": "No file attached to this record",
+    "enterTitle": "Please enter a title",
+    "saveAndAddMeds": "Save Record & Add Medications",
+    "saveRecordOnly": "Save Record Only",
+    "medicationsToAdd": "Medications to Add",
+    "noMedsFound": "No medications found. Click \"Add\" to add manually.",
+    "diagnoses": "Diagnoses",
+    "labResults": "Lab Results",
+    "type": "Type",
+    "doctor": "Doctor",
+    "facility": "Facility"
   },
   "medications": {
     "title": "Medications",
@@ -233,9 +249,19 @@
     "history": "History",
     "noDataYet": "No data yet",
     "shareHealthSummary": "Share Your Health Summary",
-    "shareDescription": "Generate a PDF containing your medical history, allergies, medications, and health records. Share via WhatsApp, email, or any app.",
+    "shareDescription": "Generate a PDF containing your medical history, allergies, medications, and health records.",
     "height": "Height",
-    "bloodType": "Blood Type"
+    "bloodType": "Blood Type",
+    "generating": "Generating...",
+    "measurementAdded": "Measurement added successfully",
+    "enterValue": "Please enter a value",
+    "pdfShared": "PDF shared successfully",
+    "pdfDownloaded": "PDF downloaded successfully",
+    "pdfFailed": "Failed to generate PDF",
+    "metricType": "Metric Type",
+    "value": "Value",
+    "notes": "Notes",
+    "selectMetric": "Select metric type"
   },
   "settings": {
     "title": "Settings",
@@ -357,6 +383,17 @@
     "gamification": "Achievements",
     "badges": "Badges",
     "rewards": "Rewards"
+  },
+  "wellnessChat": {
+    "title": "Wellness Assistant",
+    "subtitle": "Your supportive wellness companion",
+    "greeting": "Hi there!",
+    "welcomeMessage": "I'm here to support your wellness journey. How are you feeling today?",
+    "tryAsking": "Try asking:",
+    "shareFeeling": "Share how you're feeling...",
+    "listening": "Listening...",
+    "newConversation": "Started new conversation",
+    "newConversationFailed": "Failed to start new conversation"
   },
   "insights": {
     "title": "AI Insights",

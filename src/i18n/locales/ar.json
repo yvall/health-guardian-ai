@@ -82,7 +82,25 @@
     "report": "تقرير",
     "other": "أخرى",
     "aiAnalysis": "تحليل المستندات بالذكاء الاصطناعي",
-    "aiAnalysisDesc": "ارفع المستندات ودع الذكاء الاصطناعي يستخرج المعلومات الرئيسية"
+    "aiAnalysisDesc": "ارفع المستندات ودع الذكاء الاصطناعي يستخرج المعلومات الرئيسية",
+    "viewRecord": "عرض السجل",
+    "movedToBin": "تم نقل السجل إلى سلة المحذوفات",
+    "recordAdded": "تمت إضافة السجل بنجاح",
+    "recordUpdated": "تم تحديث السجل بنجاح",
+    "fileDownloaded": "تم تحميل الملف",
+    "noFileAttached": "لا يوجد ملف مرفق بهذا السجل",
+    "enterTitle": "الرجاء إدخال عنوان",
+    "saveAndAddMeds": "حفظ وإضافة الأدوية",
+    "saveRecordOnly": "حفظ السجل فقط",
+    "medicationsToAdd": "الأدوية للإضافة",
+    "noMedsFound": "لم يتم العثور على أدوية. انقر على \"إضافة\" للإضافة يدوياً.",
+    "diagnoses": "التشخيصات",
+    "labResults": "نتائج المختبر",
+    "type": "النوع",
+    "doctor": "الطبيب",
+    "facility": "المنشأة",
+    "recycleBin": "سلة المحذوفات",
+    "deletedRecords": "تُحفظ السجلات المحذوفة لمدة 90 يوماً"
   },
   "medications": {
     "title": "الأدوية",
@@ -176,7 +194,17 @@
     "shareHealthSummary": "شارك ملخصك الصحي",
     "shareDescription": "أنشئ ملف PDF يحتوي على تاريخك الطبي والحساسية والأدوية والسجلات.",
     "height": "الطول",
-    "bloodType": "فصيلة الدم"
+    "bloodType": "فصيلة الدم",
+    "generating": "جاري الإنشاء...",
+    "measurementAdded": "تمت إضافة القياس بنجاح",
+    "enterValue": "الرجاء إدخال قيمة",
+    "pdfShared": "تم مشاركة PDF بنجاح",
+    "pdfDownloaded": "تم تحميل PDF بنجاح",
+    "pdfFailed": "فشل في إنشاء PDF",
+    "metricType": "نوع القياس",
+    "value": "القيمة",
+    "notes": "ملاحظات",
+    "selectMetric": "اختر نوع القياس"
   },
   "settings": {
     "title": "الإعدادات",
@@ -220,6 +248,22 @@
     "none": "لا يوجد"
   },
   "appointments": {
+    "title": "المواعيد",
+    "upcoming": "القادمة",
+    "past": "السابقة",
+    "noAppointments": "لا توجد مواعيد مجدولة",
+    "addAppointment": "إضافة موعد"
+  },
+  "wellnessChat": {
+    "title": "مساعد العافية",
+    "subtitle": "رفيقك الداعم للعافية",
+    "greeting": "مرحباً!",
+    "welcomeMessage": "أنا هنا لدعم رحلتك نحو العافية. كيف تشعر اليوم؟",
+    "tryAsking": "جرب أن تسأل:",
+    "shareFeeling": "شارك كيف تشعر...",
+    "listening": "أستمع...",
+    "newConversation": "بدأت محادثة جديدة",
+    "newConversationFailed": "فشل في بدء محادثة جديدة"
   },
   "months": {
     "january": "يناير",
