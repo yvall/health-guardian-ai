@@ -17,13 +17,16 @@
     "viewAll": "查看全部",
     "documents": "文档",
     "medications": "药物",
-    "entries": "条目"
+    "entries": "条目",
+    "loggedIn": "已登录",
+    "book": "预约"
   },
   "nav": {
     "home": "首页",
     "medical": "医疗",
     "mental": "心理",
-    "settings": "设置"
+    "settings": "设置",
+    "appointments": "预约管理"
   },
   "home": {
     "welcome": "欢迎",
@@ -233,6 +236,7 @@
     "profiles": "档案",
     "privacy": "隐私",
     "language": "语言",
+    "chooseLanguage": "选择您偏好的语言",
     "notifications": "通知",
     "notificationsDesc": "启用推送通知",
     "emergencyQR": "紧急QR码",

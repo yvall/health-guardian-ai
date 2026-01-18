@@ -505,7 +505,10 @@ const Settings = () => {
               <Button 
                 variant="outline" 
                 className="w-full gap-2 text-destructive hover:text-destructive"
-                onClick={signOut}
+                onClick={async () => {
+                  await signOut();
+                  window.location.href = '/auth';
+                }}
               >
                 <LogOut className="w-4 h-4" />
                 {t("settings.logout")}
