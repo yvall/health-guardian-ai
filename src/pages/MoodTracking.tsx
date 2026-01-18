@@ -163,7 +163,7 @@ const MoodTracking = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <Heart className="w-5 h-5 text-pink-500" />
-              How are you feeling?
+              {t("mood.howAreYouFeeling")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -206,7 +206,7 @@ const MoodTracking = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <TrendingUp className="w-5 h-5 text-primary" />
-              Weekly Mood Trend
+              {t("mood.weeklyTrend")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -256,7 +256,7 @@ const MoodTracking = () => {
           <CardHeader className="pb-2">
             <CardTitle className="text-lg flex items-center gap-2">
               <Calendar className="w-5 h-5 text-blue-500" />
-              Recent Entries
+              {t("mood.recentEntries")}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -315,7 +315,7 @@ const MoodTracking = () => {
               </div>
             ) : (
               <p className="text-sm text-muted-foreground text-center py-8">
-                No mood entries yet. Start tracking how you feel!
+                {t("mood.noEntries")}
               </p>
             )}
           </CardContent>

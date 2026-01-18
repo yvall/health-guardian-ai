@@ -272,7 +272,7 @@ const Medications = () => {
             </DialogTrigger>
             <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Add Medication</DialogTitle>
+                <DialogTitle>{t("medications.addMedication")}</DialogTitle>
               </DialogHeader>
               
               {!parsedData ? (
@@ -285,7 +285,7 @@ const Medications = () => {
                     <p className="text-sm text-destructive text-center">{parseError}</p>
                   )}
                   <div className="text-center">
-                    <span className="text-sm text-muted-foreground">or</span>
+                    <span className="text-sm text-muted-foreground">{t("common.or") || "or"}</span>
                   </div>
                   <Button 
                     variant="outline" 
@@ -295,7 +295,7 @@ const Medications = () => {
                       setShowManualDialog(true);
                     }}
                   >
-                    Add Manually
+                    {t("medications.addManually")}
                   </Button>
                 </>
               ) : (
@@ -304,7 +304,7 @@ const Medications = () => {
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <h4 className="font-semibold text-foreground">
-                        Edit Medications ({editableMeds.filter(m => m.included).length})
+                        {t("medications.editMedications")} ({editableMeds.filter(m => m.included).length})
                       </h4>
                       <Button
                         variant="outline"
@@ -384,7 +384,7 @@ const Medications = () => {
                       </div>
                     ) : (
                       <p className="text-sm text-muted-foreground text-center py-4">
-                        No medications found in document
+                        {t("medications.noMedsInDocument")}
                       </p>
                     )}
                   </div>
@@ -443,11 +443,11 @@ const Medications = () => {
       <Dialog open={showManualDialog} onOpenChange={setShowManualDialog}>
         <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add Medication Manually</DialogTitle>
+            <DialogTitle>{t("medications.addManually")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Medication Name *</Label>
+              <Label>{t("medications.medicationName")} *</Label>
               <Input 
                 placeholder="e.g., Lisinopril" 
                 value={newMed.name}
@@ -455,7 +455,7 @@ const Medications = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Dosage</Label>
+              <Label>{t("medications.dosage")}</Label>
               <Input 
                 placeholder="e.g., 10mg" 
                 value={newMed.dosage}
@@ -463,7 +463,7 @@ const Medications = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Frequency</Label>
+              <Label>{t("medications.frequency")}</Label>
               <Select 
                 value={newMed.frequency} 
                 onValueChange={(value) => setNewMed({ ...newMed, frequency: value })}
@@ -485,7 +485,7 @@ const Medications = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Instructions</Label>
+              <Label>{t("medications.instructions")}</Label>
               <Input 
                 placeholder="e.g., Take with food" 
                 value={newMed.instructions}
@@ -498,7 +498,7 @@ const Medications = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Bell className="w-4 h-4 text-primary" />
-                  <Label>Enable Reminders</Label>
+                  <Label>{t("medications.enableReminders")}</Label>
                 </div>
                 <Switch
                   checked={newMed.reminder_enabled}
@@ -508,7 +508,7 @@ const Medications = () => {
 
               {newMed.reminder_enabled && (
                 <div className="space-y-3 pl-6">
-                  <Label className="text-sm text-muted-foreground">Reminder Times</Label>
+                  <Label className="text-sm text-muted-foreground">{t("medications.reminderTimes")}</Label>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
                       <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -561,11 +561,11 @@ const Medications = () => {
       }}>
         <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit Medication</DialogTitle>
+            <DialogTitle>{t("common.edit")} {t("medications.title")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Medication Name *</Label>
+              <Label>{t("medications.medicationName")} *</Label>
               <Input 
                 placeholder="e.g., Lisinopril" 
                 value={editForm.name}
@@ -573,7 +573,7 @@ const Medications = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Dosage</Label>
+              <Label>{t("medications.dosage")}</Label>
               <Input 
                 placeholder="e.g., 10mg" 
                 value={editForm.dosage}
@@ -581,7 +581,7 @@ const Medications = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Frequency</Label>
+              <Label>{t("medications.frequency")}</Label>
               <Select 
                 value={editForm.frequency} 
                 onValueChange={(value) => setEditForm({ ...editForm, frequency: value })}
@@ -603,7 +603,7 @@ const Medications = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Instructions</Label>
+              <Label>{t("medications.instructions")}</Label>
               <Input 
                 placeholder="e.g., Take with food" 
                 value={editForm.instructions}
@@ -615,7 +615,7 @@ const Medications = () => {
             <div className="flex items-center justify-between pt-2 border-t">
               <div className="flex items-center gap-2">
                 <Pill className="w-4 h-4 text-primary" />
-                <Label>Active Medication</Label>
+                <Label>{t("medications.active")}</Label>
               </div>
               <Switch
                 checked={editForm.is_active}
@@ -628,7 +628,7 @@ const Medications = () => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Bell className="w-4 h-4 text-primary" />
-                  <Label>Enable Reminders</Label>
+                  <Label>{t("medications.enableReminders")}</Label>
                 </div>
                 <Switch
                   checked={editForm.reminder_enabled}
@@ -638,7 +638,7 @@ const Medications = () => {
 
               {editForm.reminder_enabled && (
                 <div className="space-y-3 pl-6">
-                  <Label className="text-sm text-muted-foreground">Reminder Times</Label>
+                  <Label className="text-sm text-muted-foreground">{t("medications.reminderTimes")}</Label>
                   <div className="flex gap-2">
                     <div className="relative flex-1">
                       <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
