@@ -108,18 +108,18 @@ const Records = () => {
   }, [editingRecord]);
 
   const recordTypes = [
-    { value: "prescription", label: "Prescription" },
-    { value: "lab_result", label: "Lab Result" },
-    { value: "imaging", label: "Imaging" },
-    { value: "report", label: "Report" },
-    { value: "other", label: "Other" },
+    { value: "prescription", label: t("records.prescription") },
+    { value: "lab_result", label: t("records.labResult") },
+    { value: "imaging", label: t("records.imaging") },
+    { value: "report", label: t("records.report") },
+    { value: "other", label: t("records.other") },
   ];
 
   const categories = ["all", "Diagnosis", "Illness & Symptoms", "Laboratory", "Imaging", "Prescription", "General", "Other"];
 
   const handleAddRecord = async () => {
     if (!newRecord.title.trim()) {
-      toast.error("Please enter a title");
+      toast.error(t("records.enterTitle"));
       return;
     }
 
@@ -132,7 +132,7 @@ const Records = () => {
         record_date: newRecord.record_date || null,
         doctor_name: newRecord.doctor_name || null,
       });
-      toast.success("Record added successfully");
+      toast.success(t("records.recordAdded"));
       setShowManualDialog(false);
       setNewRecord({
         title: "",
@@ -143,7 +143,7 @@ const Records = () => {
         doctor_name: "",
       });
     } catch (error) {
-      toast.error("Failed to add record");
+      toast.error(t("records.addFailed"));
     }
   };
 
@@ -160,11 +160,11 @@ const Records = () => {
         record_date: editForm.record_date || null,
         doctor_name: editForm.doctor_name || null,
       });
-      toast.success("Record updated successfully");
+      toast.success(t("records.recordUpdated"));
       setShowEditDialog(false);
       setEditingRecord(null);
     } catch (error) {
-      toast.error("Failed to update record");
+      toast.error(t("records.updateFailed"));
     }
   };
 
@@ -172,9 +172,9 @@ const Records = () => {
     if (!deleteConfirmId) return;
     try {
       await softDeleteRecord.mutateAsync(deleteConfirmId);
-      toast.success("Record moved to recycle bin");
+      toast.success(t("records.movedToBin"));
     } catch (error) {
-      toast.error("Failed to delete record");
+      toast.error(t("records.deleteFailed"));
     } finally {
       setDeleteConfirmId(null);
     }
@@ -200,7 +200,7 @@ const Records = () => {
 
   const handleDownload = async (record: any) => {
     if (!record.file_url) {
-      toast.error("No file attached to this record");
+      toast.error(t("records.noFileAttached"));
       return;
     }
 
@@ -215,12 +215,12 @@ const Records = () => {
         a.click();
         window.URL.revokeObjectURL(url);
         document.body.removeChild(a);
-        toast.success("File downloaded");
+        toast.success(t("records.fileDownloaded"));
       } else {
-        toast.error("Failed to download file");
+        toast.error(t("records.downloadFailed"));
       }
     } catch (error) {
-      toast.error("Failed to download file");
+      toast.error(t("records.downloadFailed"));
     }
   };
 
@@ -267,7 +267,7 @@ const Records = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-primary" />
-              AI Document Analysis
+              {t("records.aiAnalysis")}
             </DialogTitle>
           </DialogHeader>
           
@@ -289,7 +289,7 @@ const Records = () => {
                         included: true,
                       }))
                     );
-                    toast.success("Document analyzed successfully!");
+                    toast.success(t("records.documentAnalyzed"));
                   } else if (parseError) {
                     toast.error(parseError);
                   }
@@ -309,24 +309,24 @@ const Records = () => {
                 
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
-                    <span className="text-muted-foreground">Type:</span>
+                    <span className="text-muted-foreground">{t("records.type")}:</span>
                     <span className="ml-2 capitalize">{parsedData.record_type.replace('_', ' ')}</span>
                   </div>
                   {parsedData.record_date && (
                     <div>
-                      <span className="text-muted-foreground">Date:</span>
+                      <span className="text-muted-foreground">{t("records.date")}:</span>
                       <span className="ml-2">{parsedData.record_date}</span>
                     </div>
                   )}
                   {parsedData.doctor_name && (
                     <div>
-                      <span className="text-muted-foreground">Doctor:</span>
+                      <span className="text-muted-foreground">{t("records.doctor")}:</span>
                       <span className="ml-2">{parsedData.doctor_name}</span>
                     </div>
                   )}
                   {parsedData.facility_name && (
                     <div>
-                      <span className="text-muted-foreground">Facility:</span>
+                      <span className="text-muted-foreground">{t("records.facility")}:</span>
                       <span className="ml-2">{parsedData.facility_name}</span>
                     </div>
                   )}
@@ -336,7 +336,7 @@ const Records = () => {
                 <div className="border-t pt-3">
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-sm font-medium text-foreground">
-                      Medications to Add ({editableMeds.filter(m => m.included).length}):
+                      {t("records.medicationsToAdd")} ({editableMeds.filter(m => m.included).length}):
                     </p>
                     <Button
                       variant="outline"
@@ -351,7 +351,7 @@ const Records = () => {
                       }])}
                     >
                       <Plus className="w-3 h-3" />
-                      Add
+                      {t("common.add")}
                     </Button>
                   </div>
                   {editableMeds.length > 0 ? (
@@ -371,7 +371,7 @@ const Records = () => {
                             <Input
                               value={med.name}
                               onChange={(e) => updateEditableMed(i, 'name', e.target.value)}
-                              placeholder="Medication name"
+                              placeholder={t("medications.medicationName")}
                               className="h-8 text-sm font-medium"
                               disabled={!med.included}
                             />
@@ -390,13 +390,13 @@ const Records = () => {
                               <Input
                                 value={med.dosage}
                                 onChange={(e) => updateEditableMed(i, 'dosage', e.target.value)}
-                                placeholder="Dosage"
+                                placeholder={t("medications.dosage")}
                                 className="h-7 text-xs"
                               />
                               <Input
                                 value={med.frequency}
                                 onChange={(e) => updateEditableMed(i, 'frequency', e.target.value)}
-                                placeholder="Frequency"
+                                placeholder={t("medications.frequency")}
                                 className="h-7 text-xs"
                               />
                             </div>
@@ -406,7 +406,7 @@ const Records = () => {
                     </div>
                   ) : (
                     <p className="text-xs text-muted-foreground text-center py-2">
-                      No medications found. Click "Add" to add manually.
+                      {t("records.noMedsFound")}
                     </p>
                   )}
                 </div>
@@ -414,7 +414,7 @@ const Records = () => {
                 {/* Diagnoses */}
                 {parsedData.diagnoses && parsedData.diagnoses.length > 0 && (
                   <div>
-                    <p className="text-sm font-medium text-foreground mb-1">Diagnoses:</p>
+                    <p className="text-sm font-medium text-foreground mb-1">{t("records.diagnoses")}:</p>
                     <div className="flex flex-wrap gap-1">
                       {parsedData.diagnoses.map((diagnosis, i) => (
                         <Badge key={i} variant="outline">{diagnosis}</Badge>
@@ -426,7 +426,7 @@ const Records = () => {
                 {/* Lab Results */}
                 {parsedData.lab_results && parsedData.lab_results.length > 0 && (
                   <div>
-                    <p className="text-sm font-medium text-foreground mb-1">Lab Results:</p>
+                    <p className="text-sm font-medium text-foreground mb-1">{t("records.labResults")}:</p>
                     <div className="space-y-1 text-sm">
                       {parsedData.lab_results.map((result, i) => (
                         <div key={i} className="flex justify-between">
@@ -451,7 +451,7 @@ const Records = () => {
                     setUploadedFile(null);
                   }}
                 >
-                  Scan Another
+                  {t("medications.scanAnother")}
                 </Button>
                 <Button
                   className="flex-1"
@@ -492,22 +492,22 @@ const Records = () => {
                             is_active: true,
                           });
                         }
-                        toast.success(`Added ${medsToSave.length} medication(s) to your list`);
+                        toast.success(t("records.medicationsAdded", { count: medsToSave.length }));
                       }
 
-                      toast.success("Record saved with file");
+                      toast.success(t("records.recordSaved"));
                       setShowUploadDialog(false);
                       setParsedData(null);
                       setEditableMeds([]);
                       setUploadedFile(null);
                     } catch (error) {
                       console.error('Save error:', error);
-                      toast.error("Failed to save record");
+                      toast.error(t("records.saveFailed"));
                     }
                   }}
                   disabled={addRecord.isPending || isUploading}
                 >
-                  {isUploading ? "Uploading..." : addRecord.isPending ? "Saving..." : "Save Record"}
+                  {isUploading ? t("records.uploading") : addRecord.isPending ? t("common.saving") : t("records.saveRecord")}
                 </Button>
               </div>
             </div>
@@ -519,34 +519,34 @@ const Records = () => {
       <Dialog open={showManualDialog} onOpenChange={setShowManualDialog}>
         <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add Medical Record</DialogTitle>
+            <DialogTitle>{t("records.manualEntry")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Title *</Label>
+              <Label>{t("records.title_field")} *</Label>
               <Input 
-                placeholder="e.g., Back pain consultation" 
+                placeholder={t("records.titlePlaceholder")} 
                 value={newRecord.title}
                 onChange={(e) => setNewRecord({ ...newRecord, title: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Description</Label>
+              <Label>{t("records.description")}</Label>
               <Textarea 
-                placeholder="e.g., Had a back pain during the night and visited Dr. Mayer..." 
+                placeholder={t("records.descriptionPlaceholder")} 
                 value={newRecord.description}
                 onChange={(e) => setNewRecord({ ...newRecord, description: e.target.value })}
                 rows={4}
               />
             </div>
             <div className="space-y-2">
-              <Label>Record Type</Label>
+              <Label>{t("records.recordType")}</Label>
               <Select 
                 value={newRecord.record_type} 
                 onValueChange={(value: any) => setNewRecord({ ...newRecord, record_type: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
+                  <SelectValue placeholder={t("records.selectType")} />
                 </SelectTrigger>
                 <SelectContent>
                   {recordTypes.map((type) => (
@@ -558,13 +558,13 @@ const Records = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Category</Label>
+              <Label>{t("records.category")}</Label>
               <Select 
                 value={newRecord.category} 
                 onValueChange={(value) => setNewRecord({ ...newRecord, category: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select category" />
+                  <SelectValue placeholder={t("records.selectCategory")} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.filter(c => c !== "all").map((cat) => (
@@ -576,7 +576,7 @@ const Records = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Date</Label>
+              <Label>{t("records.date")}</Label>
               <Input 
                 type="date" 
                 value={newRecord.record_date}
@@ -584,9 +584,9 @@ const Records = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Doctor Name</Label>
+              <Label>{t("records.doctorName")}</Label>
               <Input 
-                placeholder="e.g., Dr. Smith" 
+                placeholder={t("records.doctorPlaceholder")} 
                 value={newRecord.doctor_name}
                 onChange={(e) => setNewRecord({ ...newRecord, doctor_name: e.target.value })}
               />
@@ -598,14 +598,14 @@ const Records = () => {
                 onClick={() => setShowUploadDialog(true)}
               >
                 <Upload className="w-4 h-4 mr-2" />
-                Upload File
+                {t("records.uploadFile")}
               </Button>
               <Button 
                 className="flex-1" 
                 onClick={handleAddRecord}
                 disabled={addRecord.isPending}
               >
-                {addRecord.isPending ? "Adding..." : "Save Record"}
+                {addRecord.isPending ? t("common.adding") : t("records.saveRecord")}
               </Button>
             </div>
           </div>
@@ -619,34 +619,34 @@ const Records = () => {
       }}>
         <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Edit Medical Record</DialogTitle>
+            <DialogTitle>{t("records.editRecord")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Title *</Label>
+              <Label>{t("records.title_field")} *</Label>
               <Input 
-                placeholder="e.g., Back pain consultation" 
+                placeholder={t("records.titlePlaceholder")} 
                 value={editForm.title}
                 onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Description</Label>
+              <Label>{t("records.description")}</Label>
               <Textarea 
-                placeholder="e.g., Had a back pain during the night and visited Dr. Mayer..." 
+                placeholder={t("records.descriptionPlaceholder")} 
                 value={editForm.description}
                 onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
                 rows={4}
               />
             </div>
             <div className="space-y-2">
-              <Label>Record Type</Label>
+              <Label>{t("records.recordType")}</Label>
               <Select 
                 value={editForm.record_type} 
                 onValueChange={(value: any) => setEditForm({ ...editForm, record_type: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select type" />
+                  <SelectValue placeholder={t("records.selectType")} />
                 </SelectTrigger>
                 <SelectContent>
                   {recordTypes.map((type) => (
@@ -658,13 +658,13 @@ const Records = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Category</Label>
+              <Label>{t("records.category")}</Label>
               <Select 
                 value={editForm.category} 
                 onValueChange={(value) => setEditForm({ ...editForm, category: value })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select category" />
+                  <SelectValue placeholder={t("records.selectCategory")} />
                 </SelectTrigger>
                 <SelectContent>
                   {categories.filter(c => c !== "all").map((cat) => (
@@ -676,7 +676,7 @@ const Records = () => {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Date</Label>
+              <Label>{t("records.date")}</Label>
               <Input 
                 type="date" 
                 value={editForm.record_date}
@@ -684,9 +684,9 @@ const Records = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label>Doctor Name</Label>
+              <Label>{t("records.doctorName")}</Label>
               <Input 
-                placeholder="e.g., Dr. Smith" 
+                placeholder={t("records.doctorPlaceholder")} 
                 value={editForm.doctor_name}
                 onChange={(e) => setEditForm({ ...editForm, doctor_name: e.target.value })}
               />
@@ -696,7 +696,7 @@ const Records = () => {
               onClick={handleEditRecord}
               disabled={updateRecord.isPending}
             >
-              {updateRecord.isPending ? "Saving..." : "Save Changes"}
+              {updateRecord.isPending ? t("common.saving") : t("settings.saveChanges")}
             </Button>
           </div>
         </DialogContent>
@@ -708,7 +708,7 @@ const Records = () => {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
-              placeholder="Search records..."
+              placeholder={t("records.searchRecords")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 bg-muted/50 border-0"
@@ -722,7 +722,7 @@ const Records = () => {
             <SelectContent>
               {categories.map((cat) => (
                 <SelectItem key={cat} value={cat}>
-                  {cat === "all" ? "All Types" : cat}
+                  {cat === "all" ? t("records.allTypes") : cat}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -738,7 +738,7 @@ const Records = () => {
               className="cursor-pointer whitespace-nowrap"
               onClick={() => setCategoryFilter(cat)}
             >
-              {cat === "all" ? "All" : cat}
+              {cat === "all" ? t("common.all") : cat}
             </Badge>
           ))}
         </div>
@@ -753,9 +753,9 @@ const Records = () => {
               <Sparkles className="w-5 h-5 text-primary" />
             </div>
             <div className="flex-1">
-              <h3 className="font-medium text-foreground">AI Document Analysis</h3>
+              <h3 className="font-medium text-foreground">{t("records.aiAnalysis")}</h3>
               <p className="text-sm text-muted-foreground">
-                Upload documents and let AI extract medications, diagnoses & more
+                {t("records.aiAnalysisDesc")}
               </p>
             </div>
           </div>
@@ -836,14 +836,14 @@ const Records = () => {
           ) : (
             <div className="text-center py-12">
               <FolderOpen className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
-              <p className="text-muted-foreground">No records found</p>
+              <p className="text-muted-foreground">{t("records.noRecords")}</p>
               <Button
                 variant="outline"
                 size="sm"
                 className="mt-4"
                 onClick={() => setShowManualDialog(true)}
               >
-                Add your first record
+                {t("records.addFirstRecord")}
               </Button>
             </div>
           )}
@@ -857,7 +857,7 @@ const Records = () => {
             onClick={() => navigate('/medical/records/bin')}
           >
             <Trash2 className="w-4 h-4 mr-2" />
-            View Recycle Bin
+            {t("records.viewRecycleBin")}
           </Button>
         </div>
       </div>
@@ -892,14 +892,14 @@ const Records = () => {
                     className="gap-2"
                   >
                     <Download className="w-4 h-4" />
-                    Download
+                    {t("common.download")}
                   </Button>
                 </div>
               </div>
             ) : (
               <div className="text-center py-8 text-muted-foreground">
                 <FileImage className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                <p>No file attached to this record</p>
+                <p>{t("records.noFileAttached")}</p>
               </div>
             )}
           </div>
@@ -910,19 +910,18 @@ const Records = () => {
       <AlertDialog open={!!deleteConfirmId} onOpenChange={(open) => !open && setDeleteConfirmId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Move to Recycle Bin?</AlertDialogTitle>
+            <AlertDialogTitle>{t("records.moveToBinTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              This record will be moved to the recycle bin and kept for 90 days before permanent deletion.
-              You can restore it anytime from the recycle bin.
+              {t("records.moveToBinDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleDeleteRecord}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Move to Recycle Bin
+              {t("records.moveToBin")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
