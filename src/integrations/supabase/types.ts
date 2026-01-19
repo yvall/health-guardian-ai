@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      active_challenge_instances: {
+        Row: {
+          end_date: string
+          id: string
+          is_active: boolean | null
+          start_date: string
+          template_id: string | null
+        }
+        Insert: {
+          end_date: string
+          id?: string
+          is_active?: boolean | null
+          start_date: string
+          template_id?: string | null
+        }
+        Update: {
+          end_date?: string
+          id?: string
+          is_active?: boolean | null
+          start_date?: string
+          template_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "active_challenge_instances_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "challenge_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       allergies: {
         Row: {
           allergen: string
@@ -120,6 +152,134 @@ export type Database = {
           },
         ]
       }
+      backup_schedules: {
+        Row: {
+          backup_type: string
+          created_at: string | null
+          day_of_month: number | null
+          day_of_week: number | null
+          frequency: string
+          id: string
+          include_attachments: boolean | null
+          is_active: boolean | null
+          last_backup_at: string | null
+          next_backup_at: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          backup_type: string
+          created_at?: string | null
+          day_of_month?: number | null
+          day_of_week?: number | null
+          frequency: string
+          id?: string
+          include_attachments?: boolean | null
+          is_active?: boolean | null
+          last_backup_at?: string | null
+          next_backup_at?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          backup_type?: string
+          created_at?: string | null
+          day_of_month?: number | null
+          day_of_week?: number | null
+          frequency?: string
+          id?: string
+          include_attachments?: boolean | null
+          is_active?: boolean | null
+          last_backup_at?: string | null
+          next_backup_at?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      challenge_participants: {
+        Row: {
+          challenge_id: string
+          completed_at: string | null
+          current_progress: number | null
+          display_name: string | null
+          id: string
+          joined_at: string | null
+          rank: number | null
+          user_id: string
+        }
+        Insert: {
+          challenge_id: string
+          completed_at?: string | null
+          current_progress?: number | null
+          display_name?: string | null
+          id?: string
+          joined_at?: string | null
+          rank?: number | null
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          completed_at?: string | null
+          current_progress?: number | null
+          display_name?: string | null
+          id?: string
+          joined_at?: string | null
+          rank?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenge_participants_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "community_challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenge_templates: {
+        Row: {
+          badge_reward: string | null
+          category: string
+          created_at: string | null
+          description: string | null
+          difficulty: string | null
+          duration_type: string
+          id: string
+          is_featured: boolean | null
+          target_count: number
+          target_unit: string
+          title: string
+        }
+        Insert: {
+          badge_reward?: string | null
+          category: string
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          duration_type: string
+          id?: string
+          is_featured?: boolean | null
+          target_count: number
+          target_unit: string
+          title: string
+        }
+        Update: {
+          badge_reward?: string | null
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          duration_type?: string
+          id?: string
+          is_featured?: boolean | null
+          target_count?: number
+          target_unit?: string
+          title?: string
+        }
+        Relationships: []
+      }
       chat_history: {
         Row: {
           content: string
@@ -147,6 +307,57 @@ export type Database = {
           role?: string
           session_id?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      community_challenges: {
+        Row: {
+          badge_reward: string | null
+          category: string
+          created_at: string | null
+          created_by: string | null
+          description: string | null
+          end_date: string
+          id: string
+          is_active: boolean | null
+          is_official: boolean | null
+          max_participants: number | null
+          start_date: string
+          target_count: number
+          target_unit: string
+          title: string
+        }
+        Insert: {
+          badge_reward?: string | null
+          category: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          end_date: string
+          id?: string
+          is_active?: boolean | null
+          is_official?: boolean | null
+          max_participants?: number | null
+          start_date: string
+          target_count: number
+          target_unit: string
+          title: string
+        }
+        Update: {
+          badge_reward?: string | null
+          category?: string
+          created_at?: string | null
+          created_by?: string | null
+          description?: string | null
+          end_date?: string
+          id?: string
+          is_active?: boolean | null
+          is_official?: boolean | null
+          max_participants?: number | null
+          start_date?: string
+          target_count?: number
+          target_unit?: string
+          title?: string
         }
         Relationships: []
       }
@@ -828,6 +1039,63 @@ export type Database = {
         }
         Relationships: []
       }
+      shared_achievements: {
+        Row: {
+          achievement_data: Json | null
+          achievement_type: string
+          created_at: string | null
+          id: string
+          user_id: string
+          visibility: string | null
+        }
+        Insert: {
+          achievement_data?: Json | null
+          achievement_type: string
+          created_at?: string | null
+          id?: string
+          user_id: string
+          visibility?: string | null
+        }
+        Update: {
+          achievement_data?: Json | null
+          achievement_type?: string
+          created_at?: string | null
+          id?: string
+          user_id?: string
+          visibility?: string | null
+        }
+        Relationships: []
+      }
+      social_settings: {
+        Row: {
+          created_at: string | null
+          display_name: string | null
+          id: string
+          share_achievements: boolean | null
+          show_on_leaderboard: boolean | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          display_name?: string | null
+          id?: string
+          share_achievements?: boolean | null
+          show_on_leaderboard?: boolean | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          display_name?: string | null
+          id?: string
+          share_achievements?: boolean | null
+          show_on_leaderboard?: boolean | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       suggestion_followups: {
         Row: {
           completed: boolean
@@ -865,6 +1133,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_connections: {
+        Row: {
+          created_at: string | null
+          friend_id: string
+          id: string
+          status: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          friend_id: string
+          id?: string
+          status?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          friend_id?: string
+          id?: string
+          status?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       user_hd_profiles: {
         Row: {
@@ -942,6 +1234,7 @@ export type Database = {
           medication_reminders: boolean | null
           mood_predictions_enabled: boolean | null
           notifications_enabled: boolean | null
+          records_view_mode: string | null
           updated_at: string
           user_id: string
           weekly_email_digest: boolean | null
@@ -961,6 +1254,7 @@ export type Database = {
           medication_reminders?: boolean | null
           mood_predictions_enabled?: boolean | null
           notifications_enabled?: boolean | null
+          records_view_mode?: string | null
           updated_at?: string
           user_id: string
           weekly_email_digest?: boolean | null
@@ -980,6 +1274,7 @@ export type Database = {
           medication_reminders?: boolean | null
           mood_predictions_enabled?: boolean | null
           notifications_enabled?: boolean | null
+          records_view_mode?: string | null
           updated_at?: string
           user_id?: string
           weekly_email_digest?: boolean | null
@@ -988,6 +1283,47 @@ export type Database = {
           wellness_points?: number | null
         }
         Relationships: []
+      }
+      user_wellness_plans: {
+        Row: {
+          completed_at: string | null
+          completed_days: number[] | null
+          current_day: number | null
+          id: string
+          is_active: boolean | null
+          plan_id: string
+          started_at: string | null
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          completed_days?: number[] | null
+          current_day?: number | null
+          id?: string
+          is_active?: boolean | null
+          plan_id: string
+          started_at?: string | null
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          completed_days?: number[] | null
+          current_day?: number | null
+          id?: string
+          is_active?: boolean | null
+          plan_id?: string
+          started_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_wellness_plans_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_plans"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       vaccinations: {
         Row: {
@@ -1151,6 +1487,115 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      wellness_plan_days: {
+        Row: {
+          created_at: string | null
+          day_number: number
+          description: string | null
+          id: string
+          plan_id: string
+          tasks: Json
+          title: string
+        }
+        Insert: {
+          created_at?: string | null
+          day_number: number
+          description?: string | null
+          id?: string
+          plan_id: string
+          tasks: Json
+          title: string
+        }
+        Update: {
+          created_at?: string | null
+          day_number?: number
+          description?: string | null
+          id?: string
+          plan_id?: string
+          tasks?: Json
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_plan_days_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_plan_progress: {
+        Row: {
+          completed_at: string | null
+          day_number: number
+          id: string
+          notes: string | null
+          task_index: number
+          user_plan_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          day_number: number
+          id?: string
+          notes?: string | null
+          task_index: number
+          user_plan_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          day_number?: number
+          id?: string
+          notes?: string | null
+          task_index?: number
+          user_plan_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_plan_progress_user_plan_id_fkey"
+            columns: ["user_plan_id"]
+            isOneToOne: false
+            referencedRelation: "user_wellness_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_plans: {
+        Row: {
+          category: string
+          created_at: string | null
+          description: string | null
+          difficulty: string | null
+          duration_days: number
+          id: string
+          image_url: string | null
+          is_official: boolean | null
+          title: string
+        }
+        Insert: {
+          category: string
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          duration_days: number
+          id?: string
+          image_url?: string | null
+          is_official?: boolean | null
+          title: string
+        }
+        Update: {
+          category?: string
+          created_at?: string | null
+          description?: string | null
+          difficulty?: string | null
+          duration_days?: number
+          id?: string
+          image_url?: string | null
+          is_official?: boolean | null
+          title?: string
+        }
+        Relationships: []
       }
       wellness_suggestions: {
         Row: {
