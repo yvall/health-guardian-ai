@@ -1,9 +1,11 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Play, Pause, RotateCcw, Wind } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLogMindfulnessSession } from "@/hooks/useMindfulnessSessions";
+import { toast } from "sonner";
 
 type BreathingPattern = "box" | "478" | "relaxing";
 
@@ -54,8 +56,14 @@ export function BreathingExercise() {
   const [timeLeft, setTimeLeft] = useState(0);
   const [currentCycle, setCurrentCycle] = useState(1);
   const [isComplete, setIsComplete] = useState(false);
+  const startTimeRef = useRef<number | null>(null);
 
+  const logSession = useLogMindfulnessSession();
   const config = BREATHING_PATTERNS[pattern];
+
+  // Calculate total duration of one cycle
+  const cycleDuration = config.phases.reduce((sum, p) => sum + p.duration, 0);
+  const totalDuration = cycleDuration * config.cycles;
 
   const reset = useCallback(() => {
     setIsRunning(false);
@@ -63,6 +71,7 @@ export function BreathingExercise() {
     setTimeLeft(config.phases[0].duration);
     setCurrentCycle(1);
     setIsComplete(false);
+    startTimeRef.current = null;
   }, [config]);
 
   useEffect(() => {
@@ -82,6 +91,22 @@ export function BreathingExercise() {
             if (currentCycle >= config.cycles) {
               setIsComplete(true);
               setIsRunning(false);
+              
+              // Log the completed session
+              const actualDuration = startTimeRef.current 
+                ? Math.floor((Date.now() - startTimeRef.current) / 1000)
+                : totalDuration;
+              
+              logSession.mutate({
+                sessionType: 'breathing',
+                durationSeconds: actualDuration,
+                notes: `${config.name} - ${config.cycles} cycles`,
+              }, {
+                onSuccess: () => {
+                  toast.success("Breathing session logged!");
+                }
+              });
+              
               return 0;
             }
             setCurrentCycle((c) => c + 1);
@@ -96,11 +121,12 @@ export function BreathingExercise() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isRunning, currentPhase, currentCycle, config, isComplete]);
+  }, [isRunning, currentPhase, currentCycle, config, isComplete, logSession, totalDuration]);
 
   const start = () => {
     if (isComplete) reset();
     setTimeLeft(config.phases[currentPhase].duration);
+    startTimeRef.current = Date.now();
     setIsRunning(true);
   };
 
@@ -110,7 +136,6 @@ export function BreathingExercise() {
   const isHold = currentPhaseName === "Hold";
 
   // Calculate scale for animation
-  const maxDuration = Math.max(...config.phases.map((p) => p.duration));
   const phaseDuration = config.phases[currentPhase]?.duration || 4;
   const progress = isRunning ? (phaseDuration - timeLeft) / phaseDuration : 0;
   
@@ -138,7 +163,7 @@ export function BreathingExercise() {
             <Badge
               key={p}
               variant={pattern === p ? "default" : "outline"}
-              className="cursor-pointer"
+              className={cn("cursor-pointer", isRunning && "opacity-50 cursor-not-allowed")}
               onClick={() => !isRunning && setPattern(p)}
             >
               {BREATHING_PATTERNS[p].name}
@@ -203,6 +228,7 @@ export function BreathingExercise() {
           <Button
             variant={isRunning ? "outline" : "default"}
             onClick={() => (isRunning ? setIsRunning(false) : start())}
+            disabled={logSession.isPending}
           >
             {isRunning ? (
               <>

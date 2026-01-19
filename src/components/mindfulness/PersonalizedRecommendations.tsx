@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Sparkles, Wind, Timer, Anchor, User, ArrowRight, TrendingDown, TrendingUp, Minus } from "lucide-react";
+import { Sparkles, Wind, Timer, Anchor, User, ArrowRight, TrendingDown, TrendingUp, Minus, Moon, Zap, Heart, Eye } from "lucide-react";
 import { useTodayMood, useMoodEntries } from "@/hooks/useMoodEntries";
+import { useHdProfile } from "@/hooks/useHdProfile";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface Recommendation {
@@ -22,9 +22,49 @@ const MOOD_VALUES: Record<string, number> = {
   terrible: 1,
 };
 
+// HD-based exercise mappings (hidden from user, applied naturally)
+const HD_TYPE_EXERCISE_PREFERENCES: Record<string, { primary: string[]; avoid: string[]; description: string }> = {
+  Generator: {
+    primary: ["meditation", "breathing"],
+    avoid: [],
+    description: "sustained focus exercises",
+  },
+  "Manifesting Generator": {
+    primary: ["breathing", "grounding"],
+    avoid: [],
+    description: "quick varied exercises",
+  },
+  Projector: {
+    primary: ["bodyscan", "meditation"],
+    avoid: [],
+    description: "rest and awareness exercises",
+  },
+  Manifestor: {
+    primary: ["grounding", "breathing"],
+    avoid: [],
+    description: "centering exercises",
+  },
+  Reflector: {
+    primary: ["meditation", "bodyscan"],
+    avoid: [],
+    description: "reflective practices",
+  },
+};
+
+const HD_AUTHORITY_PREFERENCES: Record<string, { style: string; timing: string }> = {
+  Emotional: { style: "gentle, extended", timing: "longer sessions recommended" },
+  Sacral: { style: "responsive, energetic", timing: "when energy feels right" },
+  Splenic: { style: "intuitive, immediate", timing: "short focused sessions" },
+  Ego: { style: "willpower-based", timing: "committed regular practice" },
+  "Self-Projected": { style: "verbal processing", timing: "guided practices" },
+  Mental: { style: "analytical", timing: "structured sessions" },
+  Lunar: { style: "cyclical", timing: "varying with natural rhythms" },
+};
+
 export function PersonalizedRecommendations() {
   const { data: todayMood, isLoading: loadingToday } = useTodayMood();
   const { data: moodEntries = [], isLoading: loadingEntries } = useMoodEntries();
+  const { data: hdProfile, isLoading: loadingHd } = useHdProfile();
 
   const analysis = useMemo(() => {
     if (!moodEntries.length) return null;
@@ -57,41 +97,116 @@ export function PersonalizedRecommendations() {
     };
   }, [moodEntries, todayMood]);
 
+  // Get HD-aligned exercise preferences (silently applied)
+  const hdPreferences = useMemo(() => {
+    if (!hdProfile?.hd_type) return null;
+    
+    const typePrefs = HD_TYPE_EXERCISE_PREFERENCES[hdProfile.hd_type];
+    const authorityPrefs = hdProfile.authority ? HD_AUTHORITY_PREFERENCES[hdProfile.authority] : null;
+    
+    return {
+      primaryExercises: typePrefs?.primary || [],
+      exerciseStyle: authorityPrefs?.style || "balanced",
+      timing: authorityPrefs?.timing || "regular practice",
+    };
+  }, [hdProfile]);
+
   const recommendations = useMemo<Recommendation[]>(() => {
-    if (!analysis) return getDefaultRecommendations();
+    if (!analysis) return getDefaultRecommendations(hdPreferences);
 
     const recs: Recommendation[] = [];
     const moodLevel = analysis.currentMood
       ? MOOD_VALUES[analysis.currentMood] || 3
       : analysis.avgMood;
 
-    // Low mood recommendations
+    // HD-aware priority ordering
+    const isProjectorOrReflector = hdProfile?.hd_type === "Projector" || hdProfile?.hd_type === "Reflector";
+    const isGenerator = hdProfile?.hd_type === "Generator" || hdProfile?.hd_type === "Manifesting Generator";
+    const isManifestor = hdProfile?.hd_type === "Manifestor";
+    const hasEmotionalAuthority = hdProfile?.authority === "Emotional";
+
+    // Low mood recommendations - prioritize based on HD
     if (moodLevel <= 2) {
-      recs.push({
-        title: "5-4-3-2-1 Grounding",
-        description: "This technique can help when you're feeling overwhelmed or anxious.",
-        icon: <Anchor className="w-5 h-5 text-teal-500" />,
-        priority: "high",
-        scrollTo: "grounding",
-      });
-      recs.push({
-        title: "Calming Breath",
-        description: "4-7-8 breathing activates your relaxation response.",
-        icon: <Wind className="w-5 h-5 text-green-500" />,
-        priority: "high",
-        scrollTo: "breathing",
-      });
+      if (isProjectorOrReflector) {
+        // Projectors/Reflectors: prioritize rest and gentle awareness
+        recs.push({
+          title: "Gentle Body Scan",
+          description: "A calming practice to restore your energy through gentle awareness.",
+          icon: <Eye className="w-5 h-5 text-blue-500" />,
+          priority: "high",
+          scrollTo: "bodyscan",
+        });
+        recs.push({
+          title: "Deep Relaxation",
+          description: "Let yourself fully rest - longer meditation to recharge.",
+          icon: <Moon className="w-5 h-5 text-indigo-500" />,
+          priority: "high",
+          scrollTo: "meditation",
+        });
+      } else if (isGenerator) {
+        // Generators: grounding and responsive exercises
+        recs.push({
+          title: "5-4-3-2-1 Grounding",
+          description: "Reconnect with your body and natural energy.",
+          icon: <Anchor className="w-5 h-5 text-teal-500" />,
+          priority: "high",
+          scrollTo: "grounding",
+        });
+        recs.push({
+          title: "Energizing Breath",
+          description: "Breathwork to help restore your natural vitality.",
+          icon: <Zap className="w-5 h-5 text-amber-500" />,
+          priority: "high",
+          scrollTo: "breathing",
+        });
+      } else {
+        // Default/Manifestor: centering exercises
+        recs.push({
+          title: "Centering Grounding",
+          description: "Find your center and calm your mind.",
+          icon: <Anchor className="w-5 h-5 text-teal-500" />,
+          priority: "high",
+          scrollTo: "grounding",
+        });
+        recs.push({
+          title: "Calming Breath",
+          description: "4-7-8 breathing activates your relaxation response.",
+          icon: <Wind className="w-5 h-5 text-green-500" />,
+          priority: "high",
+          scrollTo: "breathing",
+        });
+      }
     }
 
     // Medium mood recommendations
     if (moodLevel > 2 && moodLevel < 4) {
-      recs.push({
-        title: "Box Breathing",
-        description: "Balance your nervous system with this simple technique.",
-        icon: <Wind className="w-5 h-5 text-green-500" />,
-        priority: "medium",
-        scrollTo: "breathing",
-      });
+      if (hasEmotionalAuthority) {
+        // Emotional authority: longer, gentler practices
+        recs.push({
+          title: "Extended Meditation",
+          description: "Give yourself time to process and find clarity.",
+          icon: <Timer className="w-5 h-5 text-purple-500" />,
+          priority: "medium",
+          scrollTo: "meditation",
+        });
+      } else if (isProjectorOrReflector) {
+        recs.push({
+          title: "Awareness Meditation",
+          description: "Gentle observation practice to restore balance.",
+          icon: <Timer className="w-5 h-5 text-purple-500" />,
+          priority: "medium",
+          scrollTo: "meditation",
+        });
+      } else {
+        recs.push({
+          title: "Box Breathing",
+          description: "Balance your nervous system with this simple technique.",
+          icon: <Wind className="w-5 h-5 text-green-500" />,
+          priority: "medium",
+          scrollTo: "breathing",
+        });
+      }
+      
       recs.push({
         title: "Short Meditation",
         description: "A 5-minute session can help reset your mind.",
@@ -103,13 +218,32 @@ export function PersonalizedRecommendations() {
 
     // Good mood recommendations
     if (moodLevel >= 4) {
-      recs.push({
-        title: "Body Scan",
-        description: "Deepen your awareness while you're feeling good.",
-        icon: <User className="w-5 h-5 text-blue-500" />,
-        priority: "low",
-        scrollTo: "bodyscan",
-      });
+      if (isProjectorOrReflector) {
+        recs.push({
+          title: "Deep Body Scan",
+          description: "Enhance your natural sensitivity and awareness.",
+          icon: <User className="w-5 h-5 text-blue-500" />,
+          priority: "low",
+          scrollTo: "bodyscan",
+        });
+      } else if (isGenerator) {
+        recs.push({
+          title: "Gratitude Meditation",
+          description: "Channel your positive energy into deeper awareness.",
+          icon: <Heart className="w-5 h-5 text-rose-500" />,
+          priority: "low",
+          scrollTo: "meditation",
+        });
+      } else {
+        recs.push({
+          title: "Body Scan",
+          description: "Deepen your awareness while you're feeling good.",
+          icon: <User className="w-5 h-5 text-blue-500" />,
+          priority: "low",
+          scrollTo: "bodyscan",
+        });
+      }
+      
       recs.push({
         title: "Longer Meditation",
         description: "Try a 15-20 minute session to enhance your positive state.",
@@ -121,23 +255,32 @@ export function PersonalizedRecommendations() {
 
     // Trend-based recommendations
     if (analysis.trend < -0.5) {
-      recs.unshift({
-        title: "Stress Relief Session",
-        description: "Your mood has been declining. Let's work on that together.",
-        icon: <Sparkles className="w-5 h-5 text-amber-500" />,
-        priority: "high",
-        scrollTo: "grounding",
-      });
+      const trendRec: Recommendation = isProjectorOrReflector
+        ? {
+            title: "Restorative Practice",
+            description: "Your energy may need extra care. Take time to rest.",
+            icon: <Moon className="w-5 h-5 text-indigo-500" />,
+            priority: "high",
+            scrollTo: "bodyscan",
+          }
+        : {
+            title: "Stress Relief Session",
+            description: "Your mood has been declining. Let's work on that together.",
+            icon: <Sparkles className="w-5 h-5 text-amber-500" />,
+            priority: "high",
+            scrollTo: "grounding",
+          };
+      recs.unshift(trendRec);
     }
 
     return recs.slice(0, 3);
-  }, [analysis]);
+  }, [analysis, hdProfile, hdPreferences]);
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const isLoading = loadingToday || loadingEntries;
+  const isLoading = loadingToday || loadingEntries || loadingHd;
 
   if (isLoading) {
     return (
@@ -221,7 +364,61 @@ export function PersonalizedRecommendations() {
   );
 }
 
-function getDefaultRecommendations(): Recommendation[] {
+function getDefaultRecommendations(hdPreferences: { primaryExercises: string[]; exerciseStyle: string; timing: string } | null): Recommendation[] {
+  // Apply HD preferences to defaults if available
+  if (hdPreferences?.primaryExercises.includes("bodyscan")) {
+    return [
+      {
+        title: "Body Scan Awareness",
+        description: "Connect with your body through gentle observation.",
+        icon: <Eye className="w-5 h-5 text-blue-500" />,
+        priority: "medium",
+        scrollTo: "bodyscan",
+      },
+      {
+        title: "Gentle Meditation",
+        description: "A peaceful meditation to start your practice.",
+        icon: <Timer className="w-5 h-5 text-purple-500" />,
+        priority: "medium",
+        scrollTo: "meditation",
+      },
+      {
+        title: "Calming Breath",
+        description: "Simple breathing to find your center.",
+        icon: <Wind className="w-5 h-5 text-green-500" />,
+        priority: "low",
+        scrollTo: "breathing",
+      },
+    ];
+  }
+
+  if (hdPreferences?.primaryExercises.includes("grounding")) {
+    return [
+      {
+        title: "Quick Grounding",
+        description: "The 5-4-3-2-1 technique helps bring you into the present moment.",
+        icon: <Anchor className="w-5 h-5 text-teal-500" />,
+        priority: "medium",
+        scrollTo: "grounding",
+      },
+      {
+        title: "Energizing Breath",
+        description: "Breathwork to activate your natural energy.",
+        icon: <Zap className="w-5 h-5 text-amber-500" />,
+        priority: "medium",
+        scrollTo: "breathing",
+      },
+      {
+        title: "5-Minute Meditation",
+        description: "A short meditation can make a big difference.",
+        icon: <Timer className="w-5 h-5 text-purple-500" />,
+        priority: "low",
+        scrollTo: "meditation",
+      },
+    ];
+  }
+
+  // Standard defaults
   return [
     {
       title: "Start with Breathing",
