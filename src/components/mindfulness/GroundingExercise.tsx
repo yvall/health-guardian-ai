@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Anchor, Eye, Ear, Hand, Sparkles, ChevronRight, Check, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLogMindfulnessSession } from "@/hooks/useMindfulnessSessions";
+import { toast } from "sonner";
 
 interface GroundingStep {
   count: number;
@@ -27,6 +29,9 @@ export function GroundingExercise() {
   const [inputs, setInputs] = useState<string[][]>(GROUNDING_STEPS.map((s) => Array(s.count).fill("")));
   const [isStarted, setIsStarted] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+  const startTimeRef = useRef<number | null>(null);
+
+  const logSession = useLogMindfulnessSession();
 
   const step = GROUNDING_STEPS[currentStep];
   const currentInputs = inputs[currentStep] || [];
@@ -45,6 +50,21 @@ export function GroundingExercise() {
       setCurrentStep(currentStep + 1);
     } else {
       setIsComplete(true);
+      
+      // Log the completed session
+      const actualDuration = startTimeRef.current 
+        ? Math.floor((Date.now() - startTimeRef.current) / 1000)
+        : 120; // Default estimate of 2 minutes
+      
+      logSession.mutate({
+        sessionType: 'grounding',
+        durationSeconds: actualDuration,
+        notes: '5-4-3-2-1 Grounding Exercise',
+      }, {
+        onSuccess: () => {
+          toast.success("Grounding session logged!");
+        }
+      });
     }
   };
 
@@ -53,6 +73,12 @@ export function GroundingExercise() {
     setInputs(GROUNDING_STEPS.map((s) => Array(s.count).fill("")));
     setIsStarted(false);
     setIsComplete(false);
+    startTimeRef.current = null;
+  };
+
+  const handleStart = () => {
+    startTimeRef.current = Date.now();
+    setIsStarted(true);
   };
 
   return (
@@ -77,7 +103,7 @@ export function GroundingExercise() {
                 </Badge>
               ))}
             </div>
-            <Button className="w-full" onClick={() => setIsStarted(true)}>
+            <Button className="w-full" onClick={handleStart}>
               Start Exercise
             </Button>
           </>
@@ -92,7 +118,7 @@ export function GroundingExercise() {
                 You've completed the grounding exercise. How do you feel now?
               </p>
             </div>
-            <Button variant="outline" onClick={reset}>
+            <Button variant="outline" onClick={reset} disabled={logSession.isPending}>
               <RotateCcw className="w-4 h-4 mr-2" /> Do Again
             </Button>
           </div>
@@ -150,7 +176,7 @@ export function GroundingExercise() {
                   Back
                 </Button>
               )}
-              <Button className="flex-1" onClick={nextStep} disabled={!canProceed}>
+              <Button className="flex-1" onClick={nextStep} disabled={!canProceed || logSession.isPending}>
                 {currentStep === GROUNDING_STEPS.length - 1 ? "Complete" : "Next"}
                 <ChevronRight className="w-4 h-4 ml-1" />
               </Button>

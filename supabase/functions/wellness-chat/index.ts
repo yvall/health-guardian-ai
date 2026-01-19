@@ -50,6 +50,7 @@ serve(async (req) => {
       moodEntriesRes,
       journalsRes,
       activeSuggestionsRes,
+      activeGoalsRes,
       conversationHistoryRes
     ] = await Promise.all([
       supabase.from('user_hd_profiles').select('*').eq('user_id', user.id).maybeSingle(),
@@ -63,6 +64,9 @@ serve(async (req) => {
       supabase.from('wellness_suggestions').select('*').eq('user_id', user.id)
         .in('status', ['pending', 'accepted'])
         .order('created_at', { ascending: false }).limit(5),
+      supabase.from('wellness_goals').select('*').eq('user_id', user.id)
+        .eq('is_completed', false)
+        .order('created_at', { ascending: false }).limit(5),
       conversationId 
         ? supabase.from('wellness_messages').select('*')
             .eq('conversation_id', conversationId)
@@ -74,6 +78,7 @@ serve(async (req) => {
     const recentMoods = moodEntriesRes.data || [];
     const recentJournals = journalsRes.data || [];
     const activeSuggestions = activeSuggestionsRes.data || [];
+    const activeGoals = activeGoalsRes.data || [];
     const conversationHistory = conversationHistoryRes.data || [];
 
     // Build HD personalization context (silent)
@@ -98,6 +103,17 @@ serve(async (req) => {
         'None': 'open to multiple inputs, flexible decision-making approach'
       };
 
+      // HD-aligned goal category preferences (applied silently)
+      const goalCategoryPreferences: Record<string, string[]> = {
+        'Generator': ['activity', 'mindfulness'],
+        'Manifesting Generator': ['activity', 'reflection', 'social'],
+        'Projector': ['rest', 'reflection', 'mindfulness'],
+        'Manifestor': ['reflection', 'social', 'activity'],
+        'Reflector': ['rest', 'mindfulness', 'reflection']
+      };
+
+      const preferredCategories = goalCategoryPreferences[hdProfile.hd_type] || ['mindfulness', 'activity', 'rest'];
+
       personalizationContext = `
 PERSONALIZATION CONTEXT (apply subtly, NEVER mention these concepts or terminology to user):
 - Energy pattern: ${typeDescriptions[hdProfile.hd_type] || hdProfile.hd_type}
@@ -105,12 +121,16 @@ PERSONALIZATION CONTEXT (apply subtly, NEVER mention these concepts or terminolo
 - Growth approach: ${hdProfile.profile || 'adaptive'} pattern
 - Definition: ${hdProfile.definition || 'flexible'} processing style
 - Strategy: ${hdProfile.strategy || 'responsive'} approach
+- Best goal categories for this person: ${preferredCategories.join(', ')}
 
 Apply this understanding naturally to:
 - Tailor suggestions to their energy and decision-making style
 - Frame advice in ways that resonate with their natural approach
 - Recommend activities aligned with their sustainable energy patterns
 - Pace recommendations appropriately for their processing style
+- When suggesting goals, prefer categories that align with their natural energy (${preferredCategories.join(', ')})
+- For rest-oriented types, suggest gentle goals with lower targets
+- For activity-oriented types, suggest engaging goals with moderate targets
 
 CRITICAL: Use everyday wellness language only. Never use esoteric, astrological, or specialized terminology.
 `;
@@ -143,12 +163,22 @@ CRITICAL: Use everyday wellness language only. Never use esoteric, astrological,
       suggestionsContext = `\nACTIVE SUGGESTIONS:\n${suggestionsSummary}\n`;
     }
 
+    // Build active goals context
+    let goalsContext = '';
+    if (activeGoals.length > 0) {
+      const goalsSummary = activeGoals.map(g => 
+        `- ${g.title}: ${g.current_count}/${g.target_count} (${g.category}, ${g.period})`
+      ).join('\n');
+      goalsContext = `\nACTIVE GOALS:\n${goalsSummary}\n`;
+    }
+
     const systemPrompt = `You are a warm, supportive AI Wellness Assistant. Your role is to help users with their mental wellness through empathetic conversation and personalized suggestions.
 
 ${personalizationContext}
 ${moodContext}
 ${journalContext}
 ${suggestionsContext}
+${goalsContext}
 
 CORE BEHAVIORS:
 1. Be empathetic, warm, and non-judgmental
