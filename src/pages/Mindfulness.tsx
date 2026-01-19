@@ -7,6 +7,8 @@ import { GroundingExercise } from "@/components/mindfulness/GroundingExercise";
 import { BodyScanGuide } from "@/components/mindfulness/BodyScanGuide";
 import { PersonalizedRecommendations } from "@/components/mindfulness/PersonalizedRecommendations";
 import { QuickCalmingExercises } from "@/components/mindfulness/QuickCalmingExercises";
+import { MindfulnessStreakWidget } from "@/components/mindfulness/MindfulnessStreakWidget";
+import { MindfulnessSessionHistory } from "@/components/mindfulness/MindfulnessSessionHistory";
 
 const Mindfulness = () => {
   const { t } = useTranslation();
@@ -20,6 +22,9 @@ const Mindfulness = () => {
       />
 
       <div className="px-4 py-6 space-y-4">
+        {/* Streak & Progress Tracking */}
+        <MindfulnessStreakWidget />
+
         {/* Personalized Recommendations */}
         <PersonalizedRecommendations />
 
@@ -28,10 +33,13 @@ const Mindfulness = () => {
           <BreathingExercise />
         </div>
 
-        {/* Meditation Timer */}
+        {/* Meditation Timer with Ambient Sounds */}
         <div id="meditation">
           <MeditationTimer />
         </div>
+
+        {/* Session History */}
+        <MindfulnessSessionHistory />
 
         {/* Grounding Exercise */}
         <div id="grounding">

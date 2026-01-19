@@ -625,6 +625,78 @@ export type Database = {
           },
         ]
       }
+      mindfulness_sessions: {
+        Row: {
+          ambient_sound: string | null
+          completed_at: string
+          created_at: string
+          duration_seconds: number
+          id: string
+          notes: string | null
+          session_type: string
+          user_id: string
+        }
+        Insert: {
+          ambient_sound?: string | null
+          completed_at?: string
+          created_at?: string
+          duration_seconds: number
+          id?: string
+          notes?: string | null
+          session_type: string
+          user_id: string
+        }
+        Update: {
+          ambient_sound?: string | null
+          completed_at?: string
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          notes?: string | null
+          session_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mindfulness_streaks: {
+        Row: {
+          badges_earned: string[] | null
+          created_at: string
+          current_streak: number
+          id: string
+          last_practice_date: string | null
+          longest_streak: number
+          total_minutes: number
+          total_sessions: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          badges_earned?: string[] | null
+          created_at?: string
+          current_streak?: number
+          id?: string
+          last_practice_date?: string | null
+          longest_streak?: number
+          total_minutes?: number
+          total_sessions?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          badges_earned?: string[] | null
+          created_at?: string
+          current_streak?: number
+          id?: string
+          last_practice_date?: string | null
+          longest_streak?: number
+          total_minutes?: number
+          total_sessions?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       mood_entries: {
         Row: {
           created_at: string
