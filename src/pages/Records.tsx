@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage, Share2 } from "lucide-react";
+import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage, Share2, LayoutGrid, List } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -32,6 +32,8 @@ import { useAddMedication } from "@/hooks/useMedications";
 import { useFileUpload } from "@/hooks/useFileUpload";
 import { toast } from "sonner";
 import { ShareRecordDialog } from "@/components/records/ShareRecordDialog";
+import { RecordListItem } from "@/components/records/RecordListItem";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const Records = () => {
   const { t } = useTranslation();
@@ -44,6 +46,7 @@ const Records = () => {
   const [editingRecord, setEditingRecord] = useState<any>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [shareRecord, setShareRecord] = useState<{ id: string; title: string } | null>(null);
+  const [viewMode, setViewMode] = useState<"cards" | "compact">("cards");
 
   const { data: records, isLoading } = useMedicalRecords();
   const addRecord = useAddMedicalRecord();
@@ -727,6 +730,14 @@ const Records = () => {
               ))}
             </SelectContent>
           </Select>
+          <ToggleGroup type="single" value={viewMode} onValueChange={(v) => v && setViewMode(v as "cards" | "compact")}>
+            <ToggleGroupItem value="cards" aria-label="Card view" className="px-2">
+              <LayoutGrid className="w-4 h-4" />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="compact" aria-label="List view" className="px-2">
+              <List className="w-4 h-4" />
+            </ToggleGroupItem>
+          </ToggleGroup>
         </div>
 
         {/* Category Badges */}
@@ -770,69 +781,87 @@ const Records = () => {
               <Skeleton className="h-20 rounded-xl" />
             </>
           ) : filteredRecords.length > 0 ? (
-            filteredRecords.map((record) => (
-              <Card key={record.id} className="overflow-hidden">
+            viewMode === "compact" ? (
+              <Card>
                 <CardContent className="p-0">
-                  <div className="flex overflow-hidden">
-                    <div className="flex-1 min-w-0" onClick={() => openEditDialog(record)}>
-                      <RecordCard
-                        title={record.title}
-                        type={getRecordTypeDisplay(record.record_type)}
-                        date={record.record_date ? new Date(record.record_date).toLocaleDateString() : "No date"}
-                        category={record.category || "General"}
-                        hasFile={!!record.file_url}
-                      />
-                    </div>
-                    <div className="flex flex-col justify-center px-2 border-l gap-1 shrink-0">
-                      {record.file_url && (
-                        <>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-8 w-8"
-                            onClick={() => openViewDialog(record)}
-                          >
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="h-8 w-8"
-                            onClick={() => handleDownload(record)}
-                          >
-                            <Download className="w-4 h-4" />
-                          </Button>
-                        </>
-                      )}
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8"
-                        onClick={() => setShareRecord({ id: record.id, title: record.title })}
-                      >
-                        <Share2 className="w-4 h-4" />
-                      </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8"
-                        onClick={() => openEditDialog(record)}
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-8 w-8 text-destructive hover:text-destructive"
-                        onClick={() => setDeleteConfirmId(record.id)}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
+                  {filteredRecords.map((record) => (
+                    <RecordListItem
+                      key={record.id}
+                      record={record}
+                      onView={() => openViewDialog(record)}
+                      onDownload={() => handleDownload(record)}
+                      onShare={() => setShareRecord({ id: record.id, title: record.title })}
+                      onEdit={() => openEditDialog(record)}
+                      onDelete={() => setDeleteConfirmId(record.id)}
+                    />
+                  ))}
                 </CardContent>
               </Card>
-            ))
+            ) : (
+              filteredRecords.map((record) => (
+                <Card key={record.id} className="overflow-hidden">
+                  <CardContent className="p-0">
+                    <div className="flex overflow-hidden">
+                      <div className="flex-1 min-w-0" onClick={() => openEditDialog(record)}>
+                        <RecordCard
+                          title={record.title}
+                          type={getRecordTypeDisplay(record.record_type)}
+                          date={record.record_date ? new Date(record.record_date).toLocaleDateString() : "No date"}
+                          category={record.category || "General"}
+                          hasFile={!!record.file_url}
+                        />
+                      </div>
+                      <div className="flex flex-col justify-center px-2 border-l gap-1 shrink-0">
+                        {record.file_url && (
+                          <>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-8 w-8"
+                              onClick={() => openViewDialog(record)}
+                            >
+                              <Eye className="w-4 h-4" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="h-8 w-8"
+                              onClick={() => handleDownload(record)}
+                            >
+                              <Download className="w-4 h-4" />
+                            </Button>
+                          </>
+                        )}
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8"
+                          onClick={() => setShareRecord({ id: record.id, title: record.title })}
+                        >
+                          <Share2 className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8"
+                          onClick={() => openEditDialog(record)}
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-8 w-8 text-destructive hover:text-destructive"
+                          onClick={() => setDeleteConfirmId(record.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )
           ) : (
             <div className="text-center py-12">
               <FolderOpen className="w-12 h-12 text-muted-foreground mx-auto mb-3" />

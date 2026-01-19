@@ -1,4 +1,6 @@
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { BarChart3 } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { BreathingExercise } from "@/components/mindfulness/BreathingExercise";
@@ -9,9 +11,11 @@ import { PersonalizedRecommendations } from "@/components/mindfulness/Personaliz
 import { QuickCalmingExercises } from "@/components/mindfulness/QuickCalmingExercises";
 import { MindfulnessStreakWidget } from "@/components/mindfulness/MindfulnessStreakWidget";
 import { MindfulnessSessionHistory } from "@/components/mindfulness/MindfulnessSessionHistory";
+import { Button } from "@/components/ui/button";
 
 const Mindfulness = () => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   
   return (
     <AppLayout>
@@ -19,6 +23,17 @@ const Mindfulness = () => {
         title={t("mental.mindfulness")}
         subtitle={t("mental.guidedExercises")}
         showBack
+        action={
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2"
+            onClick={() => navigate("/mental/mindfulness/stats")}
+          >
+            <BarChart3 className="w-4 h-4" />
+            Stats
+          </Button>
+        }
       />
 
       <div className="px-4 py-6 space-y-4">

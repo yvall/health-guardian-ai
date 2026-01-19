@@ -40,6 +40,8 @@ import NotFound from "./pages/NotFound";
 import Mindfulness from "./pages/Mindfulness";
 import MindfulnessStats from "./pages/MindfulnessStats";
 import EmergencyInfo from "./pages/EmergencyInfo";
+import CommunityHub from "./pages/CommunityHub";
+import WellnessPlans from "./pages/WellnessPlans";
 
 const queryClient = new QueryClient();
 
@@ -79,6 +81,8 @@ const App = () => (
                   <Route path="/mental/summaries" element={<ProtectedRoute><AllJournalSummaries /></ProtectedRoute>} />
                   <Route path="/mental/mindfulness" element={<ProtectedRoute><Mindfulness /></ProtectedRoute>} />
                   <Route path="/mental/mindfulness/stats" element={<ProtectedRoute><MindfulnessStats /></ProtectedRoute>} />
+                  <Route path="/mental/community" element={<ProtectedRoute><CommunityHub /></ProtectedRoute>} />
+                  <Route path="/mental/plans" element={<ProtectedRoute><WellnessPlans /></ProtectedRoute>} />
                   <Route path="/appointments" element={<ProtectedRoute><Appointments /></ProtectedRoute>} />
                   <Route path="/health-overview" element={<ProtectedRoute><HealthOverview /></ProtectedRoute>} />
                   <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
