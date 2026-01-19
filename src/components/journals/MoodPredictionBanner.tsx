@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { X, Sparkles, TrendingUp } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { X, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useMoodPrediction, useMoodPredictionsEnabled } from '@/hooks/useMoodInsights';
 
@@ -8,15 +8,51 @@ const moodEmojis: Record<string, string> = {
   happy: '😊', calm: '😌', anxious: '😰', stressed: '😣',
 };
 
+const DISMISSED_KEY = 'mood_prediction_dismissed';
+
+// Get today's date key for session-based dismissal (resets daily)
+const getTodayKey = () => new Date().toISOString().split('T')[0];
+
 export function MoodPredictionBanner() {
   const { data: prediction } = useMoodPrediction();
   const { data: enabled } = useMoodPredictionsEnabled();
   const [dismissed, setDismissed] = useState(false);
 
-  // Reset dismissed state when prediction changes
-  useEffect(() => {
-    if (prediction?.id) setDismissed(false);
+  // Check if the current prediction was dismissed today
+  const checkDismissed = useCallback(() => {
+    if (!prediction?.id) return false;
+    
+    try {
+      const stored = sessionStorage.getItem(DISMISSED_KEY);
+      if (!stored) return false;
+      
+      const { predictionId, date } = JSON.parse(stored);
+      // Only consider dismissed if it's the same prediction AND same day
+      return predictionId === prediction.id && date === getTodayKey();
+    } catch {
+      return false;
+    }
   }, [prediction?.id]);
+
+  // Initialize dismissed state from sessionStorage
+  useEffect(() => {
+    setDismissed(checkDismissed());
+  }, [checkDismissed]);
+
+  // Handle dismissal - persist to sessionStorage
+  const handleDismiss = () => {
+    if (prediction?.id) {
+      try {
+        sessionStorage.setItem(DISMISSED_KEY, JSON.stringify({
+          predictionId: prediction.id,
+          date: getTodayKey(),
+        }));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    setDismissed(true);
+  };
 
   if (!prediction || !enabled || dismissed) return null;
 
@@ -44,7 +80,7 @@ export function MoodPredictionBanner() {
             </p>
           )}
         </div>
-        <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0" onClick={() => setDismissed(true)}>
+        <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0" onClick={handleDismiss}>
           <X className="w-4 h-4" />
         </Button>
       </div>

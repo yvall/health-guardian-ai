@@ -2,8 +2,11 @@ import { useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Play, Pause, RotateCcw, Timer, Bell } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Play, Pause, RotateCcw, Timer, Bell, Volume2, VolumeX, Cloud, Waves, TreeDeciduous } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLogMindfulnessSession, AmbientSound } from "@/hooks/useMindfulnessSessions";
+import { toast } from "sonner";
 
 const DURATION_OPTIONS = [
   { label: "1 min", seconds: 60 },
@@ -14,13 +17,51 @@ const DURATION_OPTIONS = [
   { label: "20 min", seconds: 1200 },
 ];
 
+const AMBIENT_SOUNDS = [
+  { value: "none", label: "No Sound", icon: VolumeX },
+  { value: "rain", label: "Rain", icon: Cloud },
+  { value: "ocean", label: "Ocean Waves", icon: Waves },
+  { value: "forest", label: "Forest", icon: TreeDeciduous },
+] as const;
+
+// Ambient sound URLs (using free ambient sound loops)
+const AMBIENT_AUDIO_URLS: Record<string, string> = {
+  rain: "https://assets.mixkit.co/active_storage/sfx/212/212-preview.mp3",
+  ocean: "https://assets.mixkit.co/active_storage/sfx/2432/2432-preview.mp3",
+  forest: "https://assets.mixkit.co/active_storage/sfx/2503/2503-preview.mp3",
+};
+
 export function MeditationTimer() {
   const [selectedDuration, setSelectedDuration] = useState(300);
   const [timeLeft, setTimeLeft] = useState(300);
   const [isRunning, setIsRunning] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+  const [ambientSound, setAmbientSound] = useState<string>("none");
+  const [ambientVolume, setAmbientVolume] = useState(0.5);
   const bellRef = useRef<HTMLAudioElement | null>(null);
+  const ambientRef = useRef<HTMLAudioElement | null>(null);
+  const startTimeRef = useRef<number | null>(null);
 
+  const logSession = useLogMindfulnessSession();
+
+  // Handle ambient audio
+  useEffect(() => {
+    if (ambientRef.current) {
+      if (isRunning && ambientSound !== "none") {
+        ambientRef.current.src = AMBIENT_AUDIO_URLS[ambientSound];
+        ambientRef.current.volume = ambientVolume;
+        ambientRef.current.loop = true;
+        ambientRef.current.play().catch(() => {
+          // Audio may not play without user interaction
+        });
+      } else {
+        ambientRef.current.pause();
+        ambientRef.current.currentTime = 0;
+      }
+    }
+  }, [isRunning, ambientSound, ambientVolume]);
+
+  // Timer logic
   useEffect(() => {
     if (!isRunning) return;
 
@@ -29,12 +70,32 @@ export function MeditationTimer() {
         if (prev <= 1) {
           setIsRunning(false);
           setIsComplete(true);
-          // Play a gentle chime (browser notification sound)
+          // Stop ambient sound
+          if (ambientRef.current) {
+            ambientRef.current.pause();
+            ambientRef.current.currentTime = 0;
+          }
+          // Play completion chime
           try {
             bellRef.current?.play();
           } catch (e) {
             // Audio may not play without user interaction
           }
+          // Log the completed session
+          const actualDuration = startTimeRef.current 
+            ? Math.floor((Date.now() - startTimeRef.current) / 1000)
+            : selectedDuration;
+          
+          logSession.mutate({
+            sessionType: 'meditation',
+            durationSeconds: actualDuration,
+            ambientSound: ambientSound === "none" ? null : ambientSound as AmbientSound,
+          }, {
+            onSuccess: () => {
+              toast.success("Session logged! Great job meditating.");
+            }
+          });
+          
           return 0;
         }
         return prev - 1;
@@ -42,12 +103,28 @@ export function MeditationTimer() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [isRunning]);
+  }, [isRunning, selectedDuration, ambientSound, logSession]);
+
+  const handleStart = () => {
+    if (isComplete) {
+      reset();
+    } else {
+      if (!isRunning) {
+        startTimeRef.current = Date.now();
+      }
+      setIsRunning(!isRunning);
+    }
+  };
 
   const reset = () => {
     setIsRunning(false);
     setTimeLeft(selectedDuration);
     setIsComplete(false);
+    startTimeRef.current = null;
+    if (ambientRef.current) {
+      ambientRef.current.pause();
+      ambientRef.current.currentTime = 0;
+    }
   };
 
   const changeDuration = (seconds: number) => {
@@ -66,6 +143,8 @@ export function MeditationTimer() {
 
   const progress = ((selectedDuration - timeLeft) / selectedDuration) * 100;
 
+  const SelectedSoundIcon = AMBIENT_SOUNDS.find(s => s.value === ambientSound)?.icon || VolumeX;
+
   return (
     <Card>
       <CardHeader className="pb-3">
@@ -81,12 +160,46 @@ export function MeditationTimer() {
             <Badge
               key={opt.seconds}
               variant={selectedDuration === opt.seconds ? "default" : "outline"}
-              className="cursor-pointer"
+              className={cn("cursor-pointer", isRunning && "opacity-50 cursor-not-allowed")}
               onClick={() => changeDuration(opt.seconds)}
             >
               {opt.label}
             </Badge>
           ))}
+        </div>
+
+        {/* Ambient Sound Selection */}
+        <div className="flex items-center gap-3">
+          <SelectedSoundIcon className="w-4 h-4 text-muted-foreground" />
+          <Select value={ambientSound} onValueChange={setAmbientSound} disabled={isRunning}>
+            <SelectTrigger className="flex-1">
+              <SelectValue placeholder="Select ambient sound" />
+            </SelectTrigger>
+            <SelectContent>
+              {AMBIENT_SOUNDS.map((sound) => (
+                <SelectItem key={sound.value} value={sound.value}>
+                  <div className="flex items-center gap-2">
+                    <sound.icon className="w-4 h-4" />
+                    {sound.label}
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {ambientSound !== "none" && (
+            <div className="flex items-center gap-2">
+              <Volume2 className="w-4 h-4 text-muted-foreground" />
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.1"
+                value={ambientVolume}
+                onChange={(e) => setAmbientVolume(parseFloat(e.target.value))}
+                className="w-20 h-2 accent-primary"
+              />
+            </div>
+          )}
         </div>
 
         {/* Timer Display */}
@@ -149,10 +262,8 @@ export function MeditationTimer() {
         <div className="flex justify-center gap-3">
           <Button
             variant={isRunning ? "outline" : "default"}
-            onClick={() => {
-              if (isComplete) reset();
-              else setIsRunning(!isRunning);
-            }}
+            onClick={handleStart}
+            disabled={logSession.isPending}
           >
             {isRunning ? (
               <>
@@ -171,10 +282,11 @@ export function MeditationTimer() {
           )}
         </div>
 
-        {/* Hidden audio element for completion sound */}
+        {/* Hidden audio elements */}
         <audio ref={bellRef} preload="none">
           <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2teleY1ZBoCHq3xPwKC2gpN0aHFwZlE4Lzc4PEVPVltaWVhaWVRPSkQ8" type="audio/wav" />
         </audio>
+        <audio ref={ambientRef} preload="none" loop />
       </CardContent>
     </Card>
   );
