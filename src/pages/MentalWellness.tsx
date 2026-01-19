@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Brain, BookOpen, Wind, Moon, Heart, ChevronRight, Sparkles, Trophy } from "lucide-react";
+import { Brain, BookOpen, Wind, Moon, Heart, ChevronRight, Sparkles, Trophy, Users, Calendar } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -155,6 +155,44 @@ const MentalWellness = () => {
                 {completedCount > 0 
                   ? `${completedCount} ${t('common.completed').toLowerCase()}${activeCount > 0 ? `, ${activeCount} ${t('common.active').toLowerCase()}` : ""}`
                   : t('mental.trackJourney')}
+              </p>
+            </div>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          </CardContent>
+        </Card>
+
+        {/* Community Hub Card */}
+        <Card 
+          className="cursor-pointer hover:shadow-md transition-all"
+          onClick={() => navigate("/mental/community")}
+        >
+          <CardContent className="p-3 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-blue-500/10 flex items-center justify-center">
+              <Users className="w-5 h-5 text-blue-500" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-medium text-sm text-foreground">Community Hub</h3>
+              <p className="text-xs text-muted-foreground">
+                Challenges & Leaderboards
+              </p>
+            </div>
+            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+          </CardContent>
+        </Card>
+
+        {/* Wellness Plans Card */}
+        <Card 
+          className="cursor-pointer hover:shadow-md transition-all"
+          onClick={() => navigate("/mental/plans")}
+        >
+          <CardContent className="p-3 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-green-500/10 flex items-center justify-center">
+              <Calendar className="w-5 h-5 text-green-500" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-medium text-sm text-foreground">Wellness Plans</h3>
+              <p className="text-xs text-muted-foreground">
+                7-day & 30-day programs
               </p>
             </div>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />

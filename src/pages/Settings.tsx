@@ -43,6 +43,7 @@ import { useUserSettings, useUpdateUserSettings } from "@/hooks/useUserSettings"
 import { toast } from "sonner";
 
 import { PushNotificationsCard, EmailNotificationsCard } from "@/components/settings/NotificationsSettings";
+import { BackupScheduleSettings } from "@/components/settings/BackupScheduleSettings";
 
 const Settings = () => {
   const qrRef = useRef<HTMLDivElement>(null);
@@ -520,6 +521,7 @@ const Settings = () => {
           <TabsContent value="notifications" className="mt-4 space-y-4">
             <PushNotificationsCard />
             <EmailNotificationsCard />
+            <BackupScheduleSettings />
           </TabsContent>
 
           {/* Profiles Tab */}
