@@ -38,6 +38,7 @@ import AIChat from "./pages/AIChat";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 import Mindfulness from "./pages/Mindfulness";
+import MindfulnessStats from "./pages/MindfulnessStats";
 import EmergencyInfo from "./pages/EmergencyInfo";
 
 const queryClient = new QueryClient();
@@ -77,6 +78,7 @@ const App = () => (
                   <Route path="/mental/insights" element={<ProtectedRoute><AIInsights /></ProtectedRoute>} />
                   <Route path="/mental/summaries" element={<ProtectedRoute><AllJournalSummaries /></ProtectedRoute>} />
                   <Route path="/mental/mindfulness" element={<ProtectedRoute><Mindfulness /></ProtectedRoute>} />
+                  <Route path="/mental/mindfulness/stats" element={<ProtectedRoute><MindfulnessStats /></ProtectedRoute>} />
                   <Route path="/appointments" element={<ProtectedRoute><Appointments /></ProtectedRoute>} />
                   <Route path="/health-overview" element={<ProtectedRoute><HealthOverview /></ProtectedRoute>} />
                   <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />

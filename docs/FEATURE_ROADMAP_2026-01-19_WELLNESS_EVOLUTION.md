@@ -91,52 +91,7 @@ None required - view preference stored in localStorage or user_settings
 
 ## 🏆 PHASE 2: Wellness Social Features
 
-### 2.1 Web Push Notifications
-
-**Priority:** High  
-**Estimated Effort:** High  
-**Dependencies:** Web Push API, Service Worker
-
-#### Description
-Implement browser push notifications for weekly summaries, goal reminders, and achievement celebrations using the Web Push API.
-
-#### Database Changes
-```sql
-CREATE TABLE public.push_subscriptions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  endpoint TEXT NOT NULL,
-  p256dh TEXT NOT NULL,
-  auth TEXT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT now(),
-  updated_at TIMESTAMPTZ DEFAULT now(),
-  UNIQUE(user_id, endpoint)
-);
-
-ALTER TABLE public.push_subscriptions ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Users can manage own push subscriptions" ON public.push_subscriptions
-  FOR ALL USING (auth.uid() = user_id);
-```
-
-#### Secrets Required
-- `VAPID_PUBLIC_KEY` - For web push authentication
-- `VAPID_PRIVATE_KEY` - For signing push messages
-
-#### Edge Functions Required
-- `send-push-notification` - Sends push notifications to subscribed users
-
-#### Implementation Steps
-1. Generate VAPID keys and store as secrets
-2. Create `push_subscriptions` table
-3. Update service worker (`sw.js`) to handle push events
-4. Create `usePushNotifications` hook for subscription management
-5. Create edge function for sending notifications
-6. Integrate with weekly summary and goal reminder systems
-7. Add notification preferences in Settings
-
----
-
-### 2.2 Wellness Leaderboard & Community Challenges
+### 2.1 Wellness Leaderboard & Community Challenges
 
 **Priority:** Medium  
 **Estimated Effort:** High  
@@ -257,7 +212,7 @@ CREATE POLICY "Users can update own participation" ON public.challenge_participa
 
 ---
 
-### 2.3 Weekly/Monthly Goal Challenge System
+### 2.2 Weekly/Monthly Goal Challenge System
 
 **Priority:** Medium  
 **Estimated Effort:** Medium  
@@ -303,7 +258,7 @@ CREATE TABLE public.active_challenge_instances (
 
 ---
 
-### 2.4 Customizable Wellness Plans (7-day/30-day)
+### 2.3 Customizable Wellness Plans (7-day/30-day)
 
 **Priority:** High  
 **Estimated Effort:** High  
@@ -458,13 +413,13 @@ A comprehensive statistics page showing detailed practice history with charts, t
 
 ### Sprint 1 (Week 1-2): Foundation
 - [ ] Compact view for medical records
-- [ ] Push notification infrastructure
 - [ ] Basic mindfulness stats page
+- [ ] Wellness plans database & UI
 
 ### Sprint 2 (Week 3-4): Core Features
 - [ ] Email backup scheduling
-- [ ] Wellness plans database & UI
 - [ ] Enhanced mindfulness charts
+- [ ] Community challenges database
 
 ### Sprint 3 (Week 5-6): Social Features
 - [ ] Community challenges database
