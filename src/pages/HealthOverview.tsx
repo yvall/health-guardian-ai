@@ -138,39 +138,39 @@ const HealthOverview = () => {
       const lineHeight = 7;
       const margin = 20;
 
-      // Title
+      // Title - translated
       doc.setFontSize(20);
       doc.setFont("helvetica", "bold");
-      doc.text("Health Summary Report", pageWidth / 2, yPos, { align: "center" });
+      doc.text(t('health.pdfTitle'), pageWidth / 2, yPos, { align: "center" });
       yPos += 15;
 
-      // Date
+      // Date - translated
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
-      doc.text(`Generated: ${format(new Date(), "MMMM d, yyyy")}`, pageWidth / 2, yPos, { align: "center" });
+      doc.text(`${t('health.pdfGenerated')}: ${format(new Date(), "MMMM d, yyyy")}`, pageWidth / 2, yPos, { align: "center" });
       yPos += 15;
 
-      // Personal Information
+      // Personal Information - translated
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
-      doc.text("Personal Information", margin, yPos);
+      doc.text(t('health.pdfPersonalInfo'), margin, yPos);
       yPos += 10;
       
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
-      doc.text(`Name: ${profile?.full_name || "Not specified"}`, margin, yPos);
+      doc.text(`${t('health.pdfName')}: ${profile?.full_name || t('health.pdfNotSpecified')}`, margin, yPos);
       yPos += lineHeight;
-      doc.text(`Date of Birth: ${profile?.date_of_birth ? format(new Date(profile.date_of_birth), "MMMM d, yyyy") : "Not specified"}`, margin, yPos);
+      doc.text(`${t('health.pdfDateOfBirth')}: ${profile?.date_of_birth ? format(new Date(profile.date_of_birth), "MMMM d, yyyy") : t('health.pdfNotSpecified')}`, margin, yPos);
       yPos += lineHeight;
-      doc.text(`Height: ${profile?.height ? `${profile.height} cm` : "Not specified"}`, margin, yPos);
+      doc.text(`${t('health.height')}: ${profile?.height ? `${profile.height} cm` : t('health.pdfNotSpecified')}`, margin, yPos);
       yPos += lineHeight;
-      doc.text(`Weight: ${profile?.weight ? `${profile.weight} kg` : "Not specified"}`, margin, yPos);
+      doc.text(`${t('health.weight')}: ${profile?.weight ? `${profile.weight} kg` : t('health.pdfNotSpecified')}`, margin, yPos);
       yPos += 15;
 
-      // Allergies
+      // Allergies - translated
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
-      doc.text("Allergies", margin, yPos);
+      doc.text(t('health.pdfAllergies'), margin, yPos);
       yPos += 10;
       
       doc.setFontSize(10);
@@ -181,15 +181,15 @@ const HealthOverview = () => {
           yPos += lineHeight;
         });
       } else {
-        doc.text("No known allergies", margin, yPos);
+        doc.text(t('health.pdfNoKnownAllergies'), margin, yPos);
         yPos += lineHeight;
       }
       yPos += 10;
 
-      // Current Medications
+      // Current Medications - translated
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
-      doc.text("Current Medications", margin, yPos);
+      doc.text(t('health.pdfCurrentMedications'), margin, yPos);
       yPos += 10;
       
       doc.setFontSize(10);
@@ -203,7 +203,7 @@ const HealthOverview = () => {
           yPos += lines.length * lineHeight;
         });
       } else {
-        doc.text("No current medications", margin, yPos);
+        doc.text(t('health.pdfNoCurrentMedications'), margin, yPos);
         yPos += lineHeight;
       }
       yPos += 10;
@@ -214,10 +214,10 @@ const HealthOverview = () => {
         yPos = 20;
       }
 
-      // Medical History
+      // Medical History - translated
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
-      doc.text("Medical History", margin, yPos);
+      doc.text(t('health.pdfMedicalHistory'), margin, yPos);
       yPos += 10;
       
       doc.setFontSize(10);
@@ -243,7 +243,7 @@ const HealthOverview = () => {
             yPos = 20;
           }
           
-          const dateStr = record.record_date ? format(new Date(record.record_date), "MMM d, yyyy") : "No date";
+          const dateStr = record.record_date ? format(new Date(record.record_date), "MMM d, yyyy") : t('health.pdfNoDate');
           doc.setFont("helvetica", "bold");
           doc.text(`${dateStr}`, margin, yPos);
           doc.setFont("helvetica", "normal");
@@ -263,59 +263,62 @@ const HealthOverview = () => {
           }
           
           if (record.doctor_name) {
-            doc.text(`  Doctor: ${record.doctor_name}`, margin + 5, yPos);
+            doc.text(`  ${t('health.pdfDoctor')}: ${record.doctor_name}`, margin + 5, yPos);
             yPos += lineHeight;
           }
           
           yPos += 3;
         });
       } else {
-        doc.text("No medical history records", margin, yPos);
+        doc.text(t('health.pdfNoMedicalHistory'), margin, yPos);
         yPos += lineHeight;
       }
 
-      // Footer
+      // Footer - translated
       const pageCount = doc.getNumberOfPages();
       for (let i = 1; i <= pageCount; i++) {
         doc.setPage(i);
         doc.setFontSize(8);
         doc.setTextColor(128);
         doc.text(
-          `Page ${i} of ${pageCount} | HealthGuardian - Personal Health Record`,
+          `Page ${i} of ${pageCount} | ${t('health.pdfFooter')}`,
           pageWidth / 2,
           doc.internal.pageSize.getHeight() - 10,
           { align: "center" }
         );
       }
 
+      // Get translated filename
+      const pdfFilename = `${t('health.pdfFilename')}.pdf`;
+
       // Save or share the PDF
       const pdfBlob = doc.output("blob");
       
       if (navigator.share && navigator.canShare) {
-        const file = new File([pdfBlob], "health-summary.pdf", { type: "application/pdf" });
+        const file = new File([pdfBlob], pdfFilename, { type: "application/pdf" });
         if (navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({
               files: [file],
-              title: "Health Summary Report",
-              text: "My Health Summary from HealthGuardian",
+              title: t('health.pdfShareTitle'),
+              text: t('health.pdfShareText'),
             });
-            toast.success("PDF shared successfully");
+            toast.success(t('health.pdfShared'));
           } catch (err) {
-            doc.save("health-summary.pdf");
-            toast.success("PDF downloaded successfully");
+            doc.save(pdfFilename);
+            toast.success(t('health.pdfDownloaded'));
           }
         } else {
-          doc.save("health-summary.pdf");
-          toast.success("PDF downloaded successfully");
+          doc.save(pdfFilename);
+          toast.success(t('health.pdfDownloaded'));
         }
       } else {
-        doc.save("health-summary.pdf");
-        toast.success("PDF downloaded successfully");
+        doc.save(pdfFilename);
+        toast.success(t('health.pdfDownloaded'));
       }
     } catch (error) {
       console.error("Error generating PDF:", error);
-      toast.error("Failed to generate PDF");
+      toast.error(t('health.pdfFailed'));
     } finally {
       setIsGeneratingPDF(false);
     }
