@@ -180,12 +180,14 @@ const Settings = () => {
     const img = new Image();
     
     img.onload = () => {
-      canvas.width = 300;
-      canvas.height = 300;
-      ctx?.fillRect(0, 0, canvas.width, canvas.height);
-      ctx!.fillStyle = "white";
-      ctx?.fillRect(0, 0, canvas.width, canvas.height);
-      ctx?.drawImage(img, 0, 0, 300, 300);
+      const exportSize = 512;
+      canvas.width = exportSize;
+      canvas.height = exportSize;
+      if (ctx) {
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, exportSize, exportSize);
+      }
       
       const pngFile = canvas.toDataURL("image/png");
       const downloadLink = document.createElement("a");
@@ -250,11 +252,14 @@ const Settings = () => {
     const medicationsText = emergencyInfo.medications.map(m => m.name).join(", ") || noneText;
     
     img.onload = async () => {
-      canvas.width = 300;
-      canvas.height = 300;
-      ctx!.fillStyle = "white";
-      ctx?.fillRect(0, 0, canvas.width, canvas.height);
-      ctx?.drawImage(img, 0, 0, 300, 300);
+      const exportSize = 512;
+      canvas.width = exportSize;
+      canvas.height = exportSize;
+      if (ctx) {
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, exportSize, exportSize);
+      }
       
       try {
         // Convert canvas to blob
@@ -685,7 +690,7 @@ const Settings = () => {
             >
               <QRCodeSVG 
                 value={generateQRData()} 
-                size={256}
+                size={320}
                 level="H"
                 includeMargin={true}
                 bgColor="#ffffff"
