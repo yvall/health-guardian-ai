@@ -311,8 +311,12 @@ const HealthOverview = () => {
         doc.setPage(i);
         doc.setFontSize(8);
         doc.setTextColor(128);
+        // Handle Chinese page numbering format differently
+        const pageText = i18n.language === 'zh' 
+          ? `${t('health.pdfPage')}${i}${t('health.pdfOf')}${pageCount}页 | ${t('health.pdfFooter')}`
+          : `${t('health.pdfPage')} ${i} ${t('health.pdfOf')} ${pageCount} | ${t('health.pdfFooter')}`;
         doc.text(
-          `Page ${i} of ${pageCount} | ${t('health.pdfFooter')}`,
+          pageText,
           pageWidth / 2,
           doc.internal.pageSize.getHeight() - 10,
           { align: "center" }

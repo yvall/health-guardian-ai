@@ -245,6 +245,8 @@
     "pdfDoctor": "Medico",
     "pdfNoDate": "Senza data",
     "pdfFooter": "HealthGuardian - Cartella clinica personale",
+    "pdfPage": "Pagina",
+    "pdfOf": "di",
     "pdfShareTitle": "Rapporto sulla Salute",
     "pdfShareText": "Il mio riepilogo salute da HealthGuardian"
   },

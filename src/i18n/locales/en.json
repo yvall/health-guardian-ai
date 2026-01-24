@@ -299,6 +299,8 @@
     "pdfDoctor": "Doctor",
     "pdfNoDate": "No date",
     "pdfFooter": "HealthGuardian - Personal Health Record",
+    "pdfPage": "Page",
+    "pdfOf": "of",
     "pdfShareTitle": "Health Summary Report",
     "pdfShareText": "My Health Summary from HealthGuardian"
   },
