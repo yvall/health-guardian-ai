@@ -685,11 +685,12 @@ const Settings = () => {
             >
               <QRCodeSVG 
                 value={generateQRData()} 
-                size={200}
-                level="M"
+                size={256}
+                level="H"
                 includeMargin={true}
                 bgColor="#ffffff"
                 fgColor="#000000"
+                marginSize={4}
               />
             </div>
             <div className="mt-4 text-center space-y-2">
