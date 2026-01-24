@@ -53,6 +53,8 @@ const Settings = () => {
   const [showAddAllergyDialog, setShowAddAllergyDialog] = useState(false);
   const [emergencyShareToken, setEmergencyShareToken] = useState<string | null>(null);
   const [newAllergy, setNewAllergy] = useState({ allergen: "", reaction: "" });
+  const [isExporting, setIsExporting] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const { user, signOut } = useAuth();
   const { data: profile, isLoading: profileLoading } = useProfile();
@@ -369,6 +371,70 @@ const Settings = () => {
     setShowEditDialog(true);
   };
 
+  const handleExportData = async () => {
+    setIsExporting(true);
+    try {
+      // Gather all user data
+      const exportData: Record<string, unknown> = {
+        exportedAt: new Date().toISOString(),
+        profile: profile || null,
+        allergies: allergies || [],
+        medications: medications || [],
+      };
+
+      // Fetch additional data
+      const [
+        { data: records },
+        { data: appointments },
+        { data: journals },
+        { data: healthMetrics },
+        { data: moodEntries },
+      ] = await Promise.all([
+        supabase.from('medical_records').select('*').eq('user_id', user!.id).is('deleted_at', null),
+        supabase.from('appointments').select('*').eq('user_id', user!.id),
+        supabase.from('journals').select('*').eq('user_id', user!.id).is('deleted_at', null),
+        supabase.from('health_metrics').select('*').eq('user_id', user!.id),
+        supabase.from('mood_entries').select('*').eq('user_id', user!.id),
+      ]);
+
+      exportData.medicalRecords = records || [];
+      exportData.appointments = appointments || [];
+      exportData.journals = journals || [];
+      exportData.healthMetrics = healthMetrics || [];
+      exportData.moodEntries = moodEntries || [];
+
+      // Create and download JSON file
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `health-data-export-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      toast.success(t('settings.exportSuccess') || 'Data exported successfully');
+    } catch (error) {
+      console.error('Export failed:', error);
+      toast.error(t('settings.exportFailed') || 'Failed to export data');
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await signOut();
+      window.location.href = '/auth';
+    } catch (error) {
+      console.error('Logout failed:', error);
+      toast.error(t('settings.logoutFailed') || 'Failed to log out');
+      setIsLoggingOut(false);
+    }
+  };
+
   const languages = [
     { code: "en", label: "English", flag: "🇬🇧" },
     { code: "de", label: "Deutsch", flag: "🇩🇪" },
@@ -475,12 +541,19 @@ const Settings = () => {
             </Card>
 
             {/* Export Data */}
-            <Card className="cursor-pointer hover:bg-muted/30 transition-colors">
+            <Card 
+              className="cursor-pointer hover:bg-muted/30 transition-colors"
+              onClick={handleExportData}
+            >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                      <Download className="w-5 h-5 text-primary" />
+                      {isExporting ? (
+                        <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                      ) : (
+                        <Download className="w-5 h-5 text-primary" />
+                      )}
                     </div>
                     <div>
                       <Label className="font-medium">{t("settings.exportData")}</Label>
@@ -511,13 +584,15 @@ const Settings = () => {
               <Button 
                 variant="outline" 
                 className="w-full gap-2 text-destructive hover:text-destructive"
-                onClick={async () => {
-                  await signOut();
-                  window.location.href = '/auth';
-                }}
+                onClick={handleLogout}
+                disabled={isLoggingOut}
               >
-                <LogOut className="w-4 h-4" />
-                {t("settings.logout")}
+                {isLoggingOut ? (
+                  <div className="w-4 h-4 border-2 border-destructive border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <LogOut className="w-4 h-4" />
+                )}
+                {isLoggingOut ? t("common.loading") : t("settings.logout")}
               </Button>
             </div>
           </TabsContent>
