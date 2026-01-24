@@ -302,7 +302,11 @@
     "pdfPage": "Page",
     "pdfOf": "of",
     "pdfShareTitle": "Health Summary Report",
-    "pdfShareText": "My Health Summary from HealthGuardian"
+    "pdfShareText": "My Health Summary from HealthGuardian",
+    "translateContent": "Translate medical records",
+    "translateContentHint": "Use AI to translate record titles and descriptions",
+    "translating": "Translating...",
+    "translationFailed": "Translation failed, using original text"
   },
   "settings": {
     "title": "Settings",

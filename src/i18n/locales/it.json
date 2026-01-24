@@ -248,7 +248,11 @@
     "pdfPage": "Pagina",
     "pdfOf": "di",
     "pdfShareTitle": "Rapporto sulla Salute",
-    "pdfShareText": "Il mio riepilogo salute da HealthGuardian"
+    "pdfShareText": "Il mio riepilogo salute da HealthGuardian",
+    "translateContent": "Traduci cartelle cliniche",
+    "translateContentHint": "Usa l'IA per tradurre titoli e descrizioni",
+    "translating": "Traduzione in corso...",
+    "translationFailed": "Traduzione fallita, uso del testo originale"
   },
   "settings": {
     "title": "Impostazioni",
