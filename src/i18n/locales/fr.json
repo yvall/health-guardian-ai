@@ -245,6 +245,8 @@
     "pdfDoctor": "Médecin",
     "pdfNoDate": "Sans date",
     "pdfFooter": "HealthGuardian - Dossier médical personnel",
+    "pdfPage": "Page",
+    "pdfOf": "sur",
     "pdfShareTitle": "Rapport de Santé",
     "pdfShareText": "Mon résumé de santé de HealthGuardian"
   },

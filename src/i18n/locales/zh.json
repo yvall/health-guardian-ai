@@ -245,6 +245,8 @@
     "pdfDoctor": "医生",
     "pdfNoDate": "无日期",
     "pdfFooter": "HealthGuardian - 个人健康档案",
+    "pdfPage": "第",
+    "pdfOf": "页，共",
     "pdfShareTitle": "健康报告",
     "pdfShareText": "我的HealthGuardian健康摘要"
   },

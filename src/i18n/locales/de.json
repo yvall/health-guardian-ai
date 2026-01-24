@@ -287,6 +287,8 @@
     "pdfDoctor": "Arzt",
     "pdfNoDate": "Kein Datum",
     "pdfFooter": "HealthGuardian - Persönliche Gesundheitsakte",
+    "pdfPage": "Seite",
+    "pdfOf": "von",
     "pdfShareTitle": "Gesundheitsbericht",
     "pdfShareText": "Meine Gesundheitszusammenfassung von HealthGuardian"
   },
