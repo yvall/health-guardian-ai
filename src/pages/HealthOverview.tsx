@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Heart, Activity, Droplets, Thermometer, Weight, Wind, FileDown, Plus, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { jsPDF } from "jspdf";
@@ -19,10 +19,40 @@ import { useAllergies } from "@/hooks/useAllergies";
 import { useMedications } from "@/hooks/useMedications";
 import { toast } from "sonner";
 import { format, subDays } from "date-fns";
+import { enUS, de, fr, es, it, pt, ar, zhCN, Locale } from "date-fns/locale";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 
+// Map i18n language codes to date-fns locales
+const dateLocales: Record<string, Locale> = {
+  en: enUS,
+  de: de,
+  fr: fr,
+  es: es,
+  it: it,
+  pt: pt,
+  ar: ar,
+  zh: zhCN,
+};
+
 const HealthOverview = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  
+  // Get the date-fns locale based on current language
+  const currentDateLocale = useMemo(() => {
+    return dateLocales[i18n.language] || dateLocales.en;
+  }, [i18n.language]);
+
+  // Helper to translate record types
+  const getRecordTypeLabel = (recordType: string) => {
+    const typeMap: Record<string, string> = {
+      prescription: t('records.prescription'),
+      lab_result: t('records.labResult'),
+      imaging: t('records.imaging'),
+      report: t('records.report'),
+      other: t('records.other'),
+    };
+    return typeMap[recordType] || recordType;
+  };
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [selectedMetricTab, setSelectedMetricTab] = useState("heart_rate");
   const [showMeasurementDialog, setShowMeasurementDialog] = useState(false);
@@ -103,10 +133,10 @@ const HealthOverview = () => {
       .slice(-30); // Last 30 entries
 
     return filtered.map(m => ({
-      date: format(new Date(m.measured_at), "MMM d"),
+      date: format(new Date(m.measured_at), "MMM d", { locale: currentDateLocale }),
       value: m.value,
       secondary: m.secondary_value,
-      fullDate: format(new Date(m.measured_at), "MMM d, yyyy h:mm a"),
+      fullDate: format(new Date(m.measured_at), "PPp", { locale: currentDateLocale }),
     }));
   };
 
@@ -147,7 +177,7 @@ const HealthOverview = () => {
       // Date - translated
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
-      doc.text(`${t('health.pdfGenerated')}: ${format(new Date(), "MMMM d, yyyy")}`, pageWidth / 2, yPos, { align: "center" });
+      doc.text(`${t('health.pdfGenerated')}: ${format(new Date(), "PPP", { locale: currentDateLocale })}`, pageWidth / 2, yPos, { align: "center" });
       yPos += 15;
 
       // Personal Information - translated
@@ -160,7 +190,7 @@ const HealthOverview = () => {
       doc.setFont("helvetica", "normal");
       doc.text(`${t('health.pdfName')}: ${profile?.full_name || t('health.pdfNotSpecified')}`, margin, yPos);
       yPos += lineHeight;
-      doc.text(`${t('health.pdfDateOfBirth')}: ${profile?.date_of_birth ? format(new Date(profile.date_of_birth), "MMMM d, yyyy") : t('health.pdfNotSpecified')}`, margin, yPos);
+      doc.text(`${t('health.pdfDateOfBirth')}: ${profile?.date_of_birth ? format(new Date(profile.date_of_birth), "PPP", { locale: currentDateLocale }) : t('health.pdfNotSpecified')}`, margin, yPos);
       yPos += lineHeight;
       doc.text(`${t('health.height')}: ${profile?.height ? `${profile.height} cm` : t('health.pdfNotSpecified')}`, margin, yPos);
       yPos += lineHeight;
@@ -243,11 +273,12 @@ const HealthOverview = () => {
             yPos = 20;
           }
           
-          const dateStr = record.record_date ? format(new Date(record.record_date), "MMM d, yyyy") : t('health.pdfNoDate');
+          const dateStr = record.record_date ? format(new Date(record.record_date), "PP", { locale: currentDateLocale }) : t('health.pdfNoDate');
+          const recordTypeLabel = getRecordTypeLabel(record.record_type);
           doc.setFont("helvetica", "bold");
           doc.text(`${dateStr}`, margin, yPos);
           doc.setFont("helvetica", "normal");
-          doc.text(` - ${record.title}`, margin + 25, yPos);
+          doc.text(` - ${record.title} (${recordTypeLabel})`, margin + 30, yPos);
           yPos += lineHeight;
           
           if (record.description) {
