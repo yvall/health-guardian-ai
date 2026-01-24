@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Heart, Activity, Droplets, Thermometer, Weight, Wind, FileDown, Plus, Share2 } from "lucide-react";
+import { Heart, Activity, Droplets, Thermometer, Weight, Wind, FileDown, Plus, Share2, Languages } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { jsPDF } from "jspdf";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -8,15 +8,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { useLatestHealthMetrics, useHealthMetrics, useAddHealthMetric } from "@/hooks/useHealthMetrics";
 import { useProfile } from "@/hooks/useProfile";
 import { useMedicalRecords } from "@/hooks/useMedicalRecords";
 import { useAllergies } from "@/hooks/useAllergies";
 import { useMedications } from "@/hooks/useMedications";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format, subDays } from "date-fns";
 import { enUS, de, fr, es, it, pt, ar, zhCN, Locale } from "date-fns/locale";
@@ -54,6 +56,9 @@ const HealthOverview = () => {
     return typeMap[recordType] || recordType;
   };
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const [showPdfOptionsDialog, setShowPdfOptionsDialog] = useState(false);
+  const [translateContent, setTranslateContent] = useState(false);
+  const [isTranslating, setIsTranslating] = useState(false);
   const [selectedMetricTab, setSelectedMetricTab] = useState("heart_rate");
   const [showMeasurementDialog, setShowMeasurementDialog] = useState(false);
   const [measurementData, setMeasurementData] = useState({
@@ -158,8 +163,9 @@ const HealthOverview = () => {
     return null;
   };
 
-  const generateHealthSummaryPDF = async () => {
+  const generateHealthSummaryPDF = async (shouldTranslate: boolean = false) => {
     setIsGeneratingPDF(true);
+    setShowPdfOptionsDialog(false);
     
     try {
       const doc = new jsPDF();
@@ -167,6 +173,54 @@ const HealthOverview = () => {
       let yPos = 20;
       const lineHeight = 7;
       const margin = 20;
+
+      // Prepare records for potential translation
+      const sortedRecords = [...(records || [])].sort((a, b) => {
+        const dateA = a.record_date ? new Date(a.record_date).getTime() : 0;
+        const dateB = b.record_date ? new Date(b.record_date).getTime() : 0;
+        return dateB - dateA;
+      });
+
+      const medicalHistoryRecords = sortedRecords.filter(r => 
+        r.record_type !== "lab_result" || 
+        !r.title.toLowerCase().includes("blood pressure") &&
+        !r.title.toLowerCase().includes("heart rate") &&
+        !r.title.toLowerCase().includes("temperature")
+      );
+
+      // Translation map for medical records
+      let translationMap: Record<string, { title: string; description: string | null }> = {};
+
+      // Translate content if requested and not in English
+      if (shouldTranslate && i18n.language !== 'en' && medicalHistoryRecords.length > 0) {
+        setIsTranslating(true);
+        try {
+          const itemsToTranslate = medicalHistoryRecords.map(r => ({
+            id: r.id,
+            title: r.title,
+            description: r.description || undefined,
+          }));
+
+          const { data, error } = await supabase.functions.invoke('translate-medical-content', {
+            body: {
+              items: itemsToTranslate,
+              targetLanguage: i18n.language,
+            },
+          });
+
+          if (error) {
+            console.error('Translation error:', error);
+            toast.error(t('health.translationFailed'));
+          } else if (data?.translations) {
+            translationMap = data.translations;
+          }
+        } catch (translationError) {
+          console.error('Translation failed:', translationError);
+          toast.error(t('health.translationFailed'));
+        } finally {
+          setIsTranslating(false);
+        }
+      }
 
       // Title - translated
       doc.setFontSize(20);
@@ -252,19 +306,6 @@ const HealthOverview = () => {
       
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
-      
-      const sortedRecords = [...(records || [])].sort((a, b) => {
-        const dateA = a.record_date ? new Date(a.record_date).getTime() : 0;
-        const dateB = b.record_date ? new Date(b.record_date).getTime() : 0;
-        return dateB - dateA;
-      });
-
-      const medicalHistoryRecords = sortedRecords.filter(r => 
-        r.record_type !== "lab_result" || 
-        !r.title.toLowerCase().includes("blood pressure") &&
-        !r.title.toLowerCase().includes("heart rate") &&
-        !r.title.toLowerCase().includes("temperature")
-      );
 
       if (medicalHistoryRecords.length > 0) {
         medicalHistoryRecords.forEach((record) => {
@@ -273,16 +314,21 @@ const HealthOverview = () => {
             yPos = 20;
           }
           
+          // Use translated content if available
+          const translated = translationMap[record.id];
+          const displayTitle = translated?.title || record.title;
+          const displayDescription = translated?.description !== undefined ? translated.description : record.description;
+          
           const dateStr = record.record_date ? format(new Date(record.record_date), "PP", { locale: currentDateLocale }) : t('health.pdfNoDate');
           const recordTypeLabel = getRecordTypeLabel(record.record_type);
           doc.setFont("helvetica", "bold");
           doc.text(`${dateStr}`, margin, yPos);
           doc.setFont("helvetica", "normal");
-          doc.text(` - ${record.title} (${recordTypeLabel})`, margin + 30, yPos);
+          doc.text(` - ${displayTitle} (${recordTypeLabel})`, margin + 30, yPos);
           yPos += lineHeight;
           
-          if (record.description) {
-            const descLines = doc.splitTextToSize(record.description, pageWidth - 2 * margin - 10);
+          if (displayDescription) {
+            const descLines = doc.splitTextToSize(displayDescription, pageWidth - 2 * margin - 10);
             descLines.forEach((line: string) => {
               if (yPos > 280) {
                 doc.addPage();
@@ -375,11 +421,11 @@ const HealthOverview = () => {
         <div className="flex gap-3">
           <Button 
             className="flex-1 gap-2" 
-            onClick={generateHealthSummaryPDF}
-            disabled={isGeneratingPDF}
+            onClick={() => setShowPdfOptionsDialog(true)}
+            disabled={isGeneratingPDF || isTranslating}
           >
-            {isGeneratingPDF ? (
-              <>{t('health.generating')}</>
+            {isGeneratingPDF || isTranslating ? (
+              <>{isTranslating ? t('health.translating') : t('health.generating')}</>
             ) : (
               <>
                 <FileDown className="w-4 h-4" />
@@ -521,6 +567,64 @@ const HealthOverview = () => {
           </CardContent>
         </Card>
       </div>
+
+      {/* PDF Options Dialog */}
+      <Dialog open={showPdfOptionsDialog} onOpenChange={setShowPdfOptionsDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileDown className="w-5 h-5" />
+              {t('health.healthSummaryPDF')}
+            </DialogTitle>
+            <DialogDescription>
+              {t('health.translateContentHint')}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            {/* Only show translation option when not in English */}
+            {i18n.language !== 'en' && (
+              <div className="flex items-center justify-between p-4 rounded-lg border bg-muted/50">
+                <div className="flex items-center gap-3">
+                  <Languages className="w-5 h-5 text-primary" />
+                  <div>
+                    <Label htmlFor="translate-toggle" className="text-sm font-medium cursor-pointer">
+                      {t('health.translateContent')}
+                    </Label>
+                    <p className="text-xs text-muted-foreground">
+                      {t('health.translateContentHint')}
+                    </p>
+                  </div>
+                </div>
+                <Switch
+                  id="translate-toggle"
+                  checked={translateContent}
+                  onCheckedChange={setTranslateContent}
+                />
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowPdfOptionsDialog(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button 
+              onClick={() => generateHealthSummaryPDF(translateContent)}
+              disabled={isGeneratingPDF || isTranslating}
+            >
+              {isTranslating ? (
+                <>{t('health.translating')}</>
+              ) : isGeneratingPDF ? (
+                <>{t('health.generating')}</>
+              ) : (
+                <>
+                  <FileDown className="w-4 h-4 mr-2" />
+                  {t('health.healthSummaryPDF')}
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Add Measurement Dialog */}
       <Dialog open={showMeasurementDialog} onOpenChange={setShowMeasurementDialog}>

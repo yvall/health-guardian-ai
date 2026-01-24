@@ -248,7 +248,11 @@
     "pdfPage": "صفحة",
     "pdfOf": "من",
     "pdfShareTitle": "تقرير الملخص الصحي",
-    "pdfShareText": "ملخصي الصحي من HealthGuardian"
+    "pdfShareText": "ملخصي الصحي من HealthGuardian",
+    "translateContent": "ترجمة السجلات الطبية",
+    "translateContentHint": "استخدم الذكاء الاصطناعي لترجمة العناوين والأوصاف",
+    "translating": "جاري الترجمة...",
+    "translationFailed": "فشلت الترجمة، استخدام النص الأصلي"
   },
   "settings": {
     "title": "الإعدادات",

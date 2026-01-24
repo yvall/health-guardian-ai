@@ -248,7 +248,11 @@
     "pdfPage": "第",
     "pdfOf": "页，共",
     "pdfShareTitle": "健康报告",
-    "pdfShareText": "我的HealthGuardian健康摘要"
+    "pdfShareText": "我的HealthGuardian健康摘要",
+    "translateContent": "翻译医疗记录",
+    "translateContentHint": "使用AI翻译标题和描述",
+    "translating": "翻译中...",
+    "translationFailed": "翻译失败，使用原文"
   },
   "settings": {
     "title": "设置",

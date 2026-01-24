@@ -248,7 +248,11 @@
     "pdfPage": "Página",
     "pdfOf": "de",
     "pdfShareTitle": "Relatório de Saúde",
-    "pdfShareText": "Meu resumo de saúde do HealthGuardian"
+    "pdfShareText": "Meu resumo de saúde do HealthGuardian",
+    "translateContent": "Traduzir registros médicos",
+    "translateContentHint": "Usar IA para traduzir títulos e descrições",
+    "translating": "Traduzindo...",
+    "translationFailed": "Falha na tradução, usando texto original"
   },
   "settings": {
     "title": "Configurações",

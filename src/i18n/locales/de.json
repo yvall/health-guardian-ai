@@ -290,7 +290,11 @@
     "pdfPage": "Seite",
     "pdfOf": "von",
     "pdfShareTitle": "Gesundheitsbericht",
-    "pdfShareText": "Meine Gesundheitszusammenfassung von HealthGuardian"
+    "pdfShareText": "Meine Gesundheitszusammenfassung von HealthGuardian",
+    "translateContent": "Krankenakten übersetzen",
+    "translateContentHint": "KI verwenden, um Titel und Beschreibungen zu übersetzen",
+    "translating": "Übersetze...",
+    "translationFailed": "Übersetzung fehlgeschlagen, verwende Originaltext"
   },
   "settings": {
     "title": "Einstellungen",
