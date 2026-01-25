@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage, Share2, LayoutGrid, List, Languages, Loader2 } from "lucide-react";
+import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage, Share2, LayoutGrid, List, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -52,8 +52,56 @@ const Records = () => {
   // AI Translation state
   const [isTranslating, setIsTranslating] = useState(false);
   const [translationMap, setTranslationMap] = useState<Record<string, { title: string; description: string | null }>>({});
+  const [lastTranslatedLanguage, setLastTranslatedLanguage] = useState<string | null>(null);
 
   const { data: records, isLoading } = useMedicalRecords();
+  
+  // Auto-translate when language changes or records load
+  useEffect(() => {
+    const currentLang = i18n.language;
+    // Skip if English, no records, already translated for this language, or currently translating
+    if (currentLang === 'en' || !records || records.length === 0 || lastTranslatedLanguage === currentLang || isTranslating) {
+      // Clear translations when switching to English
+      if (currentLang === 'en' && Object.keys(translationMap).length > 0) {
+        setTranslationMap({});
+        setLastTranslatedLanguage(null);
+      }
+      return;
+    }
+    
+    // Auto-translate
+    const autoTranslate = async () => {
+      setIsTranslating(true);
+      try {
+        const itemsToTranslate = records.map(record => ({
+          id: record.id,
+          title: record.title,
+          description: record.description || undefined,
+        }));
+
+        const { data, error } = await supabase.functions.invoke('translate-medical-content', {
+          body: {
+            items: itemsToTranslate,
+            targetLanguage: currentLang,
+          },
+        });
+
+        if (error) throw error;
+        
+        if (data?.translations) {
+          setTranslationMap(data.translations);
+          setLastTranslatedLanguage(currentLang);
+        }
+      } catch (error) {
+        console.error('Auto-translation error:', error);
+        // Silently fail for auto-translation
+      } finally {
+        setIsTranslating(false);
+      }
+    };
+    
+    autoTranslate();
+  }, [i18n.language, records]);
   const addRecord = useAddMedicalRecord();
   const updateRecord = useUpdateMedicalRecord();
   const softDeleteRecord = useSoftDeleteMedicalRecord();
@@ -140,38 +188,6 @@ const Records = () => {
   // Get translated category label
   const getCategoryLabel = (cat: string) => {
     return t(categoryKeys[cat] || cat);
-  };
-
-  // AI Translation function
-  const translateRecords = async () => {
-    if (!records || records.length === 0 || i18n.language === 'en') return;
-    
-    setIsTranslating(true);
-    try {
-      const itemsToTranslate = records.map(record => ({
-        id: record.id,
-        title: record.title,
-        description: record.description || undefined,
-      }));
-
-      const { data, error } = await supabase.functions.invoke('translate-medical-content', {
-        body: {
-          items: itemsToTranslate,
-          targetLanguage: i18n.language,
-        },
-      });
-
-      if (error) throw error;
-      
-      if (data?.translations) {
-        setTranslationMap(data.translations);
-      }
-    } catch (error) {
-      console.error('Translation error:', error);
-      toast.error(t('health.translationFailed'));
-    } finally {
-      setIsTranslating(false);
-    }
   };
 
   // Get display title (translated or original)
@@ -813,23 +829,11 @@ const Records = () => {
           ))}
         </div>
 
-        {/* AI Translation Button - show if not English and records exist */}
-        {i18n.language !== 'en' && records && records.length > 0 && (
-          <div className="flex justify-end">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={translateRecords}
-              disabled={isTranslating}
-              className="gap-2"
-            >
-              {isTranslating ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Languages className="w-4 h-4" />
-              )}
-              {isTranslating ? t("records.translating") : t("records.translateRecords")}
-            </Button>
+        {/* Translation Status Indicator */}
+        {isTranslating && i18n.language !== 'en' && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="w-4 h-4 animate-spin" />
+            {t("records.translating")}
           </div>
         )}
 
