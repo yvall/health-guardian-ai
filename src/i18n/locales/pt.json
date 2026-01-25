@@ -146,7 +146,11 @@
     "detected": "detectadas",
     "acknowledge": "Confirmar",
     "enableNotifications": "Ativar notificações",
-    "getReminded": "Receba lembretes quando for hora de tomar seu medicamento"
+    "getReminded": "Receba lembretes quando for hora de tomar seu medicamento",
+    "manualEntryDesc": "Digite os detalhes do medicamento manualmente",
+    "uploadDesc": "A IA extrairá os medicamentos da receita",
+    "saveMedication": "Salvar medicamento",
+    "selected": "selecionado(s)"
   },
   "mental": {
     "title": "Bem-estar mental",

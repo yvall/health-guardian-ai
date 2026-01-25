@@ -146,7 +146,11 @@
     "detected": "已检测到",
     "acknowledge": "确认",
     "enableNotifications": "开启通知",
-    "getReminded": "服药时间到时收到提醒"
+    "getReminded": "服药时间到时收到提醒",
+    "manualEntryDesc": "手动输入药物详情",
+    "uploadDesc": "AI将从处方中提取药物信息",
+    "saveMedication": "保存药物",
+    "selected": "已选择"
   },
   "mental": {
     "title": "心理健康",
