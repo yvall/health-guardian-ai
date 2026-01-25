@@ -10,6 +10,7 @@ interface MedicationCardProps {
   hasInteraction?: boolean;
   interactionLevel?: "mild" | "moderate" | "severe";
   linkedRecordTitle?: string | null;
+  onLinkedRecordClick?: () => void;
   onClick?: () => void;
 }
 
@@ -21,6 +22,7 @@ export function MedicationCard({
   hasInteraction,
   interactionLevel = "mild",
   linkedRecordTitle,
+  onLinkedRecordClick,
   onClick,
 }: MedicationCardProps) {
   const interactionStyles = {
@@ -33,6 +35,11 @@ export function MedicationCard({
     mild: "⚠️",
     moderate: "⚠️⚠️",
     severe: "🔥",
+  };
+
+  const handleLinkedRecordClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onLinkedRecordClick?.();
   };
 
   return (
@@ -59,10 +66,13 @@ export function MedicationCard({
         </div>
         <p className="text-sm text-muted-foreground">{dosage} • {frequency}</p>
         {linkedRecordTitle && (
-          <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
+          <button
+            onClick={handleLinkedRecordClick}
+            className="flex items-center gap-1 mt-1 text-xs text-primary hover:underline"
+          >
             <FileText className="w-3 h-3" />
             <span className="truncate">{linkedRecordTitle}</span>
-          </div>
+          </button>
         )}
         {nextDose && (
           <div className="flex items-center gap-1 mt-1 text-xs text-primary">
