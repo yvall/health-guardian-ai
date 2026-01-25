@@ -43,6 +43,32 @@ const RecordsRecycleBin = () => {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false);
 
+  // Category mapping for translations (same as Records.tsx)
+  const categoryKeys: Record<string, string> = {
+    "Diagnosis": "records.categoryDiagnosis",
+    "Illness & Symptoms": "records.categoryIllness",
+    "Laboratory": "records.categoryLaboratory",
+    "Imaging": "records.categoryImaging",
+    "Prescription": "records.categoryPrescription",
+    "General": "records.categoryGeneral",
+    "Other": "records.categoryOther",
+  };
+
+  const getCategoryLabel = (cat: string) => {
+    return t(categoryKeys[cat] || cat);
+  };
+
+  // Record type label translation
+  const getRecordTypeLabel = (type: string) => {
+    switch (type) {
+      case "prescription": return t("records.prescription");
+      case "lab_result": return t("records.labResult");
+      case "imaging": return t("records.imaging");
+      case "report": return t("records.report");
+      default: return t("records.other");
+    }
+  };
+
   // Filter records based on search query
   const filteredRecords = useMemo(() => {
     if (!deletedRecords) return [];
@@ -290,8 +316,8 @@ const RecordsRecycleBin = () => {
   return (
     <AppLayout>
       <PageHeader
-        title="Records Recycle Bin"
-        subtitle={`${deletedRecords?.length || 0} deleted records`}
+        title={t("records.recycleBin")}
+        subtitle={`${deletedRecords?.length || 0} ${t("records.deletedRecords").split(' ').slice(0, 2).join(' ')}`}
         showBack
       />
 
@@ -301,8 +327,7 @@ const RecordsRecycleBin = () => {
           <CardContent className="p-4 flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
             <p className="text-sm text-muted-foreground">
-              Deleted records and their files are kept for 90 days before being permanently removed.
-              You can restore them anytime before that.
+              {t("records.deletedRecords")}
             </p>
           </CardContent>
         </Card>
@@ -311,7 +336,7 @@ const RecordsRecycleBin = () => {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search deleted records..."
+            placeholder={t("records.searchRecords")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10"
@@ -328,13 +353,13 @@ const RecordsRecycleBin = () => {
               className="gap-1.5"
             >
               {allSelected ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
-              {allSelected ? "Deselect All" : "Select All"}
+              {allSelected ? t("common.none") : t("common.all")}
             </Button>
             
             {someSelected && (
               <>
                 <span className="text-sm text-muted-foreground">
-                  {selectedIds.size} selected
+                  {selectedIds.size} {t("journals.selected")}
                 </span>
                 <Button
                   variant="outline"
@@ -344,7 +369,7 @@ const RecordsRecycleBin = () => {
                   className="gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  Restore Selected
+                  {t("journals.restoreSelected")}
                 </Button>
                 <Button
                   variant="outline"
@@ -354,7 +379,7 @@ const RecordsRecycleBin = () => {
                   className="gap-1.5 text-destructive hover:text-destructive"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  Delete Selected
+                  {t("journals.deleteSelected")}
                 </Button>
               </>
             )}
@@ -364,18 +389,18 @@ const RecordsRecycleBin = () => {
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-1.5 ms-auto">
                   <Download className="w-3.5 h-3.5" />
-                  Export {selectedIds.size > 0 ? `(${selectedIds.size})` : "All"}
+                  {t("common.export")} {selectedIds.size > 0 ? `(${selectedIds.size})` : t("common.all")}
                   <ChevronDown className="w-3 h-3" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onClick={exportAsText} className="gap-2">
                   <FileText className="w-4 h-4" />
-                  Export as Text (.txt)
+                  {t("common.export")} (.txt)
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={exportAsPDF} className="gap-2">
                   <FileText className="w-4 h-4" />
-                  Export as PDF
+                  {t("common.export")} (PDF)
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -433,13 +458,18 @@ const RecordsRecycleBin = () => {
                       {/* Meta Row */}
                       <div className="flex items-center gap-2 flex-wrap">
                         <Badge variant="outline" className="text-xs">
-                          {record.record_type.replace('_', ' ')}
+                          {getRecordTypeLabel(record.record_type)}
                         </Badge>
+                        {record.category && (
+                          <Badge variant="secondary" className="text-xs">
+                            {getCategoryLabel(record.category)}
+                          </Badge>
+                        )}
                         <span className="text-xs text-muted-foreground">
-                          Deleted {format(new Date(record.deleted_at!), "MMM d, yyyy")}
+                          {t("journals.deleted")} {format(new Date(record.deleted_at!), "MMM d, yyyy")}
                         </span>
                         <span className="text-xs text-destructive font-medium">
-                          {getDaysRemaining(record.deleted_at!)}d left
+                          {getDaysRemaining(record.deleted_at!)}{t("journals.daysLeft")}
                         </span>
                       </div>
                     </div>
@@ -452,7 +482,7 @@ const RecordsRecycleBin = () => {
                         className="h-8 w-8"
                         onClick={() => handleRestore(record.id)}
                         disabled={restoreRecord.isPending}
-                        title="Restore"
+                        title={t("common.restore")}
                       >
                         <RotateCcw className="w-4 h-4" />
                       </Button>
@@ -462,7 +492,7 @@ const RecordsRecycleBin = () => {
                         className="h-8 w-8 text-destructive hover:text-destructive"
                         onClick={() => openDeleteConfirm(record)}
                         disabled={permanentDelete.isPending}
-                        title="Delete Forever"
+                        title={t("common.deleteForever")}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -475,14 +505,14 @@ const RecordsRecycleBin = () => {
         ) : searchQuery ? (
           <EmptyState
             icon={Search}
-            title="No matching records"
-            description="Try adjusting your search query"
+            title={t("allJournals.noJournalsFound")}
+            description={t("allJournals.adjustFilters")}
           />
         ) : (
           <EmptyState
             icon={Trash2}
-            title="Recycle bin is empty"
-            description="Deleted records will appear here"
+            title={t("records.recycleBin")}
+            description={t("records.noRecords")}
           />
         )}
       </div>
@@ -496,19 +526,18 @@ const RecordsRecycleBin = () => {
       }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Permanently Delete Record?</AlertDialogTitle>
+            <AlertDialogTitle>{t("common.deleteForever")}?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. The record "{deletingRecord?.title}" 
-              {deletingRecord?.file_url && " and its attached file"} will be permanently removed.
+              {t("records.moveToBinDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction 
               onClick={handlePermanentDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete Forever
+              {t("common.deleteForever")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -518,18 +547,18 @@ const RecordsRecycleBin = () => {
       <AlertDialog open={bulkDeleteConfirm} onOpenChange={setBulkDeleteConfirm}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Permanently Delete {selectedIds.size} Records?</AlertDialogTitle>
+            <AlertDialogTitle>{t("common.deleteForever")} ({selectedIds.size})?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. All selected records and their attached files will be permanently removed.
+              {t("records.moveToBinDescription")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleBulkDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete All Selected
+              {t("journals.deleteSelected")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
