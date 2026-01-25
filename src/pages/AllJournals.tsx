@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { Search, Trash2, RotateCcw, Calendar, ChevronDown, Edit2 } from "lucide-react";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { Search, Trash2, RotateCcw, Calendar, ChevronDown, Edit2, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -15,9 +15,10 @@ import { useNavigate } from "react-router-dom";
 import { useJournals, useSoftDeleteJournal, useUpdateJournal } from "@/hooks/useJournals";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { supabase } from "@/integrations/supabase/client";
 
 const AllJournals = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState<"recent" | "oldest">("recent");
@@ -25,6 +26,11 @@ const AllJournals = () => {
   const [filterMonth, setFilterMonth] = useState<string>("all");
   const [editingJournal, setEditingJournal] = useState<any>(null);
   const [editForm, setEditForm] = useState({ title: "", content: "", mood: "" });
+
+  // Translation state
+  const [translationMap, setTranslationMap] = useState<Record<string, { title: string; content: string | null }>>({});
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [lastTranslatedLanguage, setLastTranslatedLanguage] = useState<string | null>(null);
 
   const { data: journals, isLoading } = useJournals();
   const softDeleteJournal = useSoftDeleteJournal();
@@ -123,6 +129,67 @@ const AllJournals = () => {
     return moods.find(m => m.value === mood)?.emoji || "📝";
   };
 
+  // Auto-translate journals when language changes
+  const translateJournals = useCallback(async (targetLanguage: string) => {
+    if (!journals || journals.length === 0) return;
+    
+    setIsTranslating(true);
+    try {
+      const itemsToTranslate = journals.map(journal => ({
+        id: journal.id,
+        title: journal.title,
+        description: journal.content,
+      }));
+
+      const { data, error } = await supabase.functions.invoke('translate-medical-content', {
+        body: { items: itemsToTranslate, targetLanguage }
+      });
+
+      if (error) throw error;
+      
+      if (data?.translations) {
+        const newMap: Record<string, { title: string; content: string | null }> = {};
+        Object.entries(data.translations).forEach(([id, translation]: [string, any]) => {
+          newMap[id] = {
+            title: translation.title,
+            content: translation.description,
+          };
+        });
+        setTranslationMap(newMap);
+        setLastTranslatedLanguage(targetLanguage);
+      }
+    } catch (error) {
+      console.error('Translation error:', error);
+    } finally {
+      setIsTranslating(false);
+    }
+  }, [journals]);
+
+  // Auto-translate on language change
+  useEffect(() => {
+    const currentLang = i18n.language?.split('-')[0] || 'en';
+    
+    if (currentLang === 'en') {
+      setTranslationMap({});
+      setLastTranslatedLanguage(null);
+      return;
+    }
+
+    if (journals && journals.length > 0 && currentLang !== lastTranslatedLanguage) {
+      translateJournals(currentLang);
+    }
+  }, [i18n.language, journals, lastTranslatedLanguage, translateJournals]);
+
+  // Helper to get display title
+  const getDisplayTitle = (journal: { id: string; title: string }) => {
+    return translationMap[journal.id]?.title || journal.title;
+  };
+
+  // Helper to get display content
+  const getDisplayContent = (journal: { id: string; content: string }) => {
+    return translationMap[journal.id]?.content || journal.content;
+  };
+
   return (
     <AppLayout>
       <PageHeader
@@ -143,11 +210,19 @@ const AllJournals = () => {
       />
 
       <div className="px-4 py-4 space-y-4">
+        {/* Translation Status Indicator */}
+        {isTranslating && (
+          <div className="flex items-center gap-2 p-2 bg-primary/5 rounded-lg border border-primary/10">
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+            <span className="text-sm text-muted-foreground">{t("records.translating") || "Translating journals..."}</span>
+          </div>
+        )}
+
         {/* Search Bar */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search journals..."
+            placeholder={t("journals.searchPlaceholder") || "Search journals..."}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10 bg-muted/50 border-0"
@@ -211,14 +286,14 @@ const AllJournals = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
                         <h3 className="font-medium text-foreground truncate">
-                          {journal.title}
+                          {getDisplayTitle(journal)}
                         </h3>
                         <span className="text-xs text-muted-foreground ml-2 flex-shrink-0">
                           {format(new Date(journal.created_at), "MMM d, yyyy")}
                         </span>
                       </div>
                       <p className="text-sm text-muted-foreground line-clamp-2">
-                        {journal.content}
+                        {getDisplayContent(journal)}
                       </p>
                     </div>
                     <div className="flex gap-1 flex-shrink-0">
