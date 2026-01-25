@@ -124,7 +124,16 @@
     "uploading": "Subiendo...",
     "moveToBinTitle": "¿Mover a la papelera?",
     "moveToBinDescription": "Este registro se moverá a la papelera y se conservará 90 días antes de eliminarse permanentemente. Puedes restaurarlo en cualquier momento desde la papelera.",
-    "moveToBin": "Mover a la papelera"
+    "moveToBin": "Mover a la papelera",
+    "categoryDiagnosis": "Diagnóstico",
+    "categoryIllness": "Enfermedad y Síntomas",
+    "categoryLaboratory": "Laboratorio",
+    "categoryImaging": "Imagenología",
+    "categoryPrescription": "Receta",
+    "categoryGeneral": "General",
+    "categoryOther": "Otro",
+    "translateRecords": "Traducir registros",
+    "translating": "Traduciendo..."
   },
   "medications": {
     "title": "Medicamentos",

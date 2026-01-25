@@ -147,7 +147,16 @@
     "uploading": "Wird hochgeladen...",
     "moveToBinTitle": "In Papierkorb verschieben?",
     "moveToBinDescription": "Dieser Eintrag wird in den Papierkorb verschoben und 90 Tage vor der endgültigen Löschung aufbewahrt. Sie können ihn jederzeit aus dem Papierkorb wiederherstellen.",
-    "moveToBin": "In Papierkorb verschieben"
+    "moveToBin": "In Papierkorb verschieben",
+    "categoryDiagnosis": "Diagnose",
+    "categoryIllness": "Krankheit & Symptome",
+    "categoryLaboratory": "Labor",
+    "categoryImaging": "Bildgebung",
+    "categoryPrescription": "Rezept",
+    "categoryGeneral": "Allgemein",
+    "categoryOther": "Sonstiges",
+    "translateRecords": "Einträge übersetzen",
+    "translating": "Übersetzung läuft..."
   },
   "medications": {
     "title": "Medikamente",

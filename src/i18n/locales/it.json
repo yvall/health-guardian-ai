@@ -124,7 +124,16 @@
     "uploading": "Caricamento...",
     "moveToBinTitle": "Spostare nel cestino?",
     "moveToBinDescription": "Questo documento verrà spostato nel cestino e conservato per 90 giorni prima dell'eliminazione definitiva. Puoi ripristinarlo in qualsiasi momento dal cestino.",
-    "moveToBin": "Sposta nel cestino"
+    "moveToBin": "Sposta nel cestino",
+    "categoryDiagnosis": "Diagnosi",
+    "categoryIllness": "Malattia e Sintomi",
+    "categoryLaboratory": "Laboratorio",
+    "categoryImaging": "Diagnostica per immagini",
+    "categoryPrescription": "Ricetta",
+    "categoryGeneral": "Generale",
+    "categoryOther": "Altro",
+    "translateRecords": "Traduci documenti",
+    "translating": "Traduzione in corso..."
   },
   "medications": {
     "title": "Farmaci",
