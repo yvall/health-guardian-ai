@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
-import { Plus, Search, Filter, AlertTriangle, Pill, Clock, Bell, ChevronDown, ChevronUp, X, BellRing, Edit2, Trash2, Upload } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Plus, Search, Filter, AlertTriangle, Pill, Clock, Bell, ChevronDown, ChevronUp, X, BellRing, Edit2, Trash2, Upload, Loader2, Languages } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { MedicationCard } from "@/components/medications/MedicationCard";
@@ -24,7 +25,7 @@ import { useDocumentParser, ParsedMedicalDocument } from "@/hooks/useDocumentPar
 import { toast } from "sonner";
 
 const Medications = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showParsedDialog, setShowParsedDialog] = useState(false);
@@ -63,6 +64,11 @@ const Medications = () => {
 
   const [newReminderTime, setNewReminderTime] = useState("08:00");
 
+  // Translation state for medications
+  const [translationMap, setTranslationMap] = useState<Record<string, { name: string; instructions: string | null }>>({});
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [lastTranslatedLanguage, setLastTranslatedLanguage] = useState<string | null>(null);
+
   const { data: medications, isLoading } = useMedications();
   const { data: unacknowledgedInteractions } = useUnacknowledgedInteractions();
   const { data: allInteractions } = useDrugInteractions();
@@ -89,6 +95,67 @@ const Medications = () => {
   }, [editingMed]);
   
   const notificationState = getNotificationState();
+
+  // Auto-translate medications when language changes
+  const translateMedications = useCallback(async (targetLanguage: string) => {
+    if (!medications || medications.length === 0) return;
+    
+    setIsTranslating(true);
+    try {
+      const itemsToTranslate = medications.map(med => ({
+        id: med.id,
+        title: med.name,
+        description: med.instructions || undefined,
+      }));
+
+      const { data, error } = await supabase.functions.invoke('translate-medical-content', {
+        body: { items: itemsToTranslate, targetLanguage }
+      });
+
+      if (error) throw error;
+      
+      if (data?.translations) {
+        const newMap: Record<string, { name: string; instructions: string | null }> = {};
+        Object.entries(data.translations).forEach(([id, translation]: [string, any]) => {
+          newMap[id] = {
+            name: translation.title,
+            instructions: translation.description,
+          };
+        });
+        setTranslationMap(newMap);
+        setLastTranslatedLanguage(targetLanguage);
+      }
+    } catch (error) {
+      console.error('Translation error:', error);
+    } finally {
+      setIsTranslating(false);
+    }
+  }, [medications]);
+
+  // Auto-translate on language change
+  useEffect(() => {
+    const currentLang = i18n.language?.split('-')[0] || 'en';
+    
+    if (currentLang === 'en') {
+      setTranslationMap({});
+      setLastTranslatedLanguage(null);
+      return;
+    }
+
+    if (medications && medications.length > 0 && currentLang !== lastTranslatedLanguage) {
+      translateMedications(currentLang);
+    }
+  }, [i18n.language, medications, lastTranslatedLanguage, translateMedications]);
+
+  // Helper to get display name for medication
+  const getDisplayName = (med: { id: string; name: string }) => {
+    return translationMap[med.id]?.name || med.name;
+  };
+
+  // Helper to get display instructions for medication
+  const getDisplayInstructions = (med: { id: string; instructions: string | null }) => {
+    return translationMap[med.id]?.instructions || med.instructions;
+  };
 
   // Request notification permission when enabling reminders
   const handleEnableReminders = async () => {
@@ -745,12 +812,20 @@ const Medications = () => {
           </Card>
         )}
 
+        {/* Translation Status Indicator */}
+        {isTranslating && (
+          <div className="flex items-center gap-2 p-2 bg-primary/5 rounded-lg border border-primary/10">
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+            <span className="text-sm text-muted-foreground">{t("records.translating") || "Translating medications..."}</span>
+          </div>
+        )}
+
         {/* Search */}
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
-              placeholder="Search medications..."
+              placeholder={t("medications.searchPlaceholder") || "Search medications..."}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10 bg-muted/50 border-0"
@@ -821,7 +896,7 @@ const Medications = () => {
                         <div className="flex items-center">
                           <div className="flex-1" onClick={() => openEditDialog(med)}>
                             <MedicationCard 
-                              name={med.name}
+                              name={getDisplayName(med)}
                               dosage={med.dosage || ""}
                               frequency={med.frequency || ""}
                             />
@@ -869,7 +944,7 @@ const Medications = () => {
                         <div className="flex items-center">
                           <div className="flex-1" onClick={() => openEditDialog(med)}>
                             <MedicationCard 
-                              name={med.name}
+                              name={getDisplayName(med)}
                               dosage={med.dosage || ""}
                               frequency={med.frequency || ""}
                             />
