@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Plus, Calendar as CalendarIcon } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { Plus, Calendar as CalendarIcon, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -17,9 +17,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useUpcomingAppointments, usePastAppointments, useAddAppointment } from "@/hooks/useAppointments";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { supabase } from "@/integrations/supabase/client";
 
 const Appointments = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   
@@ -32,9 +33,73 @@ const Appointments = () => {
     location: "",
   });
 
+  // Translation state
+  const [translationMap, setTranslationMap] = useState<Record<string, { title: string; notes: string | null }>>({});
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [lastTranslatedLanguage, setLastTranslatedLanguage] = useState<string | null>(null);
+
   const { data: upcomingAppointments, isLoading: upcomingLoading } = useUpcomingAppointments();
   const { data: pastAppointments, isLoading: pastLoading } = usePastAppointments();
   const addAppointment = useAddAppointment();
+
+  // Combine all appointments for translation
+  const allAppointments = [...(upcomingAppointments || []), ...(pastAppointments || [])];
+
+  // Auto-translate appointments when language changes
+  const translateAppointments = useCallback(async (targetLanguage: string) => {
+    if (allAppointments.length === 0) return;
+    
+    setIsTranslating(true);
+    try {
+      const itemsToTranslate = allAppointments.map(apt => ({
+        id: apt.id,
+        title: apt.title,
+        description: apt.notes || undefined,
+      }));
+
+      const { data, error } = await supabase.functions.invoke('translate-medical-content', {
+        body: { items: itemsToTranslate, targetLanguage }
+      });
+
+      if (error) throw error;
+      
+      if (data?.translations) {
+        const newMap: Record<string, { title: string; notes: string | null }> = {};
+        Object.entries(data.translations).forEach(([id, translation]: [string, any]) => {
+          newMap[id] = {
+            title: translation.title,
+            notes: translation.description,
+          };
+        });
+        setTranslationMap(newMap);
+        setLastTranslatedLanguage(targetLanguage);
+      }
+    } catch (error) {
+      console.error('Translation error:', error);
+    } finally {
+      setIsTranslating(false);
+    }
+  }, [allAppointments]);
+
+  // Auto-translate on language change
+  useEffect(() => {
+    const currentLang = i18n.language?.split('-')[0] || 'en';
+    
+    if (currentLang === 'en') {
+      setTranslationMap({});
+      setLastTranslatedLanguage(null);
+      return;
+    }
+
+    if (allAppointments.length > 0 && currentLang !== lastTranslatedLanguage) {
+      translateAppointments(currentLang);
+    }
+  }, [i18n.language, allAppointments.length, lastTranslatedLanguage, translateAppointments]);
+
+  // Helper to get display title
+  const getDisplayTitle = (apt: { id: string; title: string }) => {
+    return translationMap[apt.id]?.title || apt.title;
+  };
 
   const handleAddAppointment = async () => {
     if (!newAppointment.title.trim() || !newAppointment.date || !newAppointment.time) {
@@ -144,6 +209,14 @@ const Appointments = () => {
       />
 
       <div className="px-4 py-4 space-y-4">
+        {/* Translation Status Indicator */}
+        {isTranslating && (
+          <div className="flex items-center gap-2 p-2 bg-primary/5 rounded-lg border border-primary/10">
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+            <span className="text-sm text-muted-foreground">{t("records.translating") || "Translating appointments..."}</span>
+          </div>
+        )}
+
         {/* Mini Calendar */}
         <Card>
           <CardContent className="p-3">
@@ -169,6 +242,7 @@ const Appointments = () => {
               time={format(new Date(upcomingAppointments[0].appointment_date), "h:mm a")}
               location={upcomingAppointments[0].facility_name || ""}
               isUpcoming={true}
+              title={getDisplayTitle(upcomingAppointments[0])}
             />
           </div>
         )}
@@ -201,6 +275,7 @@ const Appointments = () => {
                   time={format(new Date(apt.appointment_date), "h:mm a")}
                   location={apt.facility_name || ""}
                   isUpcoming={true}
+                  title={getDisplayTitle(apt)}
                 />
               ))
             ) : !upcomingAppointments || upcomingAppointments.length === 0 ? (
@@ -232,6 +307,7 @@ const Appointments = () => {
                   time={format(new Date(apt.appointment_date), "h:mm a")}
                   location={apt.facility_name || ""}
                   isUpcoming={false}
+                  title={getDisplayTitle(apt)}
                 />
               ))
             ) : (
