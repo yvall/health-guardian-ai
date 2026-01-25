@@ -10,6 +10,7 @@ interface AppointmentCardProps {
   location?: string;
   isUpcoming?: boolean;
   onClick?: () => void;
+  title?: string;
 }
 
 export function AppointmentCard({
@@ -20,6 +21,7 @@ export function AppointmentCard({
   location,
   isUpcoming,
   onClick,
+  title,
 }: AppointmentCardProps) {
   return (
     <div
@@ -43,6 +45,7 @@ export function AppointmentCard({
           </div>
 
           <div>
+            {title && <p className="text-xs text-primary font-medium mb-0.5">{title}</p>}
             <h3 className="font-semibold text-foreground">{doctorName}</h3>
             <p className="text-sm text-muted-foreground">{specialty}</p>
 
