@@ -28,6 +28,7 @@ import { toast } from "sonner";
 const Medications = () => {
   const { t, i18n } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
+  const [recordFilter, setRecordFilter] = useState<string>("all"); // "all", "none", or record id
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showParsedDialog, setShowParsedDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
@@ -304,12 +305,20 @@ const Medications = () => {
   const pastMeds = medications?.filter((m) => !m.is_active) || [];
   const interactionCount = allInteractions?.length || 0;
 
-  const filteredActiveMeds = activeMeds.filter((m) =>
-    m.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-  const filteredPastMeds = pastMeds.filter((m) =>
-    m.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Filter by search query and linked record
+  const filterMedications = (meds: typeof activeMeds) => {
+    return meds.filter((m) => {
+      const matchesSearch = m.name.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesRecord = 
+        recordFilter === "all" ||
+        (recordFilter === "none" && !m.medical_record_id) ||
+        m.medical_record_id === recordFilter;
+      return matchesSearch && matchesRecord;
+    });
+  };
+
+  const filteredActiveMeds = filterMedications(activeMeds);
+  const filteredPastMeds = filterMedications(pastMeds);
 
   const getMedicationName = (id: string) => {
     const med = medications?.find(m => m.id === id);
@@ -882,9 +891,20 @@ const Medications = () => {
               className="pl-10 bg-muted/50 border-0"
             />
           </div>
-          <Button variant="outline" size="icon">
-            <Filter className="w-4 h-4" />
-          </Button>
+          <Select value={recordFilter} onValueChange={setRecordFilter}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder={t("medications.filterByRecord") || "Filter by record"} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("common.all") || "All"}</SelectItem>
+              <SelectItem value="none">{t("medications.noLinkedRecord") || "No linked record"}</SelectItem>
+              {medicalRecords?.map((record) => (
+                <SelectItem key={record.id} value={record.id}>
+                  {record.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Main Tabs - Medications / Interactions */}
