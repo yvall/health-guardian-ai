@@ -27,7 +27,7 @@ const Medications = () => {
   const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState("");
   const [showAddDialog, setShowAddDialog] = useState(false);
-  const [showManualDialog, setShowManualDialog] = useState(false);
+  const [showParsedDialog, setShowParsedDialog] = useState(false);
   const [showEditDialog, setShowEditDialog] = useState(false);
   const [editingMed, setEditingMed] = useState<any>(null);
   const [parsedData, setParsedData] = useState<ParsedMedicalDocument | null>(null);
@@ -163,7 +163,7 @@ const Medications = () => {
         reminder_times: newMed.reminder_times.length > 0 ? newMed.reminder_times : null,
       });
       toast.success("Medication added successfully");
-      setShowManualDialog(false);
+      setShowAddDialog(false);
       setNewMed({ 
         name: "", 
         dosage: "", 
@@ -264,12 +264,18 @@ const Medications = () => {
         }
       />
 
-      {/* Unified Add Dialog - Matching Records.tsx pattern */}
+      {/* Unified Add Dialog - Single form with Upload File + Save buttons */}
       <Dialog open={showAddDialog} onOpenChange={(open) => {
         setShowAddDialog(open);
         if (!open) {
-          setParsedData(null);
-          setEditableMeds([]);
+          setNewMed({ 
+            name: "", 
+            dosage: "", 
+            frequency: "", 
+            instructions: "",
+            reminder_enabled: false,
+            reminder_times: [],
+          });
         }
       }}>
         <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
@@ -277,175 +283,293 @@ const Medications = () => {
             <DialogTitle>{t("medications.addMedication")}</DialogTitle>
           </DialogHeader>
           
-          {!parsedData ? (
-            <div className="space-y-4">
-              {/* Manual Entry Option */}
-              <Card 
-                className="cursor-pointer hover:bg-accent/50 transition-colors"
-                onClick={() => {
-                  setShowAddDialog(false);
-                  setShowManualDialog(true);
-                }}
-              >
-                <CardContent className="flex items-center gap-4 p-4">
-                  <div className="p-3 rounded-full bg-primary/10">
-                    <Pill className="w-5 h-5 text-primary" />
-                  </div>
-                  <div className="flex-1">
-                    <h4 className="font-medium text-foreground">{t("medications.addManually")}</h4>
-                    <p className="text-sm text-muted-foreground">{t("medications.manualEntryDesc") || "Enter medication details manually"}</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Upload Option */}
-              <Card className="overflow-hidden">
-                <CardContent className="p-4 space-y-3">
-                  <div className="flex items-center gap-4">
-                    <div className="p-3 rounded-full bg-primary/10">
-                      <Upload className="w-5 h-5 text-primary" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-medium text-foreground">{t("records.uploadDocument") || "Upload Prescription"}</h4>
-                      <p className="text-sm text-muted-foreground">{t("medications.uploadDesc") || "AI will extract medications"}</p>
-                    </div>
-                  </div>
-                  <PrescriptionUpload
-                    onUpload={handleUpload}
-                    isProcessing={isProcessing}
-                  />
-                  {parseError && (
-                    <p className="text-sm text-destructive text-center">{parseError}</p>
-                  )}
-                </CardContent>
-              </Card>
+          <div className="space-y-4">
+            {/* Medication Name */}
+            <div className="space-y-2">
+              <Label htmlFor="med-name">{t("medications.medicationName")} *</Label>
+              <Input
+                id="med-name"
+                value={newMed.name}
+                onChange={(e) => setNewMed({ ...newMed, name: e.target.value })}
+                placeholder={t("medications.namePlaceholder") || "e.g., Aspirin"}
+              />
             </div>
-          ) : (
-            <div className="space-y-4">
-              {/* Editable Medications from Parsed Document */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-semibold text-foreground">
-                    {t("medications.editMedications")} ({editableMeds.filter(m => m.included).length})
-                  </h4>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1 h-7 text-xs"
-                    onClick={() => setEditableMeds(prev => [...prev, {
-                      name: '',
-                      dosage: '',
-                      frequency: '',
-                      instructions: '',
-                      included: true,
-                    }])}
-                  >
-                    <Plus className="w-3 h-3" />
-                    {t("common.add")}
+
+            {/* Dosage */}
+            <div className="space-y-2">
+              <Label htmlFor="med-dosage">{t("medications.dosage")}</Label>
+              <Input
+                id="med-dosage"
+                value={newMed.dosage}
+                onChange={(e) => setNewMed({ ...newMed, dosage: e.target.value })}
+                placeholder={t("medications.dosagePlaceholder") || "e.g., 500mg"}
+              />
+            </div>
+
+            {/* Frequency */}
+            <div className="space-y-2">
+              <Label htmlFor="med-frequency">{t("medications.frequency")}</Label>
+              <Input
+                id="med-frequency"
+                value={newMed.frequency}
+                onChange={(e) => setNewMed({ ...newMed, frequency: e.target.value })}
+                placeholder={t("medications.frequencyPlaceholder") || "e.g., Twice daily"}
+              />
+            </div>
+
+            {/* Instructions */}
+            <div className="space-y-2">
+              <Label htmlFor="med-instructions">{t("medications.instructions")}</Label>
+              <Input
+                id="med-instructions"
+                value={newMed.instructions}
+                onChange={(e) => setNewMed({ ...newMed, instructions: e.target.value })}
+                placeholder={t("medications.instructionsPlaceholder") || "e.g., Take with food"}
+              />
+            </div>
+
+            {/* Reminder Toggle */}
+            <div className="flex items-center justify-between">
+              <Label htmlFor="med-reminder">{t("medications.enableReminder")}</Label>
+              <Switch
+                id="med-reminder"
+                checked={newMed.reminder_enabled}
+                onCheckedChange={(checked) => {
+                  setNewMed({ ...newMed, reminder_enabled: checked });
+                  if (checked) handleEnableReminders();
+                }}
+              />
+            </div>
+
+            {/* Reminder Times */}
+            {newMed.reminder_enabled && (
+              <div className="space-y-2">
+                <Label>{t("medications.reminderTimes")}</Label>
+                <div className="flex gap-2">
+                  <Input
+                    type="time"
+                    value={newReminderTime}
+                    onChange={(e) => setNewReminderTime(e.target.value)}
+                    className="flex-1"
+                  />
+                  <Button type="button" variant="outline" size="icon" onClick={addReminderTime}>
+                    <Plus className="w-4 h-4" />
                   </Button>
                 </div>
-                <p className="text-xs text-muted-foreground">From: {parsedData.title}</p>
-                
-                {editableMeds.length > 0 ? (
-                  <div className="space-y-3 max-h-[50vh] overflow-y-auto">
-                    {editableMeds.map((med, i) => (
-                      <div 
-                        key={i} 
-                        className={`p-3 rounded-lg border space-y-2 ${
-                          med.included ? 'bg-background' : 'bg-muted/30 opacity-60'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 flex-1">
-                            <Switch
-                              checked={med.included}
-                              onCheckedChange={(checked) => updateEditableMed(i, 'included', checked)}
-                            />
-                            <Input
-                              value={med.name}
-                              onChange={(e) => updateEditableMed(i, 'name', e.target.value)}
-                              placeholder={t("medications.medicationName")}
-                              className="font-medium"
-                              disabled={!med.included}
-                            />
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                            onClick={() => removeEditableMed(i)}
-                          >
-                            <X className="w-4 h-4" />
-                          </Button>
-                        </div>
-                        
-                        {med.included && (
-                          <div className="grid grid-cols-2 gap-2">
-                            <Input
-                              value={med.dosage}
-                              onChange={(e) => updateEditableMed(i, 'dosage', e.target.value)}
-                              placeholder={t("medications.dosage")}
-                              className="text-sm"
-                            />
-                            <Input
-                              value={med.frequency}
-                              onChange={(e) => updateEditableMed(i, 'frequency', e.target.value)}
-                              placeholder={t("medications.frequency")}
-                              className="text-sm"
-                            />
-                            <Input
-                              value={med.instructions}
-                              onChange={(e) => updateEditableMed(i, 'instructions', e.target.value)}
-                              placeholder={t("medications.instructions") || "Instructions"}
-                              className="text-sm col-span-2"
-                            />
-                          </div>
-                        )}
-                      </div>
+                {newMed.reminder_times.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {newMed.reminder_times.map((time) => (
+                      <Badge key={time} variant="secondary" className="gap-1">
+                        {time}
+                        <X
+                          className="w-3 h-3 cursor-pointer"
+                          onClick={() => removeReminderTime(time)}
+                        />
+                      </Badge>
                     ))}
                   </div>
-                ) : (
-                  <p className="text-sm text-muted-foreground text-center py-4">
-                    {t("medications.noMedsInDocument")}
-                  </p>
                 )}
               </div>
+            )}
 
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => {
+            {/* Hidden file input for prescription upload */}
+            <input
+              type="file"
+              id="prescription-upload-input"
+              accept="image/*,.pdf"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  setShowAddDialog(false);
+                  const result = await parseDocument(file);
+                  if (result) {
+                    setParsedData(result);
+                    setEditableMeds(
+                      (result.medications || []).map(med => ({
+                        name: med.name || '',
+                        dosage: med.dosage || '',
+                        frequency: med.frequency || '',
+                        instructions: med.instructions || '',
+                        included: true,
+                      }))
+                    );
+                    setShowParsedDialog(true);
+                    toast.success("Prescription analyzed successfully!");
+                  } else if (parseError) {
+                    toast.error(parseError);
+                    setShowAddDialog(true);
+                  }
+                }
+                e.target.value = '';
+              }}
+            />
+
+            {/* Action Buttons */}
+            <div className="flex gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1 gap-2"
+                onClick={() => document.getElementById('prescription-upload-input')?.click()}
+                disabled={isProcessing}
+              >
+                <Upload className="w-4 h-4" />
+                {isProcessing ? t("common.processing") : t("records.uploadFile")}
+              </Button>
+              <Button
+                type="button"
+                className="flex-1"
+                onClick={handleAddManually}
+                disabled={addMedication.isPending}
+              >
+                {t("medications.saveMedication") || "Save Medication"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Parsed Prescription Dialog */}
+      <Dialog open={showParsedDialog} onOpenChange={(open) => {
+        setShowParsedDialog(open);
+        if (!open) {
+          setParsedData(null);
+          setEditableMeds([]);
+        }
+      }}>
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{t("medications.editMedications")}</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {parsedData && (
+              <p className="text-xs text-muted-foreground">From: {parsedData.title}</p>
+            )}
+            
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">
+                {editableMeds.filter(m => m.included).length} {t("medications.selected")}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-1 h-7 text-xs"
+                onClick={() => setEditableMeds(prev => [...prev, {
+                  name: '',
+                  dosage: '',
+                  frequency: '',
+                  instructions: '',
+                  included: true,
+                }])}
+              >
+                <Plus className="w-3 h-3" />
+                {t("common.add")}
+              </Button>
+            </div>
+            
+            {editableMeds.length > 0 ? (
+              <div className="space-y-3 max-h-[50vh] overflow-y-auto">
+                {editableMeds.map((med, i) => (
+                  <div 
+                    key={i} 
+                    className={`p-3 rounded-lg border space-y-2 ${
+                      med.included ? 'bg-background' : 'bg-muted/30 opacity-60'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 flex-1">
+                        <Switch
+                          checked={med.included}
+                          onCheckedChange={(checked) => updateEditableMed(i, 'included', checked)}
+                        />
+                        <Input
+                          value={med.name}
+                          onChange={(e) => updateEditableMed(i, 'name', e.target.value)}
+                          placeholder={t("medications.medicationName")}
+                          className="font-medium"
+                          disabled={!med.included}
+                        />
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                        onClick={() => removeEditableMed(i)}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    
+                    {med.included && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Input
+                          value={med.dosage}
+                          onChange={(e) => updateEditableMed(i, 'dosage', e.target.value)}
+                          placeholder={t("medications.dosage")}
+                          className="text-sm"
+                        />
+                        <Input
+                          value={med.frequency}
+                          onChange={(e) => updateEditableMed(i, 'frequency', e.target.value)}
+                          placeholder={t("medications.frequency")}
+                          className="text-sm"
+                        />
+                        <Input
+                          value={med.instructions}
+                          onChange={(e) => updateEditableMed(i, 'instructions', e.target.value)}
+                          placeholder={t("medications.instructions") || "Instructions"}
+                          className="text-sm col-span-2"
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                {t("medications.noMedsInDocument")}
+              </p>
+            )}
+
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => {
+                  setShowParsedDialog(false);
+                  setParsedData(null);
+                  setEditableMeds([]);
+                  setShowAddDialog(true);
+                }}
+              >
+                {t("common.cancel")}
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={async () => {
+                  const medsToSave = editableMeds.filter(m => m.included && m.name.trim());
+                  if (medsToSave.length === 0) {
+                    toast.error(t("medications.noMedsToSave") || "No medications to save");
+                    return;
+                  }
+                  
+                  try {
+                    for (const med of medsToSave) {
+                      await addMedication.mutateAsync({
+                        name: med.name,
+                        dosage: med.dosage || null,
+                        frequency: med.frequency || null,
+                        instructions: med.instructions || null,
+                        is_active: true,
+                      });
+                    }
+                    toast.success(`Added ${medsToSave.length} medication(s) to your list`);
+                    setShowParsedDialog(false);
                     setParsedData(null);
                     setEditableMeds([]);
-                  }}
-                >
-                  {t("records.scanAnother") || "Scan Another"}
-                </Button>
-                <Button
-                  className="flex-1"
-                  onClick={async () => {
-                    const medsToSave = editableMeds.filter(m => m.included && m.name.trim());
-                    if (medsToSave.length === 0) {
-                      toast.error(t("medications.noMedsToSave") || "No medications to save");
-                      return;
-                    }
-                    
-                    try {
-                      for (const med of medsToSave) {
-                        await addMedication.mutateAsync({
-                          name: med.name,
-                          dosage: med.dosage || null,
-                          frequency: med.frequency || null,
-                          instructions: med.instructions || null,
-                          is_active: true,
-                        });
-                      }
-                      toast.success(`Added ${medsToSave.length} medication(s) to your list`);
-                      setShowAddDialog(false);
-                      setParsedData(null);
-                      setEditableMeds([]);
-                    } catch (error) {
+                  } catch (error) {
                       toast.error(t("medications.saveFailed") || "Failed to save medications");
                     }
                   }}
@@ -454,125 +578,10 @@ const Medications = () => {
                   {addMedication.isPending ? t("common.saving") || "Saving..." : `${t("common.save")} ${editableMeds.filter(m => m.included && m.name.trim()).length} ${t("medications.medication") || "Medication"}(s)`}
                 </Button>
               </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Manual Entry Dialog */}
-      <Dialog open={showManualDialog} onOpenChange={setShowManualDialog}>
-        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{t("medications.addManually")}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>{t("medications.medicationName")} *</Label>
-              <Input 
-                placeholder="e.g., Lisinopril" 
-                value={newMed.name}
-                onChange={(e) => setNewMed({ ...newMed, name: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>{t("medications.dosage")}</Label>
-              <Input 
-                placeholder="e.g., 10mg" 
-                value={newMed.dosage}
-                onChange={(e) => setNewMed({ ...newMed, dosage: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>{t("medications.frequency")}</Label>
-              <Select 
-                value={newMed.frequency} 
-                onValueChange={(value) => setNewMed({ ...newMed, frequency: value })}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select frequency" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Once daily">Once daily</SelectItem>
-                  <SelectItem value="Twice daily">Twice daily (every 12 hours)</SelectItem>
-                  <SelectItem value="Three times daily">Three times daily (every 8 hours)</SelectItem>
-                  <SelectItem value="Four times daily">Four times daily (every 6 hours)</SelectItem>
-                  <SelectItem value="Once weekly">Once weekly</SelectItem>
-                  <SelectItem value="As needed">As needed (PRN)</SelectItem>
-                  <SelectItem value="Before meals">Before meals</SelectItem>
-                  <SelectItem value="After meals">After meals</SelectItem>
-                  <SelectItem value="At bedtime">At bedtime</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label>{t("medications.instructions")}</Label>
-              <Input 
-                placeholder="e.g., Take with food" 
-                value={newMed.instructions}
-                onChange={(e) => setNewMed({ ...newMed, instructions: e.target.value })}
-              />
-            </div>
-
-            {/* Reminder Section */}
-            <div className="space-y-3 pt-2 border-t">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-primary" />
-                  <Label>{t("medications.enableReminders")}</Label>
-                </div>
-                <Switch
-                  checked={newMed.reminder_enabled}
-                  onCheckedChange={(checked) => setNewMed({ ...newMed, reminder_enabled: checked })}
-                />
-              </div>
-
-              {newMed.reminder_enabled && (
-                <div className="space-y-3 pl-6">
-                  <Label className="text-sm text-muted-foreground">{t("medications.reminderTimes")}</Label>
-                  <div className="flex gap-2">
-                    <div className="relative flex-1">
-                      <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input 
-                        type="time"
-                        value={newReminderTime}
-                        onChange={(e) => setNewReminderTime(e.target.value)}
-                        className="pl-10"
-                      />
-                    </div>
-                    <Button type="button" onClick={addReminderTime}>
-                      Add
-                    </Button>
-                  </div>
-                  {newMed.reminder_times.length > 0 && (
-                    <div className="flex flex-wrap gap-2">
-                      {newMed.reminder_times.map((time) => (
-                        <Badge key={time} variant="secondary" className="gap-1">
-                          <Clock className="w-3 h-3" />
-                          {time}
-                          <button 
-                            onClick={() => removeReminderTime(time)}
-                            className="ml-1 hover:text-destructive"
-                          >
-                            <X className="w-3 h-3" />
-                          </button>
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <Button 
-              className="w-full" 
-              onClick={handleAddManually}
-              disabled={addMedication.isPending}
-            >
-              {addMedication.isPending ? "Adding..." : "Add Medication"}
-            </Button>
           </div>
         </DialogContent>
       </Dialog>
+
 
       {/* Edit Medication Dialog */}
       <Dialog open={showEditDialog} onOpenChange={(open) => {
@@ -845,7 +854,7 @@ const Medications = () => {
                     title="No active medications"
                     description="Add your medications to track them and check for interactions."
                     actionLabel="Add Medication"
-                    onAction={() => setShowManualDialog(true)}
+                    onAction={() => setShowAddDialog(true)}
                   />
                 )}
               </TabsContent>
@@ -924,7 +933,7 @@ const Medications = () => {
       </div>
 
       {/* FAB */}
-      <button className="fab" onClick={() => setShowManualDialog(true)}>
+      <button className="fab" onClick={() => setShowAddDialog(true)}>
         <Plus className="w-6 h-6" />
       </button>
     </AppLayout>
