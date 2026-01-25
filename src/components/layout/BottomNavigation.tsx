@@ -10,7 +10,6 @@ export function BottomNavigation() {
 
   const navItems = [
     { path: "/", icon: Home, labelKey: "nav.home" },
-    { path: "/medical", icon: FileText, labelKey: "nav.medical" },
     { path: "/mental", icon: Brain, labelKey: "nav.mental" },
     { path: "/appointments", icon: Calendar, labelKey: "nav.appointments" },
     { path: "/settings", icon: Settings, labelKey: "nav.settings" },
