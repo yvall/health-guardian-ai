@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Plus, Search, Filter, AlertTriangle, Pill, Clock, Bell, ChevronDown, ChevronUp, X, BellRing, Edit2, Trash2, Upload, Loader2, Languages } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -27,6 +28,7 @@ import { toast } from "sonner";
 
 const Medications = () => {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [recordFilter, setRecordFilter] = useState<string>("all"); // "all", "none", or record id
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -971,6 +973,7 @@ const Medications = () => {
                               dosage={med.dosage || ""}
                               frequency={med.frequency || ""}
                               linkedRecordTitle={med.medical_record_id ? medicalRecords?.find(r => r.id === med.medical_record_id)?.title : null}
+                              onLinkedRecordClick={med.medical_record_id ? () => navigate(`/medical/records?record=${med.medical_record_id}`) : undefined}
                             />
                           </div>
                           <div className="pr-2 flex flex-col justify-center gap-1 border-l pl-2">
@@ -1020,6 +1023,7 @@ const Medications = () => {
                               dosage={med.dosage || ""}
                               frequency={med.frequency || ""}
                               linkedRecordTitle={med.medical_record_id ? medicalRecords?.find(r => r.id === med.medical_record_id)?.title : null}
+                              onLinkedRecordClick={med.medical_record_id ? () => navigate(`/medical/records?record=${med.medical_record_id}`) : undefined}
                             />
                           </div>
                           <div className="pr-2 flex flex-col justify-center gap-1 border-l pl-2">
