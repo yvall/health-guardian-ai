@@ -1,4 +1,4 @@
-import { Home, FileText, Brain, Calendar, Settings } from "lucide-react";
+import { Home, Brain, Calendar, Settings } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
