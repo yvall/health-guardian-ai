@@ -950,6 +950,7 @@ const Medications = () => {
                               name={getDisplayName(med)}
                               dosage={med.dosage || ""}
                               frequency={med.frequency || ""}
+                              linkedRecordTitle={med.medical_record_id ? medicalRecords?.find(r => r.id === med.medical_record_id)?.title : null}
                             />
                           </div>
                           <div className="pr-2 flex flex-col justify-center gap-1 border-l pl-2">
@@ -998,6 +999,7 @@ const Medications = () => {
                               name={getDisplayName(med)}
                               dosage={med.dosage || ""}
                               frequency={med.frequency || ""}
+                              linkedRecordTitle={med.medical_record_id ? medicalRecords?.find(r => r.id === med.medical_record_id)?.title : null}
                             />
                           </div>
                           <div className="pr-2 flex flex-col justify-center gap-1 border-l pl-2">

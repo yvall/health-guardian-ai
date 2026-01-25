@@ -1,4 +1,4 @@
-import { Pill, Clock, AlertTriangle, ChevronRight } from "lucide-react";
+import { Pill, Clock, AlertTriangle, ChevronRight, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
@@ -9,6 +9,7 @@ interface MedicationCardProps {
   nextDose?: string;
   hasInteraction?: boolean;
   interactionLevel?: "mild" | "moderate" | "severe";
+  linkedRecordTitle?: string | null;
   onClick?: () => void;
 }
 
@@ -19,6 +20,7 @@ export function MedicationCard({
   nextDose,
   hasInteraction,
   interactionLevel = "mild",
+  linkedRecordTitle,
   onClick,
 }: MedicationCardProps) {
   const interactionStyles = {
@@ -56,6 +58,12 @@ export function MedicationCard({
           )}
         </div>
         <p className="text-sm text-muted-foreground">{dosage} • {frequency}</p>
+        {linkedRecordTitle && (
+          <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
+            <FileText className="w-3 h-3" />
+            <span className="truncate">{linkedRecordTitle}</span>
+          </div>
+        )}
         {nextDose && (
           <div className="flex items-center gap-1 mt-1 text-xs text-primary">
             <Clock className="w-3 h-3" />
