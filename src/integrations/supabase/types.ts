@@ -779,6 +779,7 @@ export type Database = {
           instructions: string | null
           intake_schedule: Json | null
           is_active: boolean | null
+          medical_record_id: string | null
           name: string
           reminder_enabled: boolean | null
           reminder_times: Json | null
@@ -799,6 +800,7 @@ export type Database = {
           instructions?: string | null
           intake_schedule?: Json | null
           is_active?: boolean | null
+          medical_record_id?: string | null
           name: string
           reminder_enabled?: boolean | null
           reminder_times?: Json | null
@@ -819,6 +821,7 @@ export type Database = {
           instructions?: string | null
           intake_schedule?: Json | null
           is_active?: boolean | null
+          medical_record_id?: string | null
           name?: string
           reminder_enabled?: boolean | null
           reminder_times?: Json | null
@@ -832,6 +835,13 @@ export type Database = {
             columns: ["family_profile_id"]
             isOneToOne: false
             referencedRelation: "family_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "medications_medical_record_id_fkey"
+            columns: ["medical_record_id"]
+            isOneToOne: false
+            referencedRelation: "medical_records"
             referencedColumns: ["id"]
           },
         ]
