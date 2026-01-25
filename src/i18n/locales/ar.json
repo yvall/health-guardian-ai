@@ -146,7 +146,11 @@
     "detected": "تم اكتشافها",
     "acknowledge": "تأكيد",
     "enableNotifications": "تفعيل الإشعارات",
-    "getReminded": "احصل على تذكير عندما يحين وقت تناول دوائك"
+    "getReminded": "احصل على تذكير عندما يحين وقت تناول دوائك",
+    "manualEntryDesc": "أدخل تفاصيل الدواء يدوياً",
+    "uploadDesc": "سيستخرج الذكاء الاصطناعي الأدوية من الوصفة",
+    "saveMedication": "حفظ الدواء",
+    "selected": "محدد"
   },
   "mental": {
     "title": "الصحة النفسية",

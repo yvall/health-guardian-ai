@@ -146,7 +146,11 @@
     "detected": "rilevate",
     "acknowledge": "Conferma",
     "enableNotifications": "Attiva notifiche",
-    "getReminded": "Ricevi promemoria quando è ora di prendere il farmaco"
+    "getReminded": "Ricevi promemoria quando è ora di prendere il farmaco",
+    "manualEntryDesc": "Inserisci i dettagli del farmaco manualmente",
+    "uploadDesc": "L'IA estrarrà i farmaci dalla ricetta",
+    "saveMedication": "Salva farmaco",
+    "selected": "selezionato/i"
   },
   "mental": {
     "title": "Benessere mentale",

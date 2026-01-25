@@ -181,7 +181,11 @@
     "medicationUpdated": "Medication updated successfully",
     "medicationDeleted": "Medication deleted",
     "reminderEnabled": "Reminder enabled",
-    "reminderDisabled": "Reminder disabled"
+    "reminderDisabled": "Reminder disabled",
+    "manualEntryDesc": "Enter medication details manually",
+    "uploadDesc": "AI will extract medications from prescription",
+    "saveMedication": "Save Medication",
+    "selected": "selected"
   },
   "mental": {
     "title": "Mental Wellness",

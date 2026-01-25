@@ -169,7 +169,11 @@
     "detected": "erkannt",
     "acknowledge": "Bestätigen",
     "enableNotifications": "Benachrichtigungen aktivieren",
-    "getReminded": "Werden Sie erinnert, wenn es Zeit ist, Ihr Medikament einzunehmen"
+    "getReminded": "Werden Sie erinnert, wenn es Zeit ist, Ihr Medikament einzunehmen",
+    "manualEntryDesc": "Medikamentendetails manuell eingeben",
+    "uploadDesc": "KI extrahiert Medikamente aus dem Rezept",
+    "saveMedication": "Medikament speichern",
+    "selected": "ausgewählt"
   },
   "mental": {
     "title": "Mentales Wohlbefinden",
