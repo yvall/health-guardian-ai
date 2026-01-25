@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { BookOpen, Plus, ChevronRight, Trash2, Mic, MicOff, Edit2 } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { BookOpen, Plus, ChevronRight, Trash2, Mic, MicOff, Edit2, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -15,9 +15,10 @@ import { useRecentJournals, useAddJournal, useSoftDeleteJournal, useUpdateJourna
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
+import { supabase } from "@/integrations/supabase/client";
 
 const Journals = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [showNewDialog, setShowNewDialog] = useState(false);
   const [newEntry, setNewEntry] = useState({ title: "", content: "", mood: "" });
@@ -30,6 +31,11 @@ const Journals = () => {
   const addJournal = useAddJournal();
   const softDeleteJournal = useSoftDeleteJournal();
   const updateJournal = useUpdateJournal();
+
+  // Translation state for journals
+  const [translationMap, setTranslationMap] = useState<Record<string, { title: string; content: string | null }>>({});
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [lastTranslatedLanguage, setLastTranslatedLanguage] = useState<string | null>(null);
 
   const moods = [
     { emoji: "😊", value: "great" },
@@ -68,6 +74,67 @@ const Journals = () => {
       stopListening();
     }
   }, [showNewDialog, editingJournal, isListening, stopListening]);
+
+  // Auto-translate journals when language changes
+  const translateJournals = useCallback(async (targetLanguage: string) => {
+    if (!recentJournals || recentJournals.length === 0) return;
+    
+    setIsTranslating(true);
+    try {
+      const itemsToTranslate = recentJournals.map(journal => ({
+        id: journal.id,
+        title: journal.title,
+        description: journal.content,
+      }));
+
+      const { data, error } = await supabase.functions.invoke('translate-medical-content', {
+        body: { items: itemsToTranslate, targetLanguage }
+      });
+
+      if (error) throw error;
+      
+      if (data?.translations) {
+        const newMap: Record<string, { title: string; content: string | null }> = {};
+        Object.entries(data.translations).forEach(([id, translation]: [string, any]) => {
+          newMap[id] = {
+            title: translation.title,
+            content: translation.description,
+          };
+        });
+        setTranslationMap(newMap);
+        setLastTranslatedLanguage(targetLanguage);
+      }
+    } catch (error) {
+      console.error('Translation error:', error);
+    } finally {
+      setIsTranslating(false);
+    }
+  }, [recentJournals]);
+
+  // Auto-translate on language change
+  useEffect(() => {
+    const currentLang = i18n.language?.split('-')[0] || 'en';
+    
+    if (currentLang === 'en') {
+      setTranslationMap({});
+      setLastTranslatedLanguage(null);
+      return;
+    }
+
+    if (recentJournals && recentJournals.length > 0 && currentLang !== lastTranslatedLanguage) {
+      translateJournals(currentLang);
+    }
+  }, [i18n.language, recentJournals, lastTranslatedLanguage, translateJournals]);
+
+  // Helper to get display title for journal
+  const getDisplayTitle = (journal: { id: string; title: string }) => {
+    return translationMap[journal.id]?.title || journal.title;
+  };
+
+  // Helper to get display content for journal
+  const getDisplayContent = (journal: { id: string; content: string }) => {
+    return translationMap[journal.id]?.content || journal.content;
+  };
 
   const toggleVoiceInput = () => {
     if (isListening) {
@@ -164,6 +231,14 @@ const Journals = () => {
       />
 
       <div className="px-4 py-6 space-y-6">
+        {/* Translation Status Indicator */}
+        {isTranslating && (
+          <div className="flex items-center gap-2 p-2 bg-primary/5 rounded-lg border border-primary/10">
+            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+            <span className="text-sm text-muted-foreground">{t("records.translating") || "Translating journals..."}</span>
+          </div>
+        )}
+
         {/* View All Journals Tile */}
         <Card 
           className="cursor-pointer hover:shadow-md transition-all bg-gradient-to-br from-blue-500/10 to-blue-500/5 border-blue-500/20"
@@ -204,14 +279,14 @@ const Journals = () => {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between mb-1">
                           <h3 className="font-medium text-foreground truncate">
-                            {journal.title}
+                            {getDisplayTitle(journal)}
                           </h3>
                           <span className="text-xs text-muted-foreground ml-2 flex-shrink-0">
                             {format(new Date(journal.created_at), "MMM d, h:mm a")}
                           </span>
                         </div>
                         <p className="text-sm text-muted-foreground line-clamp-2">
-                          {journal.content}
+                          {getDisplayContent(journal)}
                         </p>
                       </div>
                       <div className="flex gap-1 flex-shrink-0">
