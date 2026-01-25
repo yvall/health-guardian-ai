@@ -22,6 +22,7 @@ import { useMedications, useAddMedication, useUpdateMedication, useDeleteMedicat
 import { useMedicationReminders } from "@/hooks/useMedicationReminders";
 import { useUnacknowledgedInteractions, useAcknowledgeInteraction, useDrugInteractions } from "@/hooks/useDrugInteractions";
 import { useDocumentParser, ParsedMedicalDocument } from "@/hooks/useDocumentParser";
+import { useMedicalRecords } from "@/hooks/useMedicalRecords";
 import { toast } from "sonner";
 
 const Medications = () => {
@@ -49,6 +50,7 @@ const Medications = () => {
     instructions: "",
     reminder_enabled: false,
     reminder_times: [] as string[],
+    medical_record_id: null as string | null,
   });
 
   // Form state for editing
@@ -60,6 +62,7 @@ const Medications = () => {
     reminder_enabled: false,
     reminder_times: [] as string[],
     is_active: true,
+    medical_record_id: null as string | null,
   });
 
   const [newReminderTime, setNewReminderTime] = useState("08:00");
@@ -70,6 +73,7 @@ const Medications = () => {
   const [lastTranslatedLanguage, setLastTranslatedLanguage] = useState<string | null>(null);
 
   const { data: medications, isLoading } = useMedications();
+  const { data: medicalRecords } = useMedicalRecords();
   const { data: unacknowledgedInteractions } = useUnacknowledgedInteractions();
   const { data: allInteractions } = useDrugInteractions();
   const acknowledgeInteraction = useAcknowledgeInteraction();
@@ -90,6 +94,7 @@ const Medications = () => {
         reminder_enabled: editingMed.reminder_enabled || false,
         reminder_times: Array.isArray(editingMed.reminder_times) ? editingMed.reminder_times : [],
         is_active: editingMed.is_active ?? true,
+        medical_record_id: editingMed.medical_record_id || null,
       });
     }
   }, [editingMed]);
@@ -228,6 +233,7 @@ const Medications = () => {
         is_active: true,
         reminder_enabled: newMed.reminder_enabled,
         reminder_times: newMed.reminder_times.length > 0 ? newMed.reminder_times : null,
+        medical_record_id: newMed.medical_record_id,
       });
       toast.success("Medication added successfully");
       setShowAddDialog(false);
@@ -238,6 +244,7 @@ const Medications = () => {
         instructions: "",
         reminder_enabled: false,
         reminder_times: [],
+        medical_record_id: null,
       });
     } catch (error) {
       toast.error("Failed to add medication");
@@ -257,6 +264,7 @@ const Medications = () => {
         reminder_enabled: editForm.reminder_enabled,
         reminder_times: editForm.reminder_times.length > 0 ? editForm.reminder_times : null,
         is_active: editForm.is_active,
+        medical_record_id: editForm.medical_record_id,
       });
       toast.success("Medication updated successfully");
       setShowEditDialog(false);
@@ -342,6 +350,7 @@ const Medications = () => {
             instructions: "",
             reminder_enabled: false,
             reminder_times: [],
+            medical_record_id: null,
           });
         }
       }}>
@@ -393,6 +402,27 @@ const Medications = () => {
                 onChange={(e) => setNewMed({ ...newMed, instructions: e.target.value })}
                 placeholder={t("medications.instructionsPlaceholder") || "e.g., Take with food"}
               />
+            </div>
+
+            {/* Link to Medical Record */}
+            <div className="space-y-2">
+              <Label htmlFor="med-record">{t("medications.linkedRecord") || "Linked Medical Record"}</Label>
+              <Select
+                value={newMed.medical_record_id || "none"}
+                onValueChange={(value) => setNewMed({ ...newMed, medical_record_id: value === "none" ? null : value })}
+              >
+                <SelectTrigger id="med-record">
+                  <SelectValue placeholder={t("medications.selectRecord") || "Select a record (optional)"} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t("common.none") || "None"}</SelectItem>
+                  {medicalRecords?.map((record) => (
+                    <SelectItem key={record.id} value={record.id}>
+                      {record.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Reminder Toggle */}
@@ -705,6 +735,27 @@ const Medications = () => {
                 value={editForm.instructions}
                 onChange={(e) => setEditForm({ ...editForm, instructions: e.target.value })}
               />
+            </div>
+
+            {/* Link to Medical Record */}
+            <div className="space-y-2">
+              <Label>{t("medications.linkedRecord") || "Linked Medical Record"}</Label>
+              <Select
+                value={editForm.medical_record_id || "none"}
+                onValueChange={(value) => setEditForm({ ...editForm, medical_record_id: value === "none" ? null : value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={t("medications.selectRecord") || "Select a record (optional)"} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">{t("common.none") || "None"}</SelectItem>
+                  {medicalRecords?.map((record) => (
+                    <SelectItem key={record.id} value={record.id}>
+                      {record.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             {/* Status */}
