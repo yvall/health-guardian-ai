@@ -124,7 +124,16 @@
     "uploading": "Téléchargement...",
     "moveToBinTitle": "Déplacer vers la corbeille?",
     "moveToBinDescription": "Ce dossier sera déplacé vers la corbeille et conservé 90 jours avant suppression définitive. Vous pouvez le restaurer à tout moment depuis la corbeille.",
-    "moveToBin": "Déplacer vers la corbeille"
+    "moveToBin": "Déplacer vers la corbeille",
+    "categoryDiagnosis": "Diagnostic",
+    "categoryIllness": "Maladie & Symptômes",
+    "categoryLaboratory": "Laboratoire",
+    "categoryImaging": "Imagerie",
+    "categoryPrescription": "Ordonnance",
+    "categoryGeneral": "Général",
+    "categoryOther": "Autre",
+    "translateRecords": "Traduire les dossiers",
+    "translating": "Traduction en cours..."
   },
   "medications": {
     "title": "Médicaments",

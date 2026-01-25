@@ -124,7 +124,16 @@
     "uploading": "جاري الرفع...",
     "moveToBinTitle": "نقل إلى سلة المحذوفات؟",
     "moveToBinDescription": "سيتم نقل هذا السجل إلى سلة المحذوفات وحفظه لمدة 90 يوماً قبل الحذف النهائي. يمكنك استعادته في أي وقت من سلة المحذوفات.",
-    "moveToBin": "نقل إلى سلة المحذوفات"
+    "moveToBin": "نقل إلى سلة المحذوفات",
+    "categoryDiagnosis": "تشخيص",
+    "categoryIllness": "مرض وأعراض",
+    "categoryLaboratory": "مختبر",
+    "categoryImaging": "تصوير",
+    "categoryPrescription": "وصفة طبية",
+    "categoryGeneral": "عام",
+    "categoryOther": "أخرى",
+    "translateRecords": "ترجمة السجلات",
+    "translating": "جاري الترجمة..."
   },
   "medications": {
     "title": "الأدوية",

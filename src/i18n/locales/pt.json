@@ -124,7 +124,16 @@
     "uploading": "Enviando...",
     "moveToBinTitle": "Mover para a lixeira?",
     "moveToBinDescription": "Este registro será movido para a lixeira e mantido por 90 dias antes da exclusão permanente. Você pode restaurá-lo a qualquer momento da lixeira.",
-    "moveToBin": "Mover para a lixeira"
+    "moveToBin": "Mover para a lixeira",
+    "categoryDiagnosis": "Diagnóstico",
+    "categoryIllness": "Doença e Sintomas",
+    "categoryLaboratory": "Laboratório",
+    "categoryImaging": "Imagem",
+    "categoryPrescription": "Receita",
+    "categoryGeneral": "Geral",
+    "categoryOther": "Outro",
+    "translateRecords": "Traduzir registros",
+    "translating": "Traduzindo..."
   },
   "medications": {
     "title": "Medicamentos",

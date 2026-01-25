@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage, Share2, LayoutGrid, List } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage, Share2, LayoutGrid, List, Languages, Loader2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -34,9 +34,10 @@ import { toast } from "sonner";
 import { ShareRecordDialog } from "@/components/records/ShareRecordDialog";
 import { RecordListItem } from "@/components/records/RecordListItem";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { supabase } from "@/integrations/supabase/client";
 
 const Records = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [showUploadDialog, setShowUploadDialog] = useState(false);
@@ -47,6 +48,10 @@ const Records = () => {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [shareRecord, setShareRecord] = useState<{ id: string; title: string } | null>(null);
   const [viewMode, setViewMode] = useState<"cards" | "compact">("cards");
+  
+  // AI Translation state
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [translationMap, setTranslationMap] = useState<Record<string, { title: string; description: string | null }>>({});
 
   const { data: records, isLoading } = useMedicalRecords();
   const addRecord = useAddMedicalRecord();
@@ -118,7 +123,61 @@ const Records = () => {
     { value: "other", label: t("records.other") },
   ];
 
+  // Category mapping for translations
+  const categoryKeys: Record<string, string> = {
+    "all": "common.all",
+    "Diagnosis": "records.categoryDiagnosis",
+    "Illness & Symptoms": "records.categoryIllness",
+    "Laboratory": "records.categoryLaboratory",
+    "Imaging": "records.categoryImaging",
+    "Prescription": "records.categoryPrescription",
+    "General": "records.categoryGeneral",
+    "Other": "records.categoryOther",
+  };
+
   const categories = ["all", "Diagnosis", "Illness & Symptoms", "Laboratory", "Imaging", "Prescription", "General", "Other"];
+  
+  // Get translated category label
+  const getCategoryLabel = (cat: string) => {
+    return t(categoryKeys[cat] || cat);
+  };
+
+  // AI Translation function
+  const translateRecords = async () => {
+    if (!records || records.length === 0 || i18n.language === 'en') return;
+    
+    setIsTranslating(true);
+    try {
+      const itemsToTranslate = records.map(record => ({
+        id: record.id,
+        title: record.title,
+        description: record.description || undefined,
+      }));
+
+      const { data, error } = await supabase.functions.invoke('translate-medical-content', {
+        body: {
+          items: itemsToTranslate,
+          targetLanguage: i18n.language,
+        },
+      });
+
+      if (error) throw error;
+      
+      if (data?.translations) {
+        setTranslationMap(data.translations);
+      }
+    } catch (error) {
+      console.error('Translation error:', error);
+      toast.error(t('health.translationFailed'));
+    } finally {
+      setIsTranslating(false);
+    }
+  };
+
+  // Get display title (translated or original)
+  const getDisplayTitle = (record: { id: string; title: string }) => {
+    return translationMap[record.id]?.title || record.title;
+  };
 
   const handleAddRecord = async () => {
     if (!newRecord.title.trim()) {
@@ -572,7 +631,7 @@ const Records = () => {
                 <SelectContent>
                   {categories.filter(c => c !== "all").map((cat) => (
                     <SelectItem key={cat} value={cat}>
-                      {cat}
+                      {getCategoryLabel(cat)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -672,7 +731,7 @@ const Records = () => {
                 <SelectContent>
                   {categories.filter(c => c !== "all").map((cat) => (
                     <SelectItem key={cat} value={cat}>
-                      {cat}
+                      {getCategoryLabel(cat)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -725,7 +784,7 @@ const Records = () => {
             <SelectContent>
               {categories.map((cat) => (
                 <SelectItem key={cat} value={cat}>
-                  {cat === "all" ? t("records.allTypes") : cat}
+                  {getCategoryLabel(cat)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -749,10 +808,30 @@ const Records = () => {
               className="cursor-pointer whitespace-nowrap"
               onClick={() => setCategoryFilter(cat)}
             >
-              {cat === "all" ? t("common.all") : cat}
+              {getCategoryLabel(cat)}
             </Badge>
           ))}
         </div>
+
+        {/* AI Translation Button - show if not English and records exist */}
+        {i18n.language !== 'en' && records && records.length > 0 && (
+          <div className="flex justify-end">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={translateRecords}
+              disabled={isTranslating}
+              className="gap-2"
+            >
+              {isTranslating ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Languages className="w-4 h-4" />
+              )}
+              {isTranslating ? t("records.translating") : t("records.translateRecords")}
+            </Button>
+          </div>
+        )}
 
         {/* AI Analysis Card */}
         <div 
@@ -787,10 +866,14 @@ const Records = () => {
                   {filteredRecords.map((record) => (
                     <RecordListItem
                       key={record.id}
-                      record={record}
+                      record={{
+                        ...record,
+                        title: getDisplayTitle(record),
+                        category: record.category ? getCategoryLabel(record.category) : undefined,
+                      }}
                       onView={() => openViewDialog(record)}
                       onDownload={() => handleDownload(record)}
-                      onShare={() => setShareRecord({ id: record.id, title: record.title })}
+                      onShare={() => setShareRecord({ id: record.id, title: getDisplayTitle(record) })}
                       onEdit={() => openEditDialog(record)}
                       onDelete={() => setDeleteConfirmId(record.id)}
                     />
@@ -804,10 +887,10 @@ const Records = () => {
                     <div className="flex overflow-hidden">
                       <div className="flex-1 min-w-0" onClick={() => openEditDialog(record)}>
                         <RecordCard
-                          title={record.title}
+                          title={getDisplayTitle(record)}
                           type={getRecordTypeDisplay(record.record_type)}
                           date={record.record_date ? new Date(record.record_date).toLocaleDateString() : "No date"}
-                          category={record.category || "General"}
+                          category={getCategoryLabel(record.category || "General")}
                           hasFile={!!record.file_url}
                         />
                       </div>
@@ -836,7 +919,7 @@ const Records = () => {
                           variant="ghost" 
                           size="icon" 
                           className="h-8 w-8"
-                          onClick={() => setShareRecord({ id: record.id, title: record.title })}
+                          onClick={() => setShareRecord({ id: record.id, title: getDisplayTitle(record) })}
                         >
                           <Share2 className="w-4 h-4" />
                         </Button>

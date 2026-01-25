@@ -152,7 +152,16 @@
     "uploading": "Uploading...",
     "moveToBinTitle": "Move to Recycle Bin?",
     "moveToBinDescription": "This record will be moved to the recycle bin and kept for 90 days before permanent deletion. You can restore it anytime from the recycle bin.",
-    "moveToBin": "Move to Recycle Bin"
+    "moveToBin": "Move to Recycle Bin",
+    "categoryDiagnosis": "Diagnosis",
+    "categoryIllness": "Illness & Symptoms",
+    "categoryLaboratory": "Laboratory",
+    "categoryImaging": "Imaging",
+    "categoryPrescription": "Prescription",
+    "categoryGeneral": "General",
+    "categoryOther": "Other",
+    "translateRecords": "Translate records",
+    "translating": "Translating..."
   },
   "medications": {
     "title": "Medications",
