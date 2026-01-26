@@ -139,7 +139,12 @@
     "predictionDisclaimer": "هذا التنبؤ بالذكاء الاصطناعي لأغراض تعليمية فقط ولا ينبغي أن يحل محل المشورة الطبية المهنية. استشر دائمًا المتخصصين في الرعاية الصحية.",
     "analyzingRecord": "جاري التحليل",
     "generatingPrediction": "تحليل بياناتك الصحية...",
-    "regeneratePrediction": "إعادة التوليد"
+    "regeneratePrediction": "إعادة التوليد",
+    "savePrediction": "حفظ في السجل",
+    "predictionSaved": "تم حفظ التنبؤ في السجل",
+    "savePredictionFailed": "فشل في حفظ التنبؤ",
+    "predictionSavedStatus": "محفوظ في السجل",
+    "savedOn": "حُفظ في"
   },
   "medications": {
     "title": "الأدوية",

@@ -48,7 +48,7 @@ const Records = () => {
   const [editingRecord, setEditingRecord] = useState<any>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [shareRecord, setShareRecord] = useState<{ id: string; title: string } | null>(null);
-  const [predictionRecord, setPredictionRecord] = useState<{ id: string; title: string } | null>(null);
+  const [predictionRecord, setPredictionRecord] = useState<{ id: string; title: string; aiPrediction?: string | null; aiPredictionDate?: string | null } | null>(null);
   const [viewMode, setViewMode] = useState<"cards" | "compact">("cards");
   
   // AI Translation state
@@ -882,7 +882,7 @@ const Records = () => {
                       onShare={() => setShareRecord({ id: record.id, title: getDisplayTitle(record) })}
                       onEdit={() => openEditDialog(record)}
                       onDelete={() => setDeleteConfirmId(record.id)}
-                      onAiPrediction={(record.category === "Illness & Symptoms" || record.category === "Diagnosis") ? () => setPredictionRecord({ id: record.id, title: getDisplayTitle(record) }) : undefined}
+                      onAiPrediction={(record.category === "Illness & Symptoms" || record.category === "Diagnosis") ? () => setPredictionRecord({ id: record.id, title: getDisplayTitle(record), aiPrediction: (record as any).ai_prediction, aiPredictionDate: (record as any).ai_prediction_generated_at }) : undefined}
                     />
                   ))}
                 </CardContent>
@@ -908,7 +908,7 @@ const Records = () => {
                             variant="ghost" 
                             size="icon" 
                             className="h-8 w-8 text-primary hover:text-primary"
-                            onClick={() => setPredictionRecord({ id: record.id, title: getDisplayTitle(record) })}
+                            onClick={() => setPredictionRecord({ id: record.id, title: getDisplayTitle(record), aiPrediction: (record as any).ai_prediction, aiPredictionDate: (record as any).ai_prediction_generated_at })}
                             title={t("records.aiPrediction", "AI Recovery Prediction")}
                           >
                             <Brain className="w-4 h-4" />
@@ -1072,6 +1072,8 @@ const Records = () => {
           onOpenChange={(open) => !open && setPredictionRecord(null)}
           recordId={predictionRecord.id}
           recordTitle={predictionRecord.title}
+          existingPrediction={predictionRecord.aiPrediction}
+          existingPredictionDate={predictionRecord.aiPredictionDate}
         />
       )}
 
