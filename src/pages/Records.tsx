@@ -882,7 +882,7 @@ const Records = () => {
                       onShare={() => setShareRecord({ id: record.id, title: getDisplayTitle(record) })}
                       onEdit={() => openEditDialog(record)}
                       onDelete={() => setDeleteConfirmId(record.id)}
-                      onAiPrediction={record.category === "Illness & Symptoms" ? () => setPredictionRecord({ id: record.id, title: getDisplayTitle(record) }) : undefined}
+                      onAiPrediction={(record.category === "Illness & Symptoms" || record.category === "Diagnosis") ? () => setPredictionRecord({ id: record.id, title: getDisplayTitle(record) }) : undefined}
                     />
                   ))}
                 </CardContent>
@@ -902,8 +902,8 @@ const Records = () => {
                         />
                       </div>
                       <div className="flex flex-col justify-center px-2 border-l gap-1 shrink-0">
-                        {/* AI Prediction Button - Show for Illness & Symptoms records */}
-                        {record.category === "Illness & Symptoms" && (
+                        {/* AI Prediction Button - Show for Illness & Symptoms and Diagnosis records */}
+                        {(record.category === "Illness & Symptoms" || record.category === "Diagnosis") && (
                           <Button 
                             variant="ghost" 
                             size="icon" 
