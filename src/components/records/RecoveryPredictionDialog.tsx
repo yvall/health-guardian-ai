@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Brain, Loader2, AlertTriangle, RefreshCw, Save, Check, Pill, AlertCircle, History } from "lucide-react";
+import { Brain, Loader2, AlertTriangle, RefreshCw, Save, Check, Pill, AlertCircle, History, Activity } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import {
@@ -29,6 +29,7 @@ interface RecoveryPredictionDialogProps {
 interface DataSummary {
   medicationsCount: number;
   allergiesCount: number;
+  healthMetricsCount: number;
   isLoading: boolean;
 }
 
@@ -52,6 +53,7 @@ export function RecoveryPredictionDialog({
   const [dataSummary, setDataSummary] = useState<DataSummary>({
     medicationsCount: 0,
     allergiesCount: 0,
+    healthMetricsCount: 0,
     isLoading: true,
   });
 
@@ -61,7 +63,7 @@ export function RecoveryPredictionDialog({
       const fetchDataSummary = async () => {
         setDataSummary(prev => ({ ...prev, isLoading: true }));
         
-        const [medicationsRes, allergiesRes] = await Promise.all([
+        const [medicationsRes, allergiesRes, metricsRes] = await Promise.all([
           supabase
             .from("medications")
             .select("id", { count: "exact", head: true })
@@ -71,11 +73,16 @@ export function RecoveryPredictionDialog({
             .from("allergies")
             .select("id", { count: "exact", head: true })
             .eq("user_id", user.id),
+          supabase
+            .from("health_metrics")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", user.id),
         ]);
 
         setDataSummary({
           medicationsCount: medicationsRes.count || 0,
           allergiesCount: allergiesRes.count || 0,
+          healthMetricsCount: metricsRes.count || 0,
           isLoading: false,
         });
       };
@@ -171,7 +178,7 @@ export function RecoveryPredictionDialog({
       setPrediction(null);
       setError(null);
       setIsSaved(false);
-      setDataSummary({ medicationsCount: 0, allergiesCount: 0, isLoading: true });
+      setDataSummary({ medicationsCount: 0, allergiesCount: 0, healthMetricsCount: 0, isLoading: true });
     }
   };
 
@@ -245,6 +252,13 @@ export function RecoveryPredictionDialog({
                       {t("records.knownAllergies", "Known allergies")}:
                     </span>
                     <span className="font-medium text-foreground">{dataSummary.allergiesCount}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Activity className="w-4 h-4 text-chart-2" />
+                    <span className="text-muted-foreground">
+                      {t("records.healthMetrics", "Health metrics")}:
+                    </span>
+                    <span className="font-medium text-foreground">{dataSummary.healthMetricsCount}</span>
                   </div>
                 </div>
               )}
