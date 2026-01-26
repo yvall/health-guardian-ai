@@ -146,6 +146,7 @@
     "dataBeingAnalyzed": "Dados sendo analisados",
     "activeMedications": "Medicamentos ativos",
     "knownAllergies": "Alergias conhecidas",
+    "healthMetrics": "Métricas de saúde",
     "generatePrediction": "Gerar análise IA",
     "predictionSavedStatus": "Salvo no registro",
     "savedOn": "Salvo em",

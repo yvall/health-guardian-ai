@@ -148,6 +148,7 @@
     "dataBeingAnalyzed": "البيانات قيد التحليل",
     "activeMedications": "الأدوية النشطة",
     "knownAllergies": "الحساسيات المعروفة",
+    "healthMetrics": "المقاييس الصحية",
     "generatePrediction": "إنشاء تحليل الذكاء الاصطناعي",
     "viewHistory": "السجل",
     "predictionHistory": "سجل التنبؤات",

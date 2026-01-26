@@ -171,6 +171,7 @@
     "dataBeingAnalyzed": "Analysierte Daten",
     "activeMedications": "Aktive Medikamente",
     "knownAllergies": "Bekannte Allergien",
+    "healthMetrics": "Gesundheitsmessungen",
     "generatePrediction": "KI-Analyse generieren",
     "viewHistory": "Verlauf",
     "predictionHistory": "Prognoseverlauf",
