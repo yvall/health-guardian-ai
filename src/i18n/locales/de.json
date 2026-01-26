@@ -156,7 +156,13 @@
     "categoryGeneral": "Allgemein",
     "categoryOther": "Sonstiges",
     "translateRecords": "Einträge übersetzen",
-    "translating": "Übersetzung läuft..."
+    "translating": "Übersetzung läuft...",
+    "aiPrediction": "KI-Genesungsprognose",
+    "recoveryPrediction": "KI-Genesungsprognose",
+    "predictionDisclaimer": "Diese KI-Prognose dient nur zu Bildungszwecken und sollte keinen professionellen medizinischen Rat ersetzen. Konsultieren Sie immer medizinische Fachkräfte.",
+    "analyzingRecord": "Analysiere",
+    "generatingPrediction": "Ihre Gesundheitsdaten werden analysiert...",
+    "regeneratePrediction": "Neu generieren"
   },
   "medications": {
     "title": "Medikamente",

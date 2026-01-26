@@ -133,7 +133,13 @@
     "categoryGeneral": "Geral",
     "categoryOther": "Outro",
     "translateRecords": "Traduzir registros",
-    "translating": "Traduzindo..."
+    "translating": "Traduzindo...",
+    "aiPrediction": "Previsão IA de recuperação",
+    "recoveryPrediction": "Previsão IA de recuperação",
+    "predictionDisclaimer": "Esta previsão de IA é apenas para fins educacionais e não deve substituir o aconselhamento médico profissional. Sempre consulte profissionais de saúde.",
+    "analyzingRecord": "Analisando",
+    "generatingPrediction": "Analisando seus dados de saúde...",
+    "regeneratePrediction": "Regenerar"
   },
   "medications": {
     "title": "Medicamentos",
