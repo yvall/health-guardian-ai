@@ -144,7 +144,11 @@
     "predictionSaved": "Previsione salvata nel documento",
     "savePredictionFailed": "Errore nel salvataggio della previsione",
     "predictionSavedStatus": "Salvato nel documento",
-    "savedOn": "Salvato il"
+    "savedOn": "Salvato il",
+    "dataBeingAnalyzed": "Dati in analisi",
+    "activeMedications": "Farmaci attivi",
+    "knownAllergies": "Allergie note",
+    "generatePrediction": "Genera analisi IA"
   },
   "medications": {
     "title": "Farmaci",

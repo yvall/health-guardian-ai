@@ -144,7 +144,11 @@
     "predictionSaved": "تم حفظ التنبؤ في السجل",
     "savePredictionFailed": "فشل في حفظ التنبؤ",
     "predictionSavedStatus": "محفوظ في السجل",
-    "savedOn": "حُفظ في"
+    "savedOn": "حُفظ في",
+    "dataBeingAnalyzed": "البيانات قيد التحليل",
+    "activeMedications": "الأدوية النشطة",
+    "knownAllergies": "الحساسيات المعروفة",
+    "generatePrediction": "إنشاء تحليل الذكاء الاصطناعي"
   },
   "medications": {
     "title": "الأدوية",

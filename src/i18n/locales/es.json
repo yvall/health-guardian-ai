@@ -143,6 +143,10 @@
     "savePrediction": "Guardar en el registro",
     "predictionSaved": "Predicción guardada en el registro",
     "savePredictionFailed": "Error al guardar la predicción",
+    "dataBeingAnalyzed": "Datos analizados",
+    "activeMedications": "Medicamentos activos",
+    "knownAllergies": "Alergias conocidas",
+    "generatePrediction": "Generar análisis IA",
     "predictionSavedStatus": "Guardado en el registro",
     "savedOn": "Guardado el"
   },

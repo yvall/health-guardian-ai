@@ -167,7 +167,11 @@
     "predictionSaved": "Prognose im Eintrag gespeichert",
     "savePredictionFailed": "Speichern der Prognose fehlgeschlagen",
     "predictionSavedStatus": "Im Eintrag gespeichert",
-    "savedOn": "Gespeichert am"
+    "savedOn": "Gespeichert am",
+    "dataBeingAnalyzed": "Analysierte Daten",
+    "activeMedications": "Aktive Medikamente",
+    "knownAllergies": "Bekannte Allergien",
+    "generatePrediction": "KI-Analyse generieren"
   },
   "medications": {
     "title": "Medikamente",
