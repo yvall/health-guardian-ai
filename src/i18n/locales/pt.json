@@ -139,7 +139,12 @@
     "predictionDisclaimer": "Esta previsão de IA é apenas para fins educacionais e não deve substituir o aconselhamento médico profissional. Sempre consulte profissionais de saúde.",
     "analyzingRecord": "Analisando",
     "generatingPrediction": "Analisando seus dados de saúde...",
-    "regeneratePrediction": "Regenerar"
+    "regeneratePrediction": "Regenerar",
+    "savePrediction": "Salvar no registro",
+    "predictionSaved": "Previsão salva no registro",
+    "savePredictionFailed": "Falha ao salvar previsão",
+    "predictionSavedStatus": "Salvo no registro",
+    "savedOn": "Salvo em"
   },
   "medications": {
     "title": "Medicamentos",

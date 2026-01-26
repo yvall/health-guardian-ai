@@ -702,6 +702,8 @@ export type Database = {
       }
       medical_records: {
         Row: {
+          ai_prediction: string | null
+          ai_prediction_generated_at: string | null
           category: string | null
           created_at: string
           deleted_at: string | null
@@ -720,6 +722,8 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          ai_prediction?: string | null
+          ai_prediction_generated_at?: string | null
           category?: string | null
           created_at?: string
           deleted_at?: string | null
@@ -738,6 +742,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          ai_prediction?: string | null
+          ai_prediction_generated_at?: string | null
           category?: string | null
           created_at?: string
           deleted_at?: string | null

@@ -167,7 +167,12 @@
     "predictionDisclaimer": "This AI prediction is for educational purposes only and should not replace professional medical advice. Always consult with healthcare professionals.",
     "analyzingRecord": "Analyzing",
     "generatingPrediction": "Analyzing your health data...",
-    "regeneratePrediction": "Regenerate"
+    "regeneratePrediction": "Regenerate",
+    "savePrediction": "Save to Record",
+    "predictionSaved": "Prediction saved to record",
+    "savePredictionFailed": "Failed to save prediction",
+    "predictionSavedStatus": "Saved to record",
+    "savedOn": "Saved on"
   },
   "medications": {
     "title": "Medications",

@@ -162,7 +162,12 @@
     "predictionDisclaimer": "Diese KI-Prognose dient nur zu Bildungszwecken und sollte keinen professionellen medizinischen Rat ersetzen. Konsultieren Sie immer medizinische Fachkräfte.",
     "analyzingRecord": "Analysiere",
     "generatingPrediction": "Ihre Gesundheitsdaten werden analysiert...",
-    "regeneratePrediction": "Neu generieren"
+    "regeneratePrediction": "Neu generieren",
+    "savePrediction": "Im Eintrag speichern",
+    "predictionSaved": "Prognose im Eintrag gespeichert",
+    "savePredictionFailed": "Speichern der Prognose fehlgeschlagen",
+    "predictionSavedStatus": "Im Eintrag gespeichert",
+    "savedOn": "Gespeichert am"
   },
   "medications": {
     "title": "Medikamente",

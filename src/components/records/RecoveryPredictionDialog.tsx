@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Brain, Loader2, AlertTriangle, RefreshCw } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Brain, Loader2, AlertTriangle, RefreshCw, Save, Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import {
@@ -13,12 +13,15 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface RecoveryPredictionDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   recordId: string;
   recordTitle: string;
+  existingPrediction?: string | null;
+  existingPredictionDate?: string | null;
 }
 
 export function RecoveryPredictionDialog({
@@ -26,16 +29,30 @@ export function RecoveryPredictionDialog({
   onOpenChange,
   recordId,
   recordTitle,
+  existingPrediction,
+  existingPredictionDate,
 }: RecoveryPredictionDialogProps) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [prediction, setPrediction] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
+
+  // Load existing prediction when dialog opens
+  useEffect(() => {
+    if (open && existingPrediction) {
+      setPrediction(existingPrediction);
+      setIsSaved(true);
+    }
+  }, [open, existingPrediction]);
 
   const fetchPrediction = async () => {
     setIsLoading(true);
     setError(null);
     setPrediction(null);
+    setIsSaved(false);
 
     try {
       const { data, error: fnError } = await supabase.functions.invoke("predict-recovery", {
@@ -61,15 +78,42 @@ export function RecoveryPredictionDialog({
     }
   };
 
+  const savePrediction = async () => {
+    if (!prediction) return;
+
+    setIsSaving(true);
+    try {
+      const { error: updateError } = await supabase
+        .from("medical_records")
+        .update({
+          ai_prediction: prediction,
+          ai_prediction_generated_at: new Date().toISOString(),
+        })
+        .eq("id", recordId);
+
+      if (updateError) throw updateError;
+
+      setIsSaved(true);
+      toast.success(t("records.predictionSaved", "Prediction saved to record"));
+      queryClient.invalidateQueries({ queryKey: ["medical_records"] });
+    } catch (err) {
+      console.error("Save prediction error:", err);
+      toast.error(t("records.savePredictionFailed", "Failed to save prediction"));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
   const handleOpenChange = (newOpen: boolean) => {
     onOpenChange(newOpen);
-    if (newOpen && !prediction && !isLoading) {
+    if (newOpen && !prediction && !isLoading && !existingPrediction) {
       fetchPrediction();
     }
     if (!newOpen) {
       // Reset state when closing
       setPrediction(null);
       setError(null);
+      setIsSaved(false);
     }
   };
 
@@ -94,6 +138,11 @@ export function RecoveryPredictionDialog({
           <div className="text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{t("records.analyzingRecord", "Analyzing")}: </span>
             {recordTitle}
+            {existingPredictionDate && isSaved && (
+              <span className="ml-2 text-xs">
+                ({t("records.savedOn", "Saved on")} {new Date(existingPredictionDate).toLocaleDateString()})
+              </span>
+            )}
           </div>
 
           {isLoading && (
@@ -124,7 +173,29 @@ export function RecoveryPredictionDialog({
           )}
 
           {prediction && !isLoading && (
-            <div className="flex justify-end pt-2 border-t">
+            <div className="flex justify-between items-center pt-2 border-t">
+              <div className="flex items-center gap-2">
+                {isSaved ? (
+                  <span className="text-sm text-muted-foreground flex items-center gap-1">
+                    <Check className="w-4 h-4 text-primary" />
+                    {t("records.predictionSavedStatus", "Saved to record")}
+                  </span>
+                ) : (
+                  <Button
+                    variant="default"
+                    onClick={savePrediction}
+                    disabled={isSaving}
+                    className="gap-2"
+                  >
+                    {isSaving ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Save className="w-4 h-4" />
+                    )}
+                    {t("records.savePrediction", "Save to Record")}
+                  </Button>
+                )}
+              </div>
               <Button variant="outline" onClick={fetchPrediction} className="gap-2">
                 <RefreshCw className="w-4 h-4" />
                 {t("records.regeneratePrediction", "Regenerate")}

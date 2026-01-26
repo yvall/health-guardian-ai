@@ -139,7 +139,12 @@
     "predictionDisclaimer": "此AI预测仅供教育目的，不应替代专业医疗建议。请始终咨询医疗专业人员。",
     "analyzingRecord": "正在分析",
     "generatingPrediction": "正在分析您的健康数据...",
-    "regeneratePrediction": "重新生成"
+    "regeneratePrediction": "重新生成",
+    "savePrediction": "保存到记录",
+    "predictionSaved": "预测已保存到记录",
+    "savePredictionFailed": "保存预测失败",
+    "predictionSavedStatus": "已保存到记录",
+    "savedOn": "保存于"
   },
   "medications": {
     "title": "药物",
