@@ -95,6 +95,16 @@ serve(async (req) => {
       console.error("Health metrics fetch error:", metricsError);
     }
 
+    // Get user's allergies
+    const { data: allergies, error: allergiesError } = await supabaseClient
+      .from("allergies")
+      .select("*")
+      .eq("user_id", user.id);
+
+    if (allergiesError) {
+      console.error("Allergies fetch error:", allergiesError);
+    }
+
     // Build context for AI
     const medicationsList = medications?.map(m => 
       `- ${m.name}${m.dosage ? ` (${m.dosage})` : ""}${m.frequency ? `, ${m.frequency}` : ""}`
@@ -103,6 +113,10 @@ serve(async (req) => {
     const healthContext = healthMetrics?.map(m => 
       `- ${m.metric_type}: ${m.value}${m.secondary_value ? `/${m.secondary_value}` : ""} ${m.unit || ""} (${new Date(m.measured_at).toLocaleDateString()})`
     ).join("\n") || "No recent health metrics";
+
+    const allergiesList = allergies?.map(a => 
+      `- ${a.allergen}${a.severity ? ` (${a.severity})` : ""}${a.reaction ? `: ${a.reaction}` : ""}`
+    ).join("\n") || "No known allergies";
 
     const patientContext = profile ? 
       `Patient age: ${profile.date_of_birth ? Math.floor((Date.now() - new Date(profile.date_of_birth).getTime()) / (365.25 * 24 * 60 * 60 * 1000)) : "Unknown"}, Gender: ${profile.gender || "Not specified"}` :
@@ -123,6 +137,9 @@ Medical Record:
 Current Medications:
 ${medicationsList}
 
+Known Allergies:
+${allergiesList}
+
 Recent Health Metrics:
 ${healthContext}
 
@@ -132,7 +149,7 @@ Please provide:
 1. **Recovery Outlook** (1-5 scale with explanation)
 2. **Key Factors Affecting Recovery**
 3. **Positive Indicators**
-4. **Areas of Concern** (if any)
+4. **Areas of Concern** (if any, including any allergy-related considerations with current treatments)
 5. **General Recommendations**
 6. **Expected Timeline** (general estimate based on typical cases)
 
