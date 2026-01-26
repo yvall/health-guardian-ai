@@ -95,25 +95,29 @@ export function RecordListItem({
         <Badge variant="outline" className={`text-xs ${getTypeColor(record.record_type)}`}>
           {getTypeLabel(record.record_type)}
         </Badge>
-      </div>
+     </div>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
-            <MoreVertical className="w-4 h-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          {onAiPrediction && (
-            <>
-              <DropdownMenuItem onClick={onAiPrediction} className="text-primary">
-                <Brain className="w-4 h-4 mr-2" />
-                {t("records.aiPrediction", "AI Recovery Prediction")}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-            </>
-          )}
-          <DropdownMenuItem onClick={onView}>
+     <div className="flex items-center gap-1 flex-shrink-0">
+       {onAiPrediction && (
+         <Button
+           variant="ghost"
+           size="icon"
+           className="h-8 w-8 bg-primary/10 text-primary hover:bg-primary/20"
+           onClick={onAiPrediction}
+           title={t("records.aiPrediction", "AI Recovery Prediction")}
+         >
+           <Brain className="w-4 h-4" />
+         </Button>
+       )}
+
+       <DropdownMenu>
+         <DropdownMenuTrigger asChild>
+           <Button variant="ghost" size="icon" className="h-8 w-8">
+             <MoreVertical className="w-4 h-4" />
+           </Button>
+         </DropdownMenuTrigger>
+         <DropdownMenuContent align="end">
+           <DropdownMenuItem onClick={onView}>
             <Eye className="w-4 h-4 mr-2" />
             {t("common.view")}
           </DropdownMenuItem>
@@ -136,8 +140,9 @@ export function RecordListItem({
             <Trash2 className="w-4 h-4 mr-2" />
             {t("common.delete")}
           </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+           </DropdownMenuContent>
+         </DropdownMenu>
+       </div>
     </div>
   );
 }
