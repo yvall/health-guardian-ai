@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Brain, Loader2, AlertTriangle, RefreshCw, Save, Check } from "lucide-react";
+import { Brain, Loader2, AlertTriangle, RefreshCw, Save, Check, Pill, AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import {
@@ -14,6 +14,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/useAuth";
 
 interface RecoveryPredictionDialogProps {
   open: boolean;
@@ -22,6 +23,12 @@ interface RecoveryPredictionDialogProps {
   recordTitle: string;
   existingPrediction?: string | null;
   existingPredictionDate?: string | null;
+}
+
+interface DataSummary {
+  medicationsCount: number;
+  allergiesCount: number;
+  isLoading: boolean;
 }
 
 export function RecoveryPredictionDialog({
@@ -33,12 +40,47 @@ export function RecoveryPredictionDialog({
   existingPredictionDate,
 }: RecoveryPredictionDialogProps) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [prediction, setPrediction] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState(false);
+  const [dataSummary, setDataSummary] = useState<DataSummary>({
+    medicationsCount: 0,
+    allergiesCount: 0,
+    isLoading: true,
+  });
+
+  // Fetch data summary when dialog opens
+  useEffect(() => {
+    if (open && user) {
+      const fetchDataSummary = async () => {
+        setDataSummary(prev => ({ ...prev, isLoading: true }));
+        
+        const [medicationsRes, allergiesRes] = await Promise.all([
+          supabase
+            .from("medications")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", user.id)
+            .eq("is_active", true),
+          supabase
+            .from("allergies")
+            .select("id", { count: "exact", head: true })
+            .eq("user_id", user.id),
+        ]);
+
+        setDataSummary({
+          medicationsCount: medicationsRes.count || 0,
+          allergiesCount: allergiesRes.count || 0,
+          isLoading: false,
+        });
+      };
+
+      fetchDataSummary();
+    }
+  }, [open, user]);
 
   // Load existing prediction when dialog opens
   useEffect(() => {
@@ -106,14 +148,12 @@ export function RecoveryPredictionDialog({
 
   const handleOpenChange = (newOpen: boolean) => {
     onOpenChange(newOpen);
-    if (newOpen && !prediction && !isLoading && !existingPrediction) {
-      fetchPrediction();
-    }
     if (!newOpen) {
       // Reset state when closing
       setPrediction(null);
       setError(null);
       setIsSaved(false);
+      setDataSummary({ medicationsCount: 0, allergiesCount: 0, isLoading: true });
     }
   };
 
@@ -144,6 +184,46 @@ export function RecoveryPredictionDialog({
               </span>
             )}
           </div>
+
+          {/* Data Summary Section */}
+          {!prediction && !isLoading && !error && (
+            <div className="rounded-lg border bg-muted/30 p-4 space-y-3">
+              <h4 className="text-sm font-medium text-foreground">
+                {t("records.dataBeingAnalyzed", "Data being analyzed")}
+              </h4>
+              {dataSummary.isLoading ? (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {t("common.loading", "Loading...")}
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-4">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Pill className="w-4 h-4 text-primary" />
+                    <span className="text-muted-foreground">
+                      {t("records.activeMedications", "Active medications")}:
+                    </span>
+                    <span className="font-medium text-foreground">{dataSummary.medicationsCount}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <AlertCircle className="w-4 h-4 text-destructive" />
+                    <span className="text-muted-foreground">
+                      {t("records.knownAllergies", "Known allergies")}:
+                    </span>
+                    <span className="font-medium text-foreground">{dataSummary.allergiesCount}</span>
+                  </div>
+                </div>
+              )}
+              <Button 
+                onClick={fetchPrediction} 
+                className="w-full mt-2 gap-2"
+                disabled={dataSummary.isLoading}
+              >
+                <Brain className="w-4 h-4" />
+                {t("records.generatePrediction", "Generate AI Analysis")}
+              </Button>
+            </div>
+          )}
 
           {isLoading && (
             <div className="flex flex-col items-center justify-center py-12 gap-3">

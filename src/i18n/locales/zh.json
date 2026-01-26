@@ -143,6 +143,10 @@
     "savePrediction": "保存到记录",
     "predictionSaved": "预测已保存到记录",
     "savePredictionFailed": "保存预测失败",
+    "dataBeingAnalyzed": "正在分析的数据",
+    "activeMedications": "活跃药物",
+    "knownAllergies": "已知过敏",
+    "generatePrediction": "生成AI分析",
     "predictionSavedStatus": "已保存到记录",
     "savedOn": "保存于"
   },

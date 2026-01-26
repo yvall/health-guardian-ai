@@ -171,6 +171,10 @@
     "savePrediction": "Save to Record",
     "predictionSaved": "Prediction saved to record",
     "savePredictionFailed": "Failed to save prediction",
+    "dataBeingAnalyzed": "Data being analyzed",
+    "activeMedications": "Active medications",
+    "knownAllergies": "Known allergies",
+    "generatePrediction": "Generate AI Analysis",
     "predictionSavedStatus": "Saved to record",
     "savedOn": "Saved on"
   },

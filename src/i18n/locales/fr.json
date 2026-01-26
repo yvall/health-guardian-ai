@@ -143,6 +143,10 @@
     "savePrediction": "Enregistrer dans le dossier",
     "predictionSaved": "Prédiction enregistrée dans le dossier",
     "savePredictionFailed": "Échec de l'enregistrement de la prédiction",
+    "dataBeingAnalyzed": "Données analysées",
+    "activeMedications": "Médicaments actifs",
+    "knownAllergies": "Allergies connues",
+    "generatePrediction": "Générer l'analyse IA",
     "predictionSavedStatus": "Enregistré dans le dossier",
     "savedOn": "Enregistré le"
   },
