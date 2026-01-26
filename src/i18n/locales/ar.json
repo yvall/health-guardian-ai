@@ -133,7 +133,13 @@
     "categoryGeneral": "عام",
     "categoryOther": "أخرى",
     "translateRecords": "ترجمة السجلات",
-    "translating": "جاري الترجمة..."
+    "translating": "جاري الترجمة...",
+    "aiPrediction": "تنبؤ الذكاء الاصطناعي بالشفاء",
+    "recoveryPrediction": "تنبؤ الذكاء الاصطناعي بالشفاء",
+    "predictionDisclaimer": "هذا التنبؤ بالذكاء الاصطناعي لأغراض تعليمية فقط ولا ينبغي أن يحل محل المشورة الطبية المهنية. استشر دائمًا المتخصصين في الرعاية الصحية.",
+    "analyzingRecord": "جاري التحليل",
+    "generatingPrediction": "تحليل بياناتك الصحية...",
+    "regeneratePrediction": "إعادة التوليد"
   },
   "medications": {
     "title": "الأدوية",

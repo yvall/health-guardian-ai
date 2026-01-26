@@ -161,7 +161,13 @@
     "categoryGeneral": "General",
     "categoryOther": "Other",
     "translateRecords": "Translate records",
-    "translating": "Translating..."
+    "translating": "Translating...",
+    "aiPrediction": "AI Recovery Prediction",
+    "recoveryPrediction": "AI Recovery Prediction",
+    "predictionDisclaimer": "This AI prediction is for educational purposes only and should not replace professional medical advice. Always consult with healthcare professionals.",
+    "analyzingRecord": "Analyzing",
+    "generatingPrediction": "Analyzing your health data...",
+    "regeneratePrediction": "Regenerate"
   },
   "medications": {
     "title": "Medications",

@@ -133,7 +133,13 @@
     "categoryGeneral": "常规",
     "categoryOther": "其他",
     "translateRecords": "翻译记录",
-    "translating": "翻译中..."
+    "translating": "翻译中...",
+    "aiPrediction": "AI康复预测",
+    "recoveryPrediction": "AI康复预测",
+    "predictionDisclaimer": "此AI预测仅供教育目的，不应替代专业医疗建议。请始终咨询医疗专业人员。",
+    "analyzingRecord": "正在分析",
+    "generatingPrediction": "正在分析您的健康数据...",
+    "regeneratePrediction": "重新生成"
   },
   "medications": {
     "title": "药物",
