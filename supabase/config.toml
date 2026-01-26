@@ -41,3 +41,6 @@ verify_jwt = false
 
 [functions.translate-medical-content]
 verify_jwt = false
+
+[functions.predict-recovery]
+verify_jwt = false

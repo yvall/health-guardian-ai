@@ -1,4 +1,4 @@
-import { FileText, Calendar, Tag, MoreVertical, Eye, Download, Share2, Edit2, Trash2 } from "lucide-react";
+import { FileText, Calendar, Tag, MoreVertical, Eye, Download, Share2, Edit2, Trash2, Brain } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ interface RecordListItemProps {
   onShare: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onAiPrediction?: () => void;
 }
 
 export function RecordListItem({
@@ -34,6 +35,7 @@ export function RecordListItem({
   onShare,
   onEdit,
   onDelete,
+  onAiPrediction,
 }: RecordListItemProps) {
   const { t } = useTranslation();
 
@@ -102,6 +104,15 @@ export function RecordListItem({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {onAiPrediction && (
+            <>
+              <DropdownMenuItem onClick={onAiPrediction} className="text-primary">
+                <Brain className="w-4 h-4 mr-2" />
+                {t("records.aiPrediction", "AI Recovery Prediction")}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+            </>
+          )}
           <DropdownMenuItem onClick={onView}>
             <Eye className="w-4 h-4 mr-2" />
             {t("common.view")}

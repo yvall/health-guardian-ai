@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage, Share2, LayoutGrid, List, Loader2 } from "lucide-react";
+import { Search, Filter, Upload, FolderOpen, Plus, Edit2, Trash2, Sparkles, X, Eye, Download, FileImage, Share2, LayoutGrid, List, Loader2, Brain } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { ShareRecordDialog } from "@/components/records/ShareRecordDialog";
 import { RecordListItem } from "@/components/records/RecordListItem";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { RecoveryPredictionDialog } from "@/components/records/RecoveryPredictionDialog";
 import { supabase } from "@/integrations/supabase/client";
 
 const Records = () => {
@@ -47,6 +48,7 @@ const Records = () => {
   const [editingRecord, setEditingRecord] = useState<any>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [shareRecord, setShareRecord] = useState<{ id: string; title: string } | null>(null);
+  const [predictionRecord, setPredictionRecord] = useState<{ id: string; title: string } | null>(null);
   const [viewMode, setViewMode] = useState<"cards" | "compact">("cards");
   
   // AI Translation state
@@ -880,6 +882,7 @@ const Records = () => {
                       onShare={() => setShareRecord({ id: record.id, title: getDisplayTitle(record) })}
                       onEdit={() => openEditDialog(record)}
                       onDelete={() => setDeleteConfirmId(record.id)}
+                      onAiPrediction={record.category === "Illness & Symptoms" ? () => setPredictionRecord({ id: record.id, title: getDisplayTitle(record) }) : undefined}
                     />
                   ))}
                 </CardContent>
@@ -899,6 +902,18 @@ const Records = () => {
                         />
                       </div>
                       <div className="flex flex-col justify-center px-2 border-l gap-1 shrink-0">
+                        {/* AI Prediction Button - Show for Illness & Symptoms records */}
+                        {record.category === "Illness & Symptoms" && (
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-8 w-8 text-primary hover:text-primary"
+                            onClick={() => setPredictionRecord({ id: record.id, title: getDisplayTitle(record) })}
+                            title={t("records.aiPrediction", "AI Recovery Prediction")}
+                          >
+                            <Brain className="w-4 h-4" />
+                          </Button>
+                        )}
                         {record.file_url && (
                           <>
                             <Button 
@@ -1049,6 +1064,16 @@ const Records = () => {
         onOpenChange={(open) => !open && setShareRecord(null)}
         record={shareRecord}
       />
+
+      {/* AI Recovery Prediction Dialog */}
+      {predictionRecord && (
+        <RecoveryPredictionDialog
+          open={!!predictionRecord}
+          onOpenChange={(open) => !open && setPredictionRecord(null)}
+          recordId={predictionRecord.id}
+          recordTitle={predictionRecord.title}
+        />
+      )}
 
       {/* FAB */}
       <button className="fab" onClick={() => setShowManualDialog(true)}>
