@@ -171,7 +171,16 @@
     "dataBeingAnalyzed": "Analysierte Daten",
     "activeMedications": "Aktive Medikamente",
     "knownAllergies": "Bekannte Allergien",
-    "generatePrediction": "KI-Analyse generieren"
+    "generatePrediction": "KI-Analyse generieren",
+    "viewHistory": "Verlauf",
+    "predictionHistory": "Prognoseverlauf",
+    "recordLabel": "Eintrag",
+    "noPredictionHistory": "Kein Prognoseverlauf für diesen Eintrag",
+    "noPredictionHistoryHint": "Erstellen und speichern Sie Prognosen, um einen Verlauf aufzubauen",
+    "deletePredictionTitle": "Prognose löschen?",
+    "deletePredictionDescription": "Diese Aktion kann nicht rückgängig gemacht werden. Die Prognose wird dauerhaft aus dem Verlauf entfernt.",
+    "predictionDeleted": "Prognose gelöscht",
+    "deletePredictionFailed": "Fehler beim Löschen der Prognose"
   },
   "medications": {
     "title": "Medikamente",

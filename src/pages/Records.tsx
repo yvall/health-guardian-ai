@@ -35,6 +35,7 @@ import { ShareRecordDialog } from "@/components/records/ShareRecordDialog";
 import { RecordListItem } from "@/components/records/RecordListItem";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { RecoveryPredictionDialog } from "@/components/records/RecoveryPredictionDialog";
+import { PredictionHistoryDialog } from "@/components/records/PredictionHistoryDialog";
 import { supabase } from "@/integrations/supabase/client";
 
 const Records = () => {
@@ -49,6 +50,7 @@ const Records = () => {
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [shareRecord, setShareRecord] = useState<{ id: string; title: string } | null>(null);
   const [predictionRecord, setPredictionRecord] = useState<{ id: string; title: string; aiPrediction?: string | null; aiPredictionDate?: string | null } | null>(null);
+  const [historyRecord, setHistoryRecord] = useState<{ id: string; title: string } | null>(null);
   const [viewMode, setViewMode] = useState<"cards" | "compact">("cards");
   
   // AI Translation state
@@ -1074,8 +1076,17 @@ const Records = () => {
           recordTitle={predictionRecord.title}
           existingPrediction={predictionRecord.aiPrediction}
           existingPredictionDate={predictionRecord.aiPredictionDate}
+          onOpenHistory={() => setHistoryRecord({ id: predictionRecord.id, title: predictionRecord.title })}
         />
       )}
+
+      {/* Prediction History Dialog */}
+      <PredictionHistoryDialog
+        open={!!historyRecord}
+        onOpenChange={(open) => !open && setHistoryRecord(null)}
+        recordId={historyRecord?.id || ""}
+        recordTitle={historyRecord?.title || ""}
+      />
 
       {/* FAB */}
       <button className="fab" onClick={() => setShowManualDialog(true)}>

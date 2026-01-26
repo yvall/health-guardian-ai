@@ -148,7 +148,16 @@
     "knownAllergies": "Allergies connues",
     "generatePrediction": "Générer l'analyse IA",
     "predictionSavedStatus": "Enregistré dans le dossier",
-    "savedOn": "Enregistré le"
+    "savedOn": "Enregistré le",
+    "viewHistory": "Historique",
+    "predictionHistory": "Historique des prédictions",
+    "recordLabel": "Dossier",
+    "noPredictionHistory": "Aucun historique de prédiction pour ce dossier",
+    "noPredictionHistoryHint": "Générez et enregistrez des prédictions pour créer un historique",
+    "deletePredictionTitle": "Supprimer la prédiction ?",
+    "deletePredictionDescription": "Cette action est irréversible. La prédiction sera définitivement supprimée de l'historique.",
+    "predictionDeleted": "Prédiction supprimée",
+    "deletePredictionFailed": "Échec de la suppression de la prédiction"
   },
   "medications": {
     "title": "Médicaments",

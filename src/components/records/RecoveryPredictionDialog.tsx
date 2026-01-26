@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Brain, Loader2, AlertTriangle, RefreshCw, Save, Check, Pill, AlertCircle } from "lucide-react";
+import { Brain, Loader2, AlertTriangle, RefreshCw, Save, Check, Pill, AlertCircle, History } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import ReactMarkdown from "react-markdown";
 import {
@@ -23,6 +23,7 @@ interface RecoveryPredictionDialogProps {
   recordTitle: string;
   existingPrediction?: string | null;
   existingPredictionDate?: string | null;
+  onOpenHistory?: () => void;
 }
 
 interface DataSummary {
@@ -38,6 +39,7 @@ export function RecoveryPredictionDialog({
   recordTitle,
   existingPrediction,
   existingPredictionDate,
+  onOpenHistory,
 }: RecoveryPredictionDialogProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -121,10 +123,11 @@ export function RecoveryPredictionDialog({
   };
 
   const savePrediction = async () => {
-    if (!prediction) return;
+    if (!prediction || !user) return;
 
     setIsSaving(true);
     try {
+      // Save to medical record
       const { error: updateError } = await supabase
         .from("medical_records")
         .update({
@@ -135,9 +138,24 @@ export function RecoveryPredictionDialog({
 
       if (updateError) throw updateError;
 
+      // Also save to prediction history
+      const { error: historyError } = await supabase
+        .from("medical_record_predictions")
+        .insert({
+          record_id: recordId,
+          user_id: user.id,
+          prediction: prediction,
+        });
+
+      if (historyError) {
+        console.error("Failed to save to history:", historyError);
+        // Don't throw - still consider it a success if main save worked
+      }
+
       setIsSaved(true);
       toast.success(t("records.predictionSaved", "Prediction saved to record"));
       queryClient.invalidateQueries({ queryKey: ["medical_records"] });
+      queryClient.invalidateQueries({ queryKey: ["prediction_history", recordId] });
     } catch (err) {
       console.error("Save prediction error:", err);
       toast.error(t("records.savePredictionFailed", "Failed to save prediction"));
@@ -161,9 +179,25 @@ export function RecoveryPredictionDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-2xl max-h-[90vh]">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Brain className="w-5 h-5 text-primary" />
-            {t("records.recoveryPrediction", "AI Recovery Prediction")}
+          <DialogTitle className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Brain className="w-5 h-5 text-primary" />
+              {t("records.recoveryPrediction", "AI Recovery Prediction")}
+            </div>
+            {onOpenHistory && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="gap-2 text-muted-foreground"
+                onClick={() => {
+                  onOpenChange(false);
+                  onOpenHistory();
+                }}
+              >
+                <History className="w-4 h-4" />
+                {t("records.viewHistory", "History")}
+              </Button>
+            )}
           </DialogTitle>
         </DialogHeader>
 

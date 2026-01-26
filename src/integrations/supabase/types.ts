@@ -641,6 +641,38 @@ export type Database = {
           },
         ]
       }
+      medical_record_predictions: {
+        Row: {
+          created_at: string
+          id: string
+          prediction: string
+          record_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          prediction: string
+          record_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          prediction?: string
+          record_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "medical_record_predictions_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "medical_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       medical_record_shares: {
         Row: {
           access_count: number

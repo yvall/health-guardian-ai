@@ -148,7 +148,16 @@
     "knownAllergies": "Alergias conocidas",
     "generatePrediction": "Generar análisis IA",
     "predictionSavedStatus": "Guardado en el registro",
-    "savedOn": "Guardado el"
+    "savedOn": "Guardado el",
+    "viewHistory": "Historial",
+    "predictionHistory": "Historial de predicciones",
+    "recordLabel": "Registro",
+    "noPredictionHistory": "Sin historial de predicciones para este registro",
+    "noPredictionHistoryHint": "Genera y guarda predicciones para crear un historial",
+    "deletePredictionTitle": "¿Eliminar predicción?",
+    "deletePredictionDescription": "Esta acción no se puede deshacer. La predicción se eliminará permanentemente del historial.",
+    "predictionDeleted": "Predicción eliminada",
+    "deletePredictionFailed": "Error al eliminar la predicción"
   },
   "medications": {
     "title": "Medicamentos",

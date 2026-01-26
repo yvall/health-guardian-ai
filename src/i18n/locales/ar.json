@@ -148,7 +148,16 @@
     "dataBeingAnalyzed": "البيانات قيد التحليل",
     "activeMedications": "الأدوية النشطة",
     "knownAllergies": "الحساسيات المعروفة",
-    "generatePrediction": "إنشاء تحليل الذكاء الاصطناعي"
+    "generatePrediction": "إنشاء تحليل الذكاء الاصطناعي",
+    "viewHistory": "السجل",
+    "predictionHistory": "سجل التنبؤات",
+    "recordLabel": "السجل",
+    "noPredictionHistory": "لا يوجد سجل تنبؤات لهذا السجل",
+    "noPredictionHistoryHint": "قم بإنشاء وحفظ التنبؤات لبناء السجل",
+    "deletePredictionTitle": "حذف التنبؤ؟",
+    "deletePredictionDescription": "لا يمكن التراجع عن هذا الإجراء. سيتم حذف التنبؤ نهائياً من السجل.",
+    "predictionDeleted": "تم حذف التنبؤ",
+    "deletePredictionFailed": "فشل حذف التنبؤ"
   },
   "medications": {
     "title": "الأدوية",

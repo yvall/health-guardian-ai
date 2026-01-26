@@ -148,7 +148,16 @@
     "dataBeingAnalyzed": "Dati in analisi",
     "activeMedications": "Farmaci attivi",
     "knownAllergies": "Allergie note",
-    "generatePrediction": "Genera analisi IA"
+    "generatePrediction": "Genera analisi IA",
+    "viewHistory": "Cronologia",
+    "predictionHistory": "Cronologia previsioni",
+    "recordLabel": "Documento",
+    "noPredictionHistory": "Nessuna cronologia previsioni per questo documento",
+    "noPredictionHistoryHint": "Genera e salva previsioni per creare una cronologia",
+    "deletePredictionTitle": "Eliminare la previsione?",
+    "deletePredictionDescription": "Questa azione non può essere annullata. La previsione verrà rimossa permanentemente dalla cronologia.",
+    "predictionDeleted": "Previsione eliminata",
+    "deletePredictionFailed": "Errore nell'eliminazione della previsione"
   },
   "medications": {
     "title": "Farmaci",

@@ -148,7 +148,16 @@
     "knownAllergies": "已知过敏",
     "generatePrediction": "生成AI分析",
     "predictionSavedStatus": "已保存到记录",
-    "savedOn": "保存于"
+    "savedOn": "保存于",
+    "viewHistory": "历史记录",
+    "predictionHistory": "预测历史",
+    "recordLabel": "记录",
+    "noPredictionHistory": "此记录没有预测历史",
+    "noPredictionHistoryHint": "生成并保存预测以建立历史记录",
+    "deletePredictionTitle": "删除预测？",
+    "deletePredictionDescription": "此操作无法撤销。预测将从历史记录中永久删除。",
+    "predictionDeleted": "预测已删除",
+    "deletePredictionFailed": "删除预测失败"
   },
   "medications": {
     "title": "药物",
