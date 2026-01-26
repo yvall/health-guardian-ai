@@ -176,7 +176,16 @@
     "knownAllergies": "Known allergies",
     "generatePrediction": "Generate AI Analysis",
     "predictionSavedStatus": "Saved to record",
-    "savedOn": "Saved on"
+    "savedOn": "Saved on",
+    "viewHistory": "History",
+    "predictionHistory": "Prediction History",
+    "recordLabel": "Record",
+    "noPredictionHistory": "No prediction history for this record",
+    "noPredictionHistoryHint": "Generate and save predictions to build history",
+    "deletePredictionTitle": "Delete Prediction?",
+    "deletePredictionDescription": "This action cannot be undone. The prediction will be permanently removed from the history.",
+    "predictionDeleted": "Prediction deleted",
+    "deletePredictionFailed": "Failed to delete prediction"
   },
   "medications": {
     "title": "Medications",
