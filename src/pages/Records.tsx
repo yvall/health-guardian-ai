@@ -909,7 +909,7 @@ const Records = () => {
                           <Button 
                             variant="ghost" 
                             size="icon" 
-                            className="h-8 w-8 text-primary hover:text-primary"
+                            className="h-8 w-8 bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary"
                             onClick={() => setPredictionRecord({ id: record.id, title: getDisplayTitle(record), aiPrediction: (record as any).ai_prediction, aiPredictionDate: (record as any).ai_prediction_generated_at })}
                             title={t("records.aiPrediction", "AI Recovery Prediction")}
                           >
