@@ -290,7 +290,8 @@
     "translateContent": "ترجمة السجلات الطبية",
     "translateContentHint": "استخدم الذكاء الاصطناعي لترجمة العناوين والأوصاف",
     "translating": "جاري الترجمة...",
-    "translationFailed": "فشلت الترجمة، استخدام النص الأصلي"
+    "translationFailed": "فشلت الترجمة، استخدام النص الأصلي",
+    "arabicFontError": "فشل في تحميل الخط العربي للـ PDF"
   },
   "settings": {
     "title": "الإعدادات",
