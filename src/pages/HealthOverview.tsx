@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Heart, Activity, Droplets, Thermometer, Weight, Wind, FileDown, Plus, Share2, Languages } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { jsPDF } from "jspdf";
-import { loadArabicFont, isRTLLanguage } from "@/lib/pdfFonts";
+import { isRTLLanguage, generatePDFFromHTML, buildHealthSummaryHTML } from "@/lib/pdfFonts";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -169,52 +169,8 @@ const HealthOverview = () => {
     setShowPdfOptionsDialog(false);
     
     try {
-      const doc = new jsPDF();
-      const pageWidth = doc.internal.pageSize.getWidth();
-      let yPos = 20;
-      const lineHeight = 7;
-      const margin = 20;
-      
-      // Check if we need Arabic font support
+      // Check if we need Arabic/RTL support
       const isArabic = isRTLLanguage(i18n.language);
-      
-      // Load Arabic font if needed
-      if (isArabic) {
-        try {
-          await loadArabicFont(doc);
-        } catch (fontError) {
-          console.error("Failed to load Arabic font:", fontError);
-          toast.error(t('health.arabicFontError') || "Failed to load Arabic font");
-          setIsGeneratingPDF(false);
-          return;
-        }
-      }
-
-      // Helper function to set font based on language
-      const setDocFont = (style: "normal" | "bold" = "normal") => {
-        if (isArabic) {
-          doc.setFont("Amiri", "normal"); // Amiri doesn't have bold variant
-        } else {
-          doc.setFont("helvetica", style);
-        }
-      };
-
-      // Helper function for text positioning in RTL
-      const getTextX = (defaultX: number, isHeader: boolean = false) => {
-        if (isArabic) {
-          return isHeader ? pageWidth / 2 : pageWidth - margin;
-        }
-        return defaultX;
-      };
-
-      // Helper function for text alignment in RTL
-      const getTextAlign = (defaultAlign: "left" | "center" | "right"): "left" | "center" | "right" => {
-        if (isArabic) {
-          if (defaultAlign === "left") return "right";
-          if (defaultAlign === "right") return "left";
-        }
-        return defaultAlign;
-      };
 
       // Prepare records for potential translation
       const sortedRecords = [...(records || [])].sort((a, b) => {
@@ -264,178 +220,273 @@ const HealthOverview = () => {
         }
       }
 
-      // Title - translated
-      doc.setFontSize(20);
-      setDocFont("bold");
-      doc.text(t('health.pdfTitle'), pageWidth / 2, yPos, { align: "center" });
-      yPos += 15;
-
-      // Date - translated
-      doc.setFontSize(10);
-      setDocFont("normal");
-      doc.text(`${t('health.pdfGenerated')}: ${format(new Date(), "PPP", { locale: currentDateLocale })}`, getTextX(pageWidth / 2, true), yPos, { align: "center" });
-      yPos += 15;
-
-      // Personal Information - translated
-      doc.setFontSize(14);
-      setDocFont("bold");
-      doc.text(t('health.pdfPersonalInfo'), getTextX(margin), yPos, { align: getTextAlign("left") });
-      yPos += 10;
-      
-      doc.setFontSize(10);
-      setDocFont("normal");
-      doc.text(`${t('health.pdfName')}: ${profile?.full_name || t('health.pdfNotSpecified')}`, getTextX(margin), yPos, { align: getTextAlign("left") });
-      yPos += lineHeight;
-      doc.text(`${t('health.pdfDateOfBirth')}: ${profile?.date_of_birth ? format(new Date(profile.date_of_birth), "PPP", { locale: currentDateLocale }) : t('health.pdfNotSpecified')}`, getTextX(margin), yPos, { align: getTextAlign("left") });
-      yPos += lineHeight;
-      doc.text(`${t('health.height')}: ${profile?.height ? `${profile.height} cm` : t('health.pdfNotSpecified')}`, getTextX(margin), yPos, { align: getTextAlign("left") });
-      yPos += lineHeight;
-      doc.text(`${t('health.weight')}: ${profile?.weight ? `${profile.weight} kg` : t('health.pdfNotSpecified')}`, getTextX(margin), yPos, { align: getTextAlign("left") });
-      yPos += 15;
-
-      // Allergies - translated
-      doc.setFontSize(14);
-      setDocFont("bold");
-      doc.text(t('health.pdfAllergies'), getTextX(margin), yPos, { align: getTextAlign("left") });
-      yPos += 10;
-      
-      doc.setFontSize(10);
-      setDocFont("normal");
-      if (allergies && allergies.length > 0) {
-        allergies.forEach((allergy) => {
-          doc.text(`• ${allergy.allergen}${allergy.reaction ? ` - ${allergy.reaction}` : ""}${allergy.severity ? ` (${allergy.severity})` : ""}`, getTextX(margin), yPos, { align: getTextAlign("left") });
-          yPos += lineHeight;
-        });
-      } else {
-        doc.text(t('health.pdfNoKnownAllergies'), getTextX(margin), yPos, { align: getTextAlign("left") });
-        yPos += lineHeight;
-      }
-      yPos += 10;
-
-      // Current Medications - translated
-      doc.setFontSize(14);
-      setDocFont("bold");
-      doc.text(t('health.pdfCurrentMedications'), getTextX(margin), yPos, { align: getTextAlign("left") });
-      yPos += 10;
-      
-      doc.setFontSize(10);
-      setDocFont("normal");
-      const activeMeds = medications?.filter(m => m.is_active) || [];
-      if (activeMeds.length > 0) {
-        activeMeds.forEach((med) => {
-          const medText = `• ${med.name}${med.dosage ? ` - ${med.dosage}` : ""}${med.frequency ? ` (${med.frequency})` : ""}`;
-          const lines = doc.splitTextToSize(medText, pageWidth - 2 * margin);
-          doc.text(lines, getTextX(margin), yPos, { align: getTextAlign("left") });
-          yPos += lines.length * lineHeight;
-        });
-      } else {
-        doc.text(t('health.pdfNoCurrentMedications'), getTextX(margin), yPos, { align: getTextAlign("left") });
-        yPos += lineHeight;
-      }
-      yPos += 10;
-
-      // Check if we need a new page
-      if (yPos > 250) {
-        doc.addPage();
-        yPos = 20;
-      }
-
-      // Medical History - translated
-      doc.setFontSize(14);
-      setDocFont("bold");
-      doc.text(t('health.pdfMedicalHistory'), getTextX(margin), yPos, { align: getTextAlign("left") });
-      yPos += 10;
-      
-      doc.setFontSize(10);
-      setDocFont("normal");
-
-      if (medicalHistoryRecords.length > 0) {
-        medicalHistoryRecords.forEach((record) => {
-          if (yPos > 270) {
-            doc.addPage();
-            yPos = 20;
-          }
-          
-          // Use translated content if available
-          const translated = translationMap[record.id];
-          const displayTitle = translated?.title || record.title;
-          const displayDescription = translated?.description !== undefined ? translated.description : record.description;
-          
-          const dateStr = record.record_date ? format(new Date(record.record_date), "PP", { locale: currentDateLocale }) : t('health.pdfNoDate');
-          const recordTypeLabel = getRecordTypeLabel(record.record_type);
-          setDocFont("bold");
-          
-          if (isArabic) {
-            // For Arabic, combine date and title on one line with proper alignment
-            doc.text(`${displayTitle} (${recordTypeLabel}) - ${dateStr}`, getTextX(margin), yPos, { align: getTextAlign("left") });
-          } else {
-            doc.text(`${dateStr}`, margin, yPos);
-            setDocFont("normal");
-            doc.text(` - ${displayTitle} (${recordTypeLabel})`, margin + 30, yPos);
-          }
-          yPos += lineHeight;
-          
-          setDocFont("normal");
-          if (displayDescription) {
-            const descLines = doc.splitTextToSize(displayDescription, pageWidth - 2 * margin - 10);
-            descLines.forEach((line: string) => {
-              if (yPos > 280) {
-                doc.addPage();
-                yPos = 20;
-              }
-              doc.text(`  ${line}`, getTextX(isArabic ? margin : margin + 5), yPos, { align: getTextAlign("left") });
-              yPos += lineHeight - 1;
-            });
-          }
-          
-          if (record.doctor_name) {
-            doc.text(`  ${t('health.pdfDoctor')}: ${record.doctor_name}`, getTextX(isArabic ? margin : margin + 5), yPos, { align: getTextAlign("left") });
-            yPos += lineHeight;
-          }
-          
-          yPos += 3;
-        });
-      } else {
-        doc.text(t('health.pdfNoMedicalHistory'), getTextX(margin), yPos, { align: getTextAlign("left") });
-        yPos += lineHeight;
-      }
-
-      // Footer - translated
-      const pageCount = doc.getNumberOfPages();
-      for (let i = 1; i <= pageCount; i++) {
-        doc.setPage(i);
-        doc.setFontSize(8);
-        setDocFont("normal");
-        doc.setTextColor(128);
-        // Handle Chinese page numbering format differently
-        const pageText = i18n.language === 'zh' 
-          ? `${t('health.pdfPage')}${i}${t('health.pdfOf')}${pageCount}页 | ${t('health.pdfFooter')}`
-          : `${t('health.pdfPage')} ${i} ${t('health.pdfOf')} ${pageCount} | ${t('health.pdfFooter')}`;
-        doc.text(
-          pageText,
-          pageWidth / 2,
-          doc.internal.pageSize.getHeight() - 10,
-          { align: "center" }
-        );
-      }
-
-      // Get translated filename
       const pdfFilename = `${t('health.pdfFilename')}.pdf`;
+      const activeMeds = medications?.filter(m => m.is_active) || [];
 
-      // Save or share the PDF
-      const pdfBlob = doc.output("blob");
-      
-      if (navigator.share && navigator.canShare) {
-        const file = new File([pdfBlob], pdfFilename, { type: "application/pdf" });
-        if (navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({
-              files: [file],
-              title: t('health.pdfShareTitle'),
-              text: t('health.pdfShareText'),
-            });
-            toast.success(t('health.pdfShared'));
-          } catch (err) {
+      // For Arabic, use html2pdf which properly renders Arabic text
+      if (isArabic) {
+        const htmlContent = buildHealthSummaryHTML({
+          title: t('health.pdfTitle'),
+          generatedDate: `${t('health.pdfGenerated')}: ${format(new Date(), "PPP", { locale: currentDateLocale })}`,
+          personalInfo: {
+            name: profile?.full_name || t('health.pdfNotSpecified'),
+            dateOfBirth: profile?.date_of_birth ? format(new Date(profile.date_of_birth), "PPP", { locale: currentDateLocale }) : t('health.pdfNotSpecified'),
+            height: profile?.height ? `${profile.height} cm` : t('health.pdfNotSpecified'),
+            weight: profile?.weight ? `${profile.weight} kg` : t('health.pdfNotSpecified'),
+          },
+          allergiesTitle: t('health.pdfAllergies'),
+          allergies: (allergies || []).map(a => ({
+            allergen: a.allergen,
+            reaction: a.reaction || undefined,
+            severity: a.severity || undefined,
+          })),
+          noAllergiesText: t('health.pdfNoKnownAllergies'),
+          medicationsTitle: t('health.pdfCurrentMedications'),
+          medications: activeMeds.map(m => ({
+            name: m.name,
+            dosage: m.dosage || undefined,
+            frequency: m.frequency || undefined,
+          })),
+          noMedicationsText: t('health.pdfNoCurrentMedications'),
+          medicalHistoryTitle: t('health.pdfMedicalHistory'),
+          records: medicalHistoryRecords.map(record => {
+            const translated = translationMap[record.id];
+            return {
+              date: record.record_date ? format(new Date(record.record_date), "PP", { locale: currentDateLocale }) : t('health.pdfNoDate'),
+              title: translated?.title || record.title,
+              type: getRecordTypeLabel(record.record_type),
+              description: translated?.description !== undefined ? translated.description || undefined : record.description || undefined,
+              doctor: record.doctor_name || undefined,
+            };
+          }),
+          noRecordsText: t('health.pdfNoMedicalHistory'),
+          doctorLabel: t('health.pdfDoctor'),
+          footer: t('health.pdfFooter'),
+          pageLabel: t('health.pdfPage'),
+          ofLabel: t('health.pdfOf'),
+          isRTL: true,
+          labels: {
+            name: t('health.pdfName'),
+            dateOfBirth: t('health.pdfDateOfBirth'),
+            height: t('health.height'),
+            weight: t('health.weight'),
+          },
+        });
+
+        const pdfBlob = await generatePDFFromHTML(htmlContent, pdfFilename, true);
+        
+        // Share or download
+        if (navigator.share && navigator.canShare) {
+          const file = new File([pdfBlob], pdfFilename, { type: "application/pdf" });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: t('health.pdfShareTitle'),
+                text: t('health.pdfShareText'),
+              });
+              toast.success(t('health.pdfShared'));
+            } catch {
+              // Fall back to download
+              const url = URL.createObjectURL(pdfBlob);
+              const link = document.createElement('a');
+              link.href = url;
+              link.download = pdfFilename;
+              link.click();
+              URL.revokeObjectURL(url);
+              toast.success(t('health.pdfDownloaded'));
+            }
+          } else {
+            const url = URL.createObjectURL(pdfBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = pdfFilename;
+            link.click();
+            URL.revokeObjectURL(url);
+            toast.success(t('health.pdfDownloaded'));
+          }
+        } else {
+          const url = URL.createObjectURL(pdfBlob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = pdfFilename;
+          link.click();
+          URL.revokeObjectURL(url);
+          toast.success(t('health.pdfDownloaded'));
+        }
+      } else {
+        // Non-Arabic: use jsPDF directly
+        const doc = new jsPDF();
+        const pageWidth = doc.internal.pageSize.getWidth();
+        let yPos = 20;
+        const lineHeight = 7;
+        const margin = 20;
+
+        // Title - translated
+        doc.setFontSize(20);
+        doc.setFont("helvetica", "bold");
+        doc.text(t('health.pdfTitle'), pageWidth / 2, yPos, { align: "center" });
+        yPos += 15;
+
+        // Date - translated
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        doc.text(`${t('health.pdfGenerated')}: ${format(new Date(), "PPP", { locale: currentDateLocale })}`, pageWidth / 2, yPos, { align: "center" });
+        yPos += 15;
+
+        // Personal Information - translated
+        doc.setFontSize(14);
+        doc.setFont("helvetica", "bold");
+        doc.text(t('health.pdfPersonalInfo'), margin, yPos);
+        yPos += 10;
+        
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        doc.text(`${t('health.pdfName')}: ${profile?.full_name || t('health.pdfNotSpecified')}`, margin, yPos);
+        yPos += lineHeight;
+        doc.text(`${t('health.pdfDateOfBirth')}: ${profile?.date_of_birth ? format(new Date(profile.date_of_birth), "PPP", { locale: currentDateLocale }) : t('health.pdfNotSpecified')}`, margin, yPos);
+        yPos += lineHeight;
+        doc.text(`${t('health.height')}: ${profile?.height ? `${profile.height} cm` : t('health.pdfNotSpecified')}`, margin, yPos);
+        yPos += lineHeight;
+        doc.text(`${t('health.weight')}: ${profile?.weight ? `${profile.weight} kg` : t('health.pdfNotSpecified')}`, margin, yPos);
+        yPos += 15;
+
+        // Allergies - translated
+        doc.setFontSize(14);
+        doc.setFont("helvetica", "bold");
+        doc.text(t('health.pdfAllergies'), margin, yPos);
+        yPos += 10;
+        
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        if (allergies && allergies.length > 0) {
+          allergies.forEach((allergy) => {
+            doc.text(`• ${allergy.allergen}${allergy.reaction ? ` - ${allergy.reaction}` : ""}${allergy.severity ? ` (${allergy.severity})` : ""}`, margin, yPos);
+            yPos += lineHeight;
+          });
+        } else {
+          doc.text(t('health.pdfNoKnownAllergies'), margin, yPos);
+          yPos += lineHeight;
+        }
+        yPos += 10;
+
+        // Current Medications - translated
+        doc.setFontSize(14);
+        doc.setFont("helvetica", "bold");
+        doc.text(t('health.pdfCurrentMedications'), margin, yPos);
+        yPos += 10;
+        
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        if (activeMeds.length > 0) {
+          activeMeds.forEach((med) => {
+            const medText = `• ${med.name}${med.dosage ? ` - ${med.dosage}` : ""}${med.frequency ? ` (${med.frequency})` : ""}`;
+            const lines = doc.splitTextToSize(medText, pageWidth - 2 * margin);
+            doc.text(lines, margin, yPos);
+            yPos += lines.length * lineHeight;
+          });
+        } else {
+          doc.text(t('health.pdfNoCurrentMedications'), margin, yPos);
+          yPos += lineHeight;
+        }
+        yPos += 10;
+
+        // Check if we need a new page
+        if (yPos > 250) {
+          doc.addPage();
+          yPos = 20;
+        }
+
+        // Medical History - translated
+        doc.setFontSize(14);
+        doc.setFont("helvetica", "bold");
+        doc.text(t('health.pdfMedicalHistory'), margin, yPos);
+        yPos += 10;
+        
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+
+        if (medicalHistoryRecords.length > 0) {
+          medicalHistoryRecords.forEach((record) => {
+            if (yPos > 270) {
+              doc.addPage();
+              yPos = 20;
+            }
+            
+            // Use translated content if available
+            const translated = translationMap[record.id];
+            const displayTitle = translated?.title || record.title;
+            const displayDescription = translated?.description !== undefined ? translated.description : record.description;
+            
+            const dateStr = record.record_date ? format(new Date(record.record_date), "PP", { locale: currentDateLocale }) : t('health.pdfNoDate');
+            const recordTypeLabel = getRecordTypeLabel(record.record_type);
+            doc.setFont("helvetica", "bold");
+            doc.text(`${dateStr}`, margin, yPos);
+            doc.setFont("helvetica", "normal");
+            doc.text(` - ${displayTitle} (${recordTypeLabel})`, margin + 30, yPos);
+            yPos += lineHeight;
+            
+            if (displayDescription) {
+              const descLines = doc.splitTextToSize(displayDescription, pageWidth - 2 * margin - 10);
+              descLines.forEach((line: string) => {
+                if (yPos > 280) {
+                  doc.addPage();
+                  yPos = 20;
+                }
+                doc.text(`  ${line}`, margin + 5, yPos);
+                yPos += lineHeight - 1;
+              });
+            }
+            
+            if (record.doctor_name) {
+              doc.text(`  ${t('health.pdfDoctor')}: ${record.doctor_name}`, margin + 5, yPos);
+              yPos += lineHeight;
+            }
+            
+            yPos += 3;
+          });
+        } else {
+          doc.text(t('health.pdfNoMedicalHistory'), margin, yPos);
+          yPos += lineHeight;
+        }
+
+        // Footer - translated
+        const pageCount = doc.getNumberOfPages();
+        for (let i = 1; i <= pageCount; i++) {
+          doc.setPage(i);
+          doc.setFontSize(8);
+          doc.setFont("helvetica", "normal");
+          doc.setTextColor(128);
+          // Handle Chinese page numbering format differently
+          const pageText = i18n.language === 'zh' 
+            ? `${t('health.pdfPage')}${i}${t('health.pdfOf')}${pageCount}页 | ${t('health.pdfFooter')}`
+            : `${t('health.pdfPage')} ${i} ${t('health.pdfOf')} ${pageCount} | ${t('health.pdfFooter')}`;
+          doc.text(
+            pageText,
+            pageWidth / 2,
+            doc.internal.pageSize.getHeight() - 10,
+            { align: "center" }
+          );
+        }
+
+        // Save or share the PDF
+        const pdfBlob = doc.output("blob");
+        
+        if (navigator.share && navigator.canShare) {
+          const file = new File([pdfBlob], pdfFilename, { type: "application/pdf" });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: t('health.pdfShareTitle'),
+                text: t('health.pdfShareText'),
+              });
+              toast.success(t('health.pdfShared'));
+            } catch {
+              doc.save(pdfFilename);
+              toast.success(t('health.pdfDownloaded'));
+            }
+          } else {
             doc.save(pdfFilename);
             toast.success(t('health.pdfDownloaded'));
           }
@@ -443,9 +494,6 @@ const HealthOverview = () => {
           doc.save(pdfFilename);
           toast.success(t('health.pdfDownloaded'));
         }
-      } else {
-        doc.save(pdfFilename);
-        toast.success(t('health.pdfDownloaded'));
       }
     } catch (error) {
       console.error("Error generating PDF:", error);
