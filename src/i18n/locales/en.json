@@ -344,7 +344,8 @@
     "translateContent": "Translate medical records",
     "translateContentHint": "Use AI to translate record titles and descriptions",
     "translating": "Translating...",
-    "translationFailed": "Translation failed, using original text"
+    "translationFailed": "Translation failed, using original text",
+    "arabicFontError": "Failed to load Arabic font for PDF"
   },
   "settings": {
     "title": "Settings",
